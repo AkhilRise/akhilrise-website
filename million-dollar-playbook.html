@@ -97,10 +97,10 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
 <p class="sub">A practical digital guide exploring 27 business opportunities, the money it may take to get started, illustrative monthly revenue scenarios, real-world examples and step-by-step roadmaps.</p>
 
 <div class="pricebox">
-  <h3>Launch pricing</h3>
-  <div class="prices">
-    <div class="price"><small>India</small>₹99</div>
-  </div>
+<h3>Launch pricing</h3>
+<div class="prices">
+<div class="price"><small>India</small>₹99</div>
+</div>
 </div>
 
 <div class="email-field">
@@ -108,7 +108,7 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
 <input id="customerEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
 </div>
 <button class="cta" id="buyButton" type="button">SECURE CHECKOUT — ₹99</button>
-<div class="note" id="checkoutNote">TEST MODE ONLY — no real payment will be collected. Secure ebook delivery is not connected yet.</div>
+<div class="note" id="checkoutNote">Pay securely in INR. Your ebook download link will be sent to your email after payment is verified.</div>
 </div>
 </div>
 </header>
@@ -157,9 +157,9 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
 <h2 class="section-title">Questions, answered.</h2>
 
 <details><summary>Is this a physical book?</summary><p>No. This is a digital ebook. There is no physical item or shipping.</p></details>
-<details><summary>Can I buy it right now?</summary><p>The checkout is currently in test mode and is not accepting real customer payments.</p></details>
+<details><summary>Can I buy it right now?</summary><p>Yes. You can purchase the digital ebook through the secure online checkout for ₹99 in India.</p></details>
 <details><summary>Will the ideas guarantee that I become a millionaire?</summary><p>No. The playbook is an educational resource. Business outcomes are uncertain and depend on many factors; no income or wealth result is guaranteed.</p></details>
-<details><summary>How will I receive the ebook?</summary><p>Secure digital delivery will be connected before the product is launched for real payments.</p></details>
+<details><summary>How will I receive the ebook?</summary><p>After your payment is successfully verified, a secure ebook download link will be sent to the email address you provide at checkout.</p></details>
 </div>
 </section>
 </main>
@@ -192,7 +192,7 @@ buyButton.addEventListener("click", async function () {
   }
 
   buyButton.disabled = true;
-  buyButton.textContent = "Preparing test checkout...";
+  buyButton.textContent = "Preparing secure checkout...";
   checkoutNote.textContent = "Connecting securely to the payment service...";
 
   try {
@@ -213,7 +213,7 @@ buyButton.addEventListener("click", async function () {
     const order = await orderResponse.json();
 
     if (!orderResponse.ok || !order.order_id || !order.key_id) {
-      throw new Error(order.error || "Could not create the test order.");
+      throw new Error(order.error || "Could not create your payment order.");
     }
 
     const options = {
@@ -221,12 +221,12 @@ buyButton.addEventListener("click", async function () {
       amount: order.amount,
       currency: order.currency,
       name: "AkhilRise",
-      description: "The Million-Dollar Playbook — Test Purchase",
+      description: "The Million-Dollar Playbook",
       prefill: { email: email },
       order_id: order.order_id,
 
       handler: async function (paymentResponse) {
-        checkoutNote.textContent = "Verifying your test payment...";
+        checkoutNote.textContent = "Verifying your payment...";
 
         try {
           const verifyResponse = await fetch(
@@ -253,28 +253,27 @@ buyButton.addEventListener("click", async function () {
           }
 
           checkoutNote.textContent =
-            "Test payment verified. PDF delivery is not connected yet.";
+            "Payment verified successfully. Check your email for your ebook download link.";
 
           alert(
-            "TEST PAYMENT VERIFIED SUCCESSFULLY!\n\n" +
-            "This was a test transaction. No real payment was collected.\n\n" +
-            "Secure ebook delivery is the next step."
+            "PAYMENT VERIFIED SUCCESSFULLY!\n\n" +
+            "Your ebook delivery email is being processed. Please check your inbox."
           );
         } catch (error) {
-          checkoutNote.textContent = "Payment verification failed.";
-          alert(error.message || "Could not verify the test payment.");
+          checkoutNote.textContent = "We could not verify your payment. Please contact support.";
+          alert(error.message || "Could not verify your payment. Please contact support.");
         } finally {
           buyButton.disabled = false;
-          buyButton.textContent = "Test Checkout — ₹99";
+          buyButton.textContent = "SECURE CHECKOUT — ₹99";
         }
       },
 
       modal: {
         ondismiss: function () {
           buyButton.disabled = false;
-          buyButton.textContent = "Test Checkout — ₹99";
+          buyButton.textContent = "SECURE CHECKOUT — ₹99";
           checkoutNote.textContent =
-            "Test checkout closed. No confirmation was received.";
+            "Checkout closed. If you completed a payment, please wait while it is verified or contact support.";
         }
       },
 
@@ -289,12 +288,12 @@ buyButton.addEventListener("click", async function () {
       const message =
         response.error && response.error.description
           ? response.error.description
-          : "The test payment failed.";
+          : "Your payment could not be completed.";
 
       alert(message);
-      checkoutNote.textContent = "Test payment failed. You can try again.";
+      checkoutNote.textContent = "Payment failed. You can try again.";
       buyButton.disabled = false;
-      buyButton.textContent = "Test Checkout — ₹99";
+      buyButton.textContent = "SECURE CHECKOUT — ₹99";
     });
 
     checkout.open();
@@ -303,9 +302,9 @@ buyButton.addEventListener("click", async function () {
     console.error("Checkout error:", error);
     alert(error.message || "Unable to start checkout. Please try again.");
     checkoutNote.textContent =
-      "Could not start test checkout. Please try again.";
+      "Could not start checkout. Please try again.";
     buyButton.disabled = false;
-    buyButton.textContent = "Test Checkout — ₹99";
+    buyButton.textContent = "SECURE CHECKOUT — ₹99";
   }
 });
 </script>
