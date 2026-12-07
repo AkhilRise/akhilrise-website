@@ -40,6 +40,13 @@ nav{height:70px;border-bottom:1px solid #ffffff12;display:flex;align-items:cente
 .cta:disabled{cursor:not-allowed;opacity:.6}
 .cta:hover:not(:disabled){filter:brightness(1.08)}
 .note{font-size:12px;color:var(--soft);margin-top:10px}
+
+.email-field{max-width:420px;margin:18px auto 0;text-align:left}
+.email-field label{display:block;margin-bottom:7px;color:var(--gold2);font-size:12px;font-weight:750}
+.email-field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:7px;background:#080706;color:var(--text);font:inherit;outline:none}
+.email-field input:focus{border-color:var(--gold)}
+.email-field input::placeholder{color:var(--soft)}
+
 section{padding:58px 0;border-top:1px solid #ffffff10}
 .section-label{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
 .section-title{font-family:Georgia,serif;font-size:clamp(29px,4vw,42px);line-height:1.12;margin:9px 0 12px}
@@ -99,6 +106,10 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
 <div class="price"><small>Australia</small>AUD $14.99</div>
 </div>
 
+<div class="email-field">
+<label for="customerEmail">Email address for ebook delivery</label>
+<input id="customerEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+</div>
 <button class="cta" id="buyButton" type="button">Test Checkout — ₹99</button>
 <div class="note" id="checkoutNote">TEST MODE ONLY — no real payment will be collected. Secure ebook delivery is not connected yet.</div>
 </div>
@@ -168,8 +179,16 @@ const PAYMENT_WORKER = "https://akhilrise-payments.akhilriseofficial.workers.dev
 
 const buyButton = document.getElementById("buyButton");
 const checkoutNote = document.getElementById("checkoutNote");
+const customerEmail = document.getElementById("customerEmail");
 
 buyButton.addEventListener("click", async function () {
+  const email = customerEmail.value.trim();
+  if (!customerEmail.checkValidity() || !email) {
+    customerEmail.reportValidity();
+    customerEmail.focus();
+    return;
+  }
+
   if (typeof Razorpay === "undefined") {
     alert("Razorpay Checkout could not load. Please refresh and try again.");
     return;
@@ -188,7 +207,8 @@ buyButton.addEventListener("click", async function () {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          product: "The Million-Dollar Playbook"
+          product: "The Million-Dollar Playbook",
+          email: email
         })
       }
     );
@@ -205,6 +225,7 @@ buyButton.addEventListener("click", async function () {
       currency: order.currency,
       name: "AkhilRise",
       description: "The Million-Dollar Playbook — Test Purchase",
+      prefill: { email: email },
       order_id: order.order_id,
 
       handler: async function (paymentResponse) {
