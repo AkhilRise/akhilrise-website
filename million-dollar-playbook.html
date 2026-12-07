@@ -247,18 +247,30 @@ buyButton.addEventListener("click", async function () {
           const verification = await verifyResponse.json();
 
           if (!verifyResponse.ok || verification.verified !== true) {
-            throw new Error(
-              verification.error || "Payment verification failed."
-            );
-          }
+  throw new Error(
+    verification.error || "Payment verification failed."
+  );
+}
 
-          checkoutNote.textContent =
-            "Payment verified successfully. Check your email for your ebook download link.";
+if (verification.delivery_sent !== true) {
+  checkoutNote.textContent =
+    "Payment verified, but ebook email delivery needs attention. Please contact support@akhilrise.online.";
 
-          alert(
-            "PAYMENT VERIFIED SUCCESSFULLY!\n\n" +
-            "Your ebook delivery email is being processed. Please check your inbox."
-          );
+  alert(
+    "PAYMENT VERIFIED\n\n" +
+    "Your payment was successful, but we could not confirm ebook email delivery. Please contact support@akhilrise.online."
+  );
+
+  return;
+}
+
+checkoutNote.textContent =
+  "Payment verified successfully. Check your email for your ebook download link.";
+
+alert(
+  "PAYMENT VERIFIED SUCCESSFULLY!\n\n" +
+  "Your ebook delivery email is being processed. Please check your inbox."
+);
         } catch (error) {
           checkoutNote.textContent = "We could not verify your payment. Please contact support.";
           alert(error.message || "Could not verify your payment. Please contact support.");
