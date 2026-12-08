@@ -12,17 +12,20 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#080808;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif;line-height:1.6}
 a{color:inherit;text-decoration:none}
+
 .navbar{height:72px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 7%;background:#080808;position:sticky;top:0;z-index:10}
 .logo{font-size:20px;font-weight:800;letter-spacing:-.5px}
 .navlinks{display:flex;align-items:center;gap:25px;font-size:13px;color:#aaa}
 .navlinks a:hover{color:white}
 .menu-btn{display:none;background:none;border:1px solid #333;color:white;padding:8px 12px;border-radius:8px}
+
 .hero{text-align:center;padding:85px 20px 55px}
 .eyebrow{font-size:11px;letter-spacing:3px;color:#999;font-weight:700;text-transform:uppercase}
 .hero h1{font-size:clamp(38px,6vw,65px);line-height:1.08;letter-spacing:-2.5px;margin:18px 0}
 .hero h1 span{color:#999}
 .hero p{color:#999;font-size:15px;max-width:590px;margin:auto}
 .hero-tag{display:inline-block;margin-top:24px;padding:8px 14px;border:1px solid #292929;border-radius:30px;color:#bbb;font-size:12px}
+
 .container{max-width:1120px;margin:auto;padding:0 24px 80px}
 .collection{margin-top:55px;scroll-margin-top:95px}
 .collection-label{font-size:10px;letter-spacing:2px;color:#888;font-weight:700;margin-bottom:8px}
@@ -30,9 +33,11 @@ a{color:inherit;text-decoration:none}
 .collection-head h2{font-size:25px;letter-spacing:-.7px}
 .collection-head p{font-size:13px;color:#888;margin-top:4px}
 .count{font-size:12px;color:#aaa;border:1px solid #292929;border-radius:30px;padding:7px 12px;white-space:nowrap}
+
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .sound-card{background:#111;border:1px solid #242424;border-radius:15px;padding:15px;min-width:0;transition:.2s}
 .sound-card:hover{border-color:#555;transform:translateY(-2px)}
+
 .video-wrap{
   background:linear-gradient(135deg,#171717,#080808);
   border:1px solid #292929;
@@ -43,6 +48,15 @@ a{color:inherit;text-decoration:none}
   align-items:center;
   justify-content:center;
   position:relative;
+}
+
+.video-wrap video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:#080808;
+  position:relative;
+  z-index:1;
 }
 
 .preview-overlay{
@@ -75,6 +89,7 @@ a{color:inherit;text-decoration:none}
   font-weight:800;
   color:#fff;
   text-align:center;
+  padding:0 10px;
 }
 
 .preview-hint{
@@ -96,22 +111,27 @@ a{color:inherit;text-decoration:none}
   border-radius:5px;
   background:#eee;
 }
-.video-wrap video{width:100%;height:100%;object-fit:contain;background:#080808}
+
 .sound-info{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 12px}
 .sound-info h3{font-size:14px;font-weight:650}
 .duration{font-size:11px;color:#888;white-space:nowrap}
+
 .card-actions{display:flex;gap:8px}
 .card-actions a{flex:1;text-align:center;padding:9px 8px;border-radius:8px;font-size:12px;font-weight:700;background:#f5f5f5;color:#111}
 .card-actions a.secondary{background:#202020;color:#eee;border:1px solid #333}
 .card-actions a:hover{opacity:.8}
+
 .collection-actions{display:flex;justify-content:flex-end;margin-top:16px}
 .zip-btn{background:#f5f5f5;color:#111;border:0;border-radius:9px;padding:12px 18px;font-weight:750;font-size:13px;cursor:pointer}
 .zip-btn:disabled{opacity:.5;cursor:wait}
 .status{font-size:12px;color:#999;margin-top:10px;text-align:right;min-height:18px}
+
 .note{margin-top:55px;background:#111;border:1px solid #252525;border-radius:13px;padding:22px;color:#999;font-size:13px}
 .note strong{color:#eee}
+
 footer{border-top:1px solid #202020;text-align:center;padding:28px 15px;color:#777;font-size:12px}
 footer a{color:#ddd}
+
 @media(max-width:760px){
 .navbar{padding:0 5%;height:65px}
 .menu-btn{display:block}
@@ -122,6 +142,7 @@ footer a{color:#ddd}
 .sound-card{padding:10px}
 .collection-head h2{font-size:20px}
 }
+
 @media(max-width:430px){
 .cards{grid-template-columns:1fr}
 .sound-card{padding:13px}
@@ -232,15 +253,41 @@ collections.forEach((collection, index) => {
     return `
       <article class="sound-card">
         <div class="video-wrap">
+
+          <div class="preview-overlay">
+            <div class="preview-label">AKHILRISE SOUND LIBRARY</div>
+
+            <div class="preview-title">${clip[0]}</div>
+
+            <div class="waveform">
+              <span style="height:10px"></span>
+              <span style="height:20px"></span>
+              <span style="height:13px"></span>
+              <span style="height:27px"></span>
+              <span style="height:16px"></span>
+              <span style="height:23px"></span>
+              <span style="height:11px"></span>
+              <span style="height:25px"></span>
+              <span style="height:15px"></span>
+              <span style="height:21px"></span>
+              <span style="height:9px"></span>
+            </div>
+
+            <div class="preview-hint">PRESS PLAY TO PREVIEW</div>
+          </div>
+
           <video controls preload="none" playsinline>
             <source src="${path}" type="video/mp4">
             Your browser does not support this video.
           </video>
+
         </div>
+
         <div class="sound-info">
           <h3>${clip[0]}</h3>
           <span class="duration">MP4</span>
         </div>
+
         <div class="card-actions">
           <a href="${path}" download="${clip[1]}">Download</a>
           <a class="secondary" href="${path}" target="_blank" rel="noopener">Open</a>
@@ -251,6 +298,7 @@ collections.forEach((collection, index) => {
 
   section.innerHTML = `
     <div class="collection-label">${collection.label}</div>
+
     <div class="collection-head">
       <div>
         <h2>${collection.name}</h2>
@@ -258,12 +306,28 @@ collections.forEach((collection, index) => {
       </div>
       <span class="count">${collection.clips.length} Sounds</span>
     </div>
+
     <div class="cards">${cards}</div>
+
     <div class="collection-actions">
       <button class="zip-btn" type="button">↓ Download All (${collection.clips.length})</button>
     </div>
+
     <div class="status" aria-live="polite"></div>
   `;
+
+  // Hide the branded preview when a video starts playing.
+  section.querySelectorAll(".video-wrap video").forEach(video => {
+    const wrapper = video.closest(".video-wrap");
+
+    video.addEventListener("play", () => {
+      wrapper.classList.add("playing");
+    });
+
+    video.addEventListener("ended", () => {
+      wrapper.classList.remove("playing");
+    });
+  });
 
   const button = section.querySelector(".zip-btn");
   const status = section.querySelector(".status");
@@ -307,9 +371,11 @@ collections.forEach((collection, index) => {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
 
       status.textContent = "Your ZIP download is ready!";
+
     } catch (error) {
       status.textContent = "Some clips are missing. Please check the uploaded files.";
       console.error(error);
+
     } finally {
       button.disabled = false;
       button.textContent = "↓ Download All (" + collection.clips.length + ")";
