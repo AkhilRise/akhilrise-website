@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Sound Effects Library | AkhilRise</title>
+<meta name="description" content="Free sound effects for creators. Explore cinematic sounds, trending reel sounds and whoosh transitions from AkhilRise.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.navbar{height:72px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 7%;background:#080808;position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.navlinks{display:flex;align-items:center;gap:25px;font-size:13px;color:#aaa}
+.navlinks a:hover{color:white}
+.menu-btn{display:none;background:none;border:1px solid #333;color:white;padding:8px 12px;border-radius:8px}
+.hero{text-align:center;padding:85px 20px 55px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#999;font-weight:700;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,6vw,65px);line-height:1.08;letter-spacing:-2.5px;margin:18px 0}
+.hero h1 span{color:#999}
+.hero p{color:#999;font-size:15px;max-width:590px;margin:auto}
+.hero-tag{display:inline-block;margin-top:24px;padding:8px 14px;border:1px solid #292929;border-radius:30px;color:#bbb;font-size:12px}
+.container{max-width:1120px;margin:auto;padding:0 24px 80px}
+.collection{margin-top:55px;scroll-margin-top:95px}
+.collection-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+.collection-head h2{font-size:25px;letter-spacing:-.7px}
+.collection-head p{font-size:13px;color:#888;margin-top:4px}
+.count{font-size:12px;color:#aaa;border:1px solid #292929;border-radius:30px;padding:7px 12px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sound-card{background:#111;border:1px solid #242424;border-radius:15px;padding:15px;min-width:0;transition:.2s}
+.sound-card:hover{border-color:#555;transform:translateY(-2px)}
+.video-wrap{background:#080808;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.video-wrap video{width:100%;height:100%;object-fit:contain;background:#080808}
+.video-placeholder{color:#777;font-size:12px;text-align:center;padding:15px}
+.sound-info{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 12px}
+.sound-info h3{font-size:14px;font-weight:650}
+.duration{font-size:11px;color:#888;white-space:nowrap}
+.card-actions{display:flex;gap:8px}
+.card-actions a{flex:1;text-align:center;padding:9px 8px;border-radius:8px;font-size:12px;font-weight:700;background:#f5f5f5;color:#111}
+.card-actions a.secondary{background:#202020;color:#eee;border:1px solid #333}
+.card-actions a:hover{opacity:.8}
+.collection-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.zip-btn{background:#f5f5f5;color:#111;border:0;border-radius:9px;padding:12px 18px;font-weight:750;font-size:13px;cursor:pointer}
+.zip-btn:disabled{opacity:.5;cursor:wait}
+.status{font-size:12px;color:#999;margin-top:10px;text-align:right;min-height:18px}
+.note{margin-top:55px;background:#111;border:1px solid #252525;border-radius:13px;padding:22px;color:#999;font-size:13px}
+.note strong{color:#eee}
+footer{border-top:1px solid #202020;text-align:center;padding:28px 15px;color:#777;font-size:12px}
+footer a{color:#ddd}
+@media(max-width:760px){
+.navbar{padding:0 5%;height:65px}
+.menu-btn{display:block}
+.navlinks{display:none;position:absolute;top:64px;left:0;right:0;background:#101010;border-bottom:1px solid #292929;padding:20px 6%;flex-direction:column;align-items:flex-start;gap:18px}
+.navlinks.open{display:flex}
+.hero{padding:65px 20px 40px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.sound-card{padding:10px}
+.collection-head h2{font-size:20px}
+}
+@media(max-width:430px){
+.cards{grid-template-columns:1fr}
+.sound-card{padding:13px}
+.video-wrap{aspect-ratio:16/9}
+.collection-head{align-items:start}
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+<a class="logo" href="/">AkhilRise</a>
+<button class="menu-btn" onclick="document.querySelector('.navlinks').classList.toggle('open')">Menu ☰</button>
+<nav class="navlinks">
+<a href="/">Home</a>
+<a href="/#resources">Resources</a>
+<a href="/million-dollar-playbook.html">Playbook</a>
+<a href="/sound-effects.html">Sound Effects</a>
+<a href="/#about">About</a>
+<a href="https://www.instagram.com/akhilrise_/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://t.me/AkhilRise_AI" target="_blank" rel="noopener">Telegram</a>
+</nav>
+</header>
+
+<section class="hero">
+<div class="eyebrow">AKHILRISE CREATOR LIBRARY</div>
+<h1>Sound Effects<br><span>For Your Next Edit.</span></h1>
+<p>Give your videos more impact. Explore sound effects for Reels, Shorts, edits and creative projects.</p>
+<div class="hero-tag">Free creator resources · Individual downloads</div>
+</section>
+
+<main class="container" id="library">
+<div id="collections"></div>
+
+<div class="note">
+<strong>How to use:</strong> Preview any sound effect, download individual clips, or download an entire collection as a ZIP file. Each sound effect stays as a separate video file.
+</div>
+</main>
+
+<footer>
+<p>© <span id="year"></span> <a href="/">AkhilRise</a>. Made for creators.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+const collections = [
+{
+ name: "Cinematic Sound Effects",
+ description: "Add drama, atmosphere and impact to your videos.",
+ folder: "cinematic",
+ clips: [
+  ["Cinematic Impact", "cinematic-impact.mp4"],
+  ["Deep Boom", "deep-boom.mp4"],
+  ["Epic Hit", "epic-hit.mp4"],
+  ["Suspense Rise", "suspense-rise.mp4"],
+  ["Dark Atmosphere", "dark-atmosphere.mp4"],
+  ["Dramatic Reveal", "dramatic-reveal.mp4"],
+  ["Cinematic Whoom", "cinematic-whoom.mp4"]
+ ]
+},
+{
+ name: "Trending Reel Sounds",
+ description: "Quick sound effects for engaging short-form content.",
+ folder: "trending",
+ clips: [
+  ["Pop Sound", "pop-sound.mp4"],
+  ["Funny Boing", "funny-boing.mp4"],
+  ["Notification", "notification.mp4"],
+  ["Camera Click", "camera-click.mp4"],
+  ["Viral Transition", "viral-transition.mp4"],
+  ["Record Scratch", "record-scratch.mp4"]
+ ]
+},
+{
+ name: "Whoosh & Transition Effects",
+ description: "Smooth transitions, movement and fast-paced edits.",
+ folder: "transitions",
+ clips: [
+  ["Fast Whoosh", "fast-whoosh.mp4"],
+  ["Soft Whoosh", "soft-whoosh.mp4"],
+  ["Air Swipe", "air-swipe.mp4"],
+  ["Reverse Whoosh", "reverse-whoosh.mp4"],
+  ["Speed Transition", "speed-transition.mp4"],
+  ["Heavy Swipe", "heavy-swipe.mp4"],
+  ["Smooth Transition", "smooth-transition.mp4"]
+ ]
+}
+];
+
+const root = document.getElementById("collections");
+
+collections.forEach((collection, index) => {
+ const section = document.createElement("section");
+ section.className = "collection";
+ section.id = "collection-" + index;
+
+ const cards = collection.clips.map((clip, clipIndex) => {
+  const path = `/sound-effects/${collection.folder}/${clip[1]}`;
+  return `
+   <article class="sound-card">
+    <div class="video-wrap">
+     <video controls preload="none" playsinline>
+      <source src="${path}" type="video/mp4">
+      Your browser does not support this video.
+     </video>
+    </div>
+    <div class="sound-info">
+     <h3>${clip[0]}</h3>
+     <span class="duration">MP4</span>
+    </div>
+    <div class="card-actions">
+     <a href="${path}" download="${clip[1]}">Download</a>
+     <a class="secondary" href="${path}" target="_blank" rel="noopener">Open</a>
+    </div>
+   </article>
+  `;
+ }).join("");
+
+ section.innerHTML = `
+  <div class="collection-head">
+   <div>
+    <h2>${collection.name}</h2>
+    <p>${collection.description}</p>
+   </div>
+   <span class="count">${collection.clips.length} Sounds</span>
+  </div>
+  <div class="cards">${cards}</div>
+  <div class="collection-actions">
+   <button class="zip-btn" type="button">↓ Download All (${collection.clips.length})</button>
+  </div>
+  <div class="status" aria-live="polite"></div>
+ `;
+
+ const button = section.querySelector(".zip-btn");
+ const status = section.querySelector(".status");
+
+ button.addEventListener("click", async () => {
+  if (typeof JSZip === "undefined") {
+   status.textContent = "ZIP service could not load. Please try again.";
+   return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Preparing ZIP...";
+  status.textContent = "Preparing your collection. Please wait.";
+
+  try {
+   const zip = new JSZip();
+   const folder = zip.folder(collection.name);
+
+   for (const clip of collection.clips) {
+    const path = `/sound-effects/${collection.folder}/${clip[1]}`;
+    const response = await fetch(path);
+
+    if (!response.ok) {
+     throw new Error("Missing file: " + clip[1]);
+    }
+
+    const file = await response.blob();
+    folder.file(clip[1], file);
+   }
+
+   const zipBlob = await zip.generateAsync({type:"blob"});
+   const url = URL.createObjectURL(zipBlob);
+   const link = document.createElement("a");
+   link.href = url;
+   link.download = collection.folder + "-sound-effects.zip";
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+   URL.revokeObjectURL(url);
+
+   status.textContent = "Your ZIP download is ready!";
+  } catch (error) {
+   status.textContent = "Some clips are missing. Upload all collection files first.";
+   console.error(error);
+  } finally {
+   button.disabled = false;
+   button.textContent = "↓ Download All (" + collection.clips.length + ")";
+  }
+ });
+
+ root.appendChild(section);
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
