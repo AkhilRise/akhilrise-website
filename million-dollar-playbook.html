@@ -91,6 +91,47 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
     font-size: 16px;
   }
 }
+/* Premium launch offer */
+.pricebox {
+  border: 1px solid #806638;
+  background: linear-gradient(145deg, #17140f, #0d0c0a);
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+}
+
+.pricebox h3 {
+  color: #e5c477;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.price {
+  color: #f2d38a;
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.price small {
+  display: block;
+  color: #c9c1b2;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.offer-note {
+  color: #b8aa8e;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .price {
+    font-size: 46px;
+  }
+}
 </style>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -120,10 +161,14 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
 <p class="sub">A practical digital guide exploring 27 business opportunities, the money it may take to get started, illustrative monthly revenue scenarios, real-world examples and step-by-step roadmaps.</p>
 
 <div class="pricebox">
-<h3>Launch pricing</h3>
-<div class="prices">
-<div class="price"><small>India</small>₹99</div>
-</div>
+  <h3>LIMITED-TIME LAUNCH OFFER</h3>
+  <div class="prices">
+    <div class="price">
+      <small>India · One-time payment</small>
+      ₹99
+    </div>
+  </div>
+  <p class="offer-note">Get instant ebook delivery by email after payment.</p>
 </div>
 
 <div class="email-field">
