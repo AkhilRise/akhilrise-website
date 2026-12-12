@@ -153,6 +153,53 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
   font-size: 11px;
   line-height: 1.6;
 }
+
+.book-preview {
+  padding: 55px 0;
+  text-align: center;
+  border-top: 1px solid #ffffff12;
+}
+
+.book-preview h2 {
+  color: #f5e8c9;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  margin: 12px 0;
+}
+
+.book-preview > p {
+  color: #b8aa8e;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.preview-grid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #806638;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px #00000055;
+}
+
+@media (max-width: 600px) {
+  .preview-grid {
+    gap: 10px;
+  }
+
+  .book-preview h2 {
+    font-size: 25px;
+  }
+}
+
 </style>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -191,6 +238,23 @@ footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font
   </div>
   <p class="offer-note">Get instant ebook delivery by email after payment.</p>
 </div>
+<section class="book-preview">
+  <div class="section-label">TAKE A LOOK INSIDE</div>
+  <h2>See What's Inside the Playbook</h2>
+  <p>Explore a few sample pages before you buy.</p>
+
+  
+<div class="preview-grid">
+  <img src="preview-cover.jpg" alt="The Million-Dollar Playbook cover">
+
+  <img src="preview-contents.jpg" alt="Book table of contents">
+
+  <img src="preview-instagram-theme-pages-1.jpg" alt="Instagram business idea preview">
+
+  <img src="preview-instagram-theme-pages-2.jpg" alt="Instagram business idea steps">
+</div>
+
+</section>
 
 <div class="email-field">
 <label for="customerEmail">Email address for ebook delivery</label>
