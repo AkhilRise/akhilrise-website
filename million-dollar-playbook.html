@@ -68,6 +68,29 @@ section{padding:58px 0;border-top:1px solid #ffffff10}
 footer{padding:28px 0 38px;border-top:1px solid #ffffff12;color:var(--soft);font-size:12px}
 .foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.hero{padding:58px 0 45px}.pricebox{padding:17px}.cover{width:220px}.cover h2{font-size:29px}}
+/* Larger launch price */
+.price {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.price small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .price {
+    font-size: 42px;
+  }
+
+  .price small {
+    font-size: 16px;
+  }
+}
 </style>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
