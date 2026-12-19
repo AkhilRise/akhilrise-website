@@ -3,10 +3,251 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>New Year 2027 - AkhilRise</title>
+<title>Make Someone's New Year Magical ✨ | AkhilRise</title>
+<meta name="description" content="Create a personalised New Year 2027 surprise for someone special. One link, one beautiful memory.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --bg2:#0B0B0B; --gold:#D8B66A; --gold-bright:#F5D98A; --gold-dark:#8C6A2E;
+  --text:#FFFFFF; --text2:#C5C5C5;
+  --head:'Cinzel',Georgia,'Times New Roman',serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:radial-gradient(ellipse at 50% -10%,#1b1405 0%,var(--bg) 55%);
+  color:var(--text);font-family:var(--body);min-height:100vh;
+  overflow-x:hidden;line-height:1.5;
+}
+#sparkles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:32px 18px 60px}
+.brand{text-align:center;font-family:var(--head);letter-spacing:.3em;font-size:.8rem;color:var(--gold);margin-bottom:26px;opacity:.85}
+h1{
+  font-family:var(--head);font-weight:700;text-align:center;
+  font-size:clamp(1.9rem,7.5vw,3rem);line-height:1.15;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold) 55%,var(--gold-dark));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(216,182,106,.35));
+  animation:rise .9s ease both;
+}
+.sub{text-align:center;color:var(--text2);margin:14px auto 28px;max-width:440px;animation:rise .9s .15s ease both}
+.card{
+  background:linear-gradient(180deg,rgba(20,17,10,.88),rgba(11,11,11,.92));
+  border:1px solid rgba(216,182,106,.28);border-radius:20px;padding:22px 18px;
+  box-shadow:0 0 40px rgba(216,182,106,.08),inset 0 0 30px rgba(216,182,106,.03);
+  animation:rise .9s .3s ease both;
+}
+label.lbl{display:block;font-size:.85rem;color:var(--gold-bright);margin:16px 0 7px;font-weight:500}
+label.lbl:first-child{margin-top:0}
+input[type=text],textarea{
+  width:100%;background:#0d0d0d;color:var(--text);border:1px solid rgba(216,182,106,.3);
+  border-radius:12px;padding:13px 14px;font:inherit;font-size:1rem;outline:none;
+  transition:border-color .25s,box-shadow .25s;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--gold-bright);box-shadow:0 0 0 3px rgba(245,217,138,.15)}
+textarea{min-height:120px;resize:vertical}
+.count{text-align:right;font-size:.75rem;color:var(--text2);margin-top:4px}
+.chips{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chip{
+  text-align:left;background:rgba(216,182,106,.06);color:var(--text2);
+  border:1px dashed rgba(216,182,106,.35);border-radius:12px;padding:10px 12px;
+  font:inherit;font-size:.85rem;cursor:pointer;transition:.25s;
+}
+.chip:hover,.chip:focus-visible{color:var(--text);border-color:var(--gold-bright);background:rgba(216,182,106,.12)}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme{
+  position:relative;border-radius:14px;padding:14px 12px;min-height:88px;text-align:left;
+  color:var(--text);font:inherit;cursor:pointer;border:2px solid transparent;
+  transition:transform .25s,border-color .25s,box-shadow .25s;overflow:hidden;
+}
+.theme:hover{transform:translateY(-2px)}
+.theme .t-name{font-family:var(--head);font-size:.95rem;font-weight:700;display:block}
+.theme .t-desc{font-size:.72rem;opacity:.8;display:block;margin-top:4px}
+.theme .t-icon{position:absolute;right:10px;top:8px;font-size:1.2rem}
+.theme[aria-pressed=true]{border-color:var(--gold-bright);box-shadow:0 0 22px rgba(245,217,138,.35)}
+.theme[data-theme=golden]{background:linear-gradient(135deg,#3a2a08,#0d0a03)}
+.theme[data-theme=midnight]{background:linear-gradient(135deg,#0c1233,#02030a)}
+.theme[data-theme=celebration]{background:linear-gradient(135deg,#3a0f2b,#0a0309)}
+.theme[data-theme=love]{background:linear-gradient(135deg,#4a1a14,#0d0504)}
+.err{color:#ff8f8f;font-size:.85rem;margin-top:14px;min-height:1.2em;text-align:center}
+.btn{
+  width:100%;border:none;cursor:pointer;font-family:var(--head);font-weight:700;letter-spacing:.12em;
+  font-size:1rem;padding:16px;border-radius:14px;color:#1a1204;margin-top:8px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold) 50%,var(--gold-dark));
+  box-shadow:0 0 28px rgba(216,182,106,.45);transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(245,217,138,.6)}
+.btn:active{transform:scale(.98)}
+.result{display:none;margin-top:22px;animation:rise .7s ease both}
+.result.show{display:block}
+.result h2{font-family:var(--head);color:var(--gold-bright);font-size:1.25rem;text-align:center;margin-bottom:6px}
+.result p.hint{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.linkbox{width:100%;background:#0d0d0d;color:var(--gold-bright);border:1px solid rgba(216,182,106,.4);border-radius:12px;padding:12px;font:inherit;font-size:.8rem;min-height:84px;resize:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.actions .full{grid-column:1/-1}
+.btn2{
+  display:block;text-align:center;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;font-size:.92rem;
+  padding:14px 10px;border-radius:12px;color:var(--gold-bright);background:rgba(216,182,106,.08);
+  border:1px solid rgba(216,182,106,.5);transition:.25s;
+}
+.btn2:hover{background:rgba(216,182,106,.18)}
+.btn2.wa{background:#1f8f4a;color:#fff;border-color:#25D366}
+.btn2.wa:hover{background:#25a355}
+.foot{text-align:center;color:#777;font-size:.78rem;margin-top:34px}
+.foot a{color:var(--gold);text-decoration:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body style="background:#050505;color:#F5D98A;font-family:sans-serif;text-align:center;padding-top:30vh;">
-<h1>New Year 2027 ✨</h1>
-<p>Coming soon</p>
+<body>
+<canvas id="sparkles" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <div class="brand">AKHILRISE</div>
+  <h1>Make Someone's New Year Magical ✨</h1>
+  <p class="sub">Create a personalised New Year surprise for someone special. One link, one beautiful memory.</p>
+
+  <section class="card">
+    <label class="lbl" for="to">Recipient's name</label>
+    <input type="text" id="to" maxlength="30" placeholder="Who is this surprise for?" autocomplete="off">
+
+    <label class="lbl" for="from">Your name</label>
+    <input type="text" id="from" maxlength="30" placeholder="Your name" autocomplete="off">
+
+    <label class="lbl" for="message">Your New Year message</label>
+    <textarea id="message" maxlength="300" placeholder="Write something from the heart..."></textarea>
+    <div class="count"><span id="cnt">0</span>/300</div>
+
+    <div class="chips" id="chips"></div>
+
+    <label class="lbl">Choose a theme</label>
+    <div class="themes" id="themes">
+      <button type="button" class="theme" data-theme="golden" aria-pressed="true"><span class="t-icon">✨</span><span class="t-name">Golden Dreams</span><span class="t-desc">Luxury gold glow</span></button>
+      <button type="button" class="theme" data-theme="midnight" aria-pressed="false"><span class="t-icon">🌙</span><span class="t-name">Midnight Magic</span><span class="t-desc">Starry night sky</span></button>
+      <button type="button" class="theme" data-theme="celebration" aria-pressed="false"><span class="t-icon">🎆</span><span class="t-name">Celebration</span><span class="t-desc">Fireworks &amp; festive</span></button>
+      <button type="button" class="theme" data-theme="love" aria-pressed="false"><span class="t-icon">❤️</span><span class="t-name">Love &amp; Warmth</span><span class="t-desc">Romantic golden</span></button>
+    </div>
+
+    <div class="err" id="err" role="alert"></div>
+    <button type="button" class="btn" id="create">CREATE MY SURPRISE ✨</button>
+
+    <div class="result" id="result">
+      <h2>Your surprise is ready! 🎉</h2>
+      <p class="hint">Send this link to your special person.</p>
+      <textarea class="linkbox" id="link" readonly></textarea>
+      <div class="actions">
+        <button type="button" class="btn2" id="copy">Copy Link</button>
+        <a class="btn2" id="preview" href="#" target="_blank" rel="noopener">Preview</a>
+        <a class="btn2 wa full" id="wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Made with ✨ by <a href="/">AkhilRise</a></p>
+</main>
+
+<script>
+(function(){
+  var WISH_PATH = '/newyear2027/wish/';
+  var SUGGESTIONS = [
+    'Wishing you happiness, success, and endless opportunities in 2027.',
+    'May this New Year bring you closer to all your dreams.',
+    'A new year, a new beginning, and beautiful memories waiting for you.'
+  ];
+  var theme = 'golden';
+  var $ = function(id){ return document.getElementById(id); };
+
+  // Wish suggestions (textContent keeps everything safe)
+  var chips = $('chips');
+  SUGGESTIONS.forEach(function(s){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = s;
+    b.addEventListener('click', function(){ $('message').value = s; updateCount(); });
+    chips.appendChild(b);
+  });
+
+  // Theme selection
+  var themeBtns = document.querySelectorAll('.theme');
+  themeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      theme = btn.getAttribute('data-theme');
+      themeBtns.forEach(function(x){ x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+    });
+  });
+
+  function updateCount(){ $('cnt').textContent = $('message').value.length; }
+  $('message').addEventListener('input', updateCount);
+
+  var currentLink = '';
+
+  $('create').addEventListener('click', function(){
+    var to = $('to').value.trim();
+    var from = $('from').value.trim();
+    var message = $('message').value.trim();
+    var err = $('err');
+    err.textContent = '';
+    if(!to){ err.textContent = "Please enter the recipient's name."; $('to').focus(); return; }
+    if(!from){ err.textContent = 'Please enter your name.'; $('from').focus(); return; }
+    if(!message){ err.textContent = 'Please write a message or pick a suggestion.'; $('message').focus(); return; }
+
+    // URLSearchParams encodes special characters and emojis correctly
+    var url = new URL(WISH_PATH, window.location.origin);
+    url.searchParams.set('to', to);
+    url.searchParams.set('from', from);
+    url.searchParams.set('theme', theme);
+    url.searchParams.set('message', message);
+    currentLink = url.toString();
+
+    $('link').value = currentLink;
+    $('preview').href = currentLink;
+    var waText = 'I have created a special New Year surprise for you! ✨ Open this link: ' + currentLink;
+    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+
+    var r = $('result');
+    r.classList.add('show');
+    r.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  $('copy').addEventListener('click', function(){
+    var btn = $('copy');
+    function done(){ btn.textContent = 'Copied ✓'; setTimeout(function(){ btn.textContent = 'Copy Link'; }, 2000); }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(currentLink).then(done, fallback);
+    } else { fallback(); }
+    function fallback(){
+      var box = $('link'); box.focus(); box.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+    }
+  });
+
+  // Light golden sparkles background
+  var cv = $('sparkles'), ctx = cv.getContext('2d'), dots = [], W, H;
+  function resize(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  var N = window.innerWidth < 700 ? 40 : 70;
+  for(var i=0;i<N;i++){
+    dots.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.35+.08,a:Math.random()*Math.PI*2});
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<dots.length;i++){
+      var d = dots[i];
+      d.y -= d.s; d.a += .03;
+      if(d.y < -5){ d.y = H + 5; d.x = Math.random()*W; }
+      ctx.globalAlpha = .25 + .6*Math.abs(Math.sin(d.a));
+      ctx.fillStyle = '#F5D98A';
+      ctx.shadowColor = '#D8B66A'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,6.283); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) frame();
+})();
+</script>
 </body>
 </html>
