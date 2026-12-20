@@ -30,10 +30,12 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .chip:active{background:rgba(216,182,106,.25)}
 .code{letter-spacing:.6em;text-align:center;font-family:'Cinzel',serif;font-size:24px}
 .note{font-size:12px;color:#9a9a9a;margin-top:7px;line-height:1.5}
-.btn{display:block;width:100%;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.16em;font-size:14px;color:#1a1204;padding:17px;border:0;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#F5D98A,#D8B66A 50%,#8C6A2E);box-shadow:0 0 30px rgba(216,182,106,.4);margin-top:22px;text-align:center;text-decoration:none}
+.btn{display:block;width:100%;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:13px;color:#1a1204;padding:16px;border:0;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#F5D98A,#D8B66A 50%,#8C6A2E);box-shadow:0 0 30px rgba(216,182,106,.4);margin-top:14px;text-align:center;text-decoration:none}
+#make{margin-top:22px;font-size:14px;padding:17px}
 .btn:active{transform:scale(.97)}
-.btn.ghost{background:transparent;color:var(--gold);border:1px solid rgba(216,182,106,.5);box-shadow:none;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid rgba(216,182,106,.5);box-shadow:none}
 .btn.wa{background:linear-gradient(135deg,#34d57a,#1faa59);color:#04200f;box-shadow:0 0 24px rgba(37,211,102,.3)}
+.btn.ig{background:linear-gradient(135deg,#feda75,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5);color:#fff;box-shadow:0 0 24px rgba(214,41,118,.35)}
 .err{color:#ff8f8f;font-size:13px;margin-top:14px;text-align:center;min-height:18px}
 #result{display:none;margin-top:22px}
 #result.show{display:block;animation:up .9s both}
@@ -41,6 +43,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .rt{font-family:'Cinzel',serif;font-size:20px;text-align:center;margin-bottom:6px}
 .codebox{text-align:center;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.15em;color:var(--bright);margin:10px 0 16px}
 #link{font-size:13px;color:#cfcfcf}
+.status{font-size:13px;color:var(--bright);text-align:center;margin-top:14px;line-height:1.5;min-height:20px}
 .foot{text-align:center;font-size:11px;letter-spacing:.18em;color:#6f6f6f;margin-top:30px}
 </style>
 </head>
@@ -76,8 +79,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
     <p class="codebox">SECRET CODE: <span id="rc"></span></p>
     <input id="link" readonly>
     <button class="btn" id="copy">COPY LINK</button>
+    <button class="btn ig" id="ig">SEND ON INSTAGRAM</button>
     <a class="btn wa" id="wa" target="_blank" rel="noopener">SEND ON WHATSAPP</a>
+    <button class="btn ghost" id="more" style="display:none">SHARE TO MORE APPS</button>
     <a class="btn ghost" id="prev" target="_blank" rel="noopener">PREVIEW THE VAULT</a>
+    <p class="status" id="status"></p>
   </div>
 
   <p class="foot">MADE WITH ✨ BY AKHILRISE</p>
@@ -93,7 +99,21 @@ function cnt(){$('cnt').textContent=Array.from($('msg').value).length}
 $('msg').addEventListener('input',cnt);
 $('code').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4)});
 function clean(v){return (v||'').replace(/[\u0000-\u001f]/g,' ').trim()}
-var url='';
+
+var url='',shareText='';
+function say(t){$('status').textContent=t}
+
+/* copy any text, with a fallback for older browsers */
+function copyText(text,done){
+ function fb(){
+  var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99999);
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);done(ok)
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fb)}else fb()
+}
+
 $('make').onclick=function(){
  var to=clean($('to').value),from=clean($('from').value),msg=Array.from(clean($('msg').value)).slice(0,400).join(''),code=$('code').value;
  var e=$('err');e.textContent='';
@@ -103,18 +123,34 @@ $('make').onclick=function(){
  if(!/^\d{4}$/.test(code)){e.textContent='The secret code must be exactly 4 digits.';return}
  var p=new URLSearchParams({to:to,from:from,message:msg,code:code});
  url=location.origin+'/vault2027/?'+p.toString();
- $('link').value=url;$('rc').textContent=code;
- var t='I locked a special New Year wish for you inside a golden vault 🔐✨\nSecret code: '+code+'\nOpen it here: '+url;
- $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
+ shareText='I locked a special New Year wish for you inside a golden vault 🔐✨\nSecret code: '+code+'\nOpen it here: '+url;
+ $('link').value=url;$('rc').textContent=code;say('');
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText);
  $('prev').href=url;
+ if(navigator.share)$('more').style.display='block';
  var r=$('result');r.classList.add('show');setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'start'})},100)
 };
+
 $('copy').onclick=function(){
- var b=this,i=$('link');
- function ok(){b.textContent='COPIED ✓';setTimeout(function(){b.textContent='COPY LINK'},2000)}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,fb)}else fb();
- function fb(){i.select();i.setSelectionRange(0,99999);try{document.execCommand('copy');ok()}catch(x){}}
+ var b=this;
+ copyText(url,function(ok){
+  if(ok){b.textContent='COPIED ✓';setTimeout(function(){b.textContent='COPY LINK'},2000)}
+  else{$('link').select();say('Press and hold the link above, then tap Copy.')}
+ })
 };
+
+/* Instagram cannot pre-fill a message, so: copy the message, then open Instagram */
+$('ig').onclick=function(){
+ copyText(shareText,function(ok){
+  say(ok?'Message copied ✓ Open a chat on Instagram and paste it.':'Copy the link above, then paste it in an Instagram chat.')
+ });
+ window.open('https://www.instagram.com/direct/inbox/','_blank')
+};
+
+$('more').onclick=function(){
+ if(navigator.share){navigator.share({title:'A Golden Vault Wish For You',text:shareText}).catch(function(){})}
+};
+
 /* gold dust */
 var cv=$('fx'),cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),d=[];
 function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
