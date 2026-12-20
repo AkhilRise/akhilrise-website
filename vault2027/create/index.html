@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lock a Wish in a Golden Vault ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#D8B66A;--bright:#F5D98A;--dark:#8C6A2E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#050505;color:#fff;font-family:'Montserrat',sans-serif;min-height:100%}
+body{background:radial-gradient(circle at 50% 0,#17120a 0,#050505 60%) fixed;padding:28px 18px 60px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto}
+.gold{background:linear-gradient(180deg,#F5D98A,#D8B66A 55%,#8C6A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.small{font-size:11px;letter-spacing:.35em;color:var(--gold);font-weight:500;text-align:center}
+h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(28px,8vw,40px);line-height:1.25;text-align:center;margin:16px 0 12px;letter-spacing:.03em}
+.sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(19px,5vw,23px);color:#C5C5C5;text-align:center;line-height:1.5;margin-bottom:26px}
+.card{background:linear-gradient(160deg,rgba(216,182,106,.09),rgba(11,11,11,.9));border:1px solid rgba(216,182,106,.3);border-radius:22px;padding:22px 18px;box-shadow:0 0 50px rgba(216,182,106,.08)}
+label{display:block;font-size:11px;letter-spacing:.2em;color:var(--gold);margin:16px 0 7px;font-weight:500}
+label:first-child{margin-top:0}
+input,textarea{width:100%;background:rgba(0,0,0,.55);border:1px solid rgba(216,182,106,.35);border-radius:12px;padding:14px;color:#fff;font-family:'Montserrat',sans-serif;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--bright);box-shadow:0 0 16px rgba(216,182,106,.25)}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.count{font-size:11px;color:#8a8a8a;text-align:right;margin-top:5px}
+.chips{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chip{background:rgba(216,182,106,.07);border:1px solid rgba(216,182,106,.3);color:#e9dfc6;border-radius:12px;padding:10px 12px;text-align:left;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;line-height:1.35;cursor:pointer}
+.chip:active{background:rgba(216,182,106,.25)}
+.code{letter-spacing:.6em;text-align:center;font-family:'Cinzel',serif;font-size:24px}
+.note{font-size:12px;color:#9a9a9a;margin-top:7px;line-height:1.5}
+.btn{display:block;width:100%;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;font-size:13px;color:#1a1204;padding:16px;border:0;border-radius:50px;cursor:pointer;background:linear-gradient(135deg,#F5D98A,#D8B66A 50%,#8C6A2E);box-shadow:0 0 30px rgba(216,182,106,.4);margin-top:14px;text-align:center;text-decoration:none}
+#make{margin-top:22px;font-size:14px;padding:17px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid rgba(216,182,106,.5);box-shadow:none}
+.btn.wa{background:linear-gradient(135deg,#34d57a,#1faa59);color:#04200f;box-shadow:0 0 24px rgba(37,211,102,.3)}
+.btn.ig{background:linear-gradient(135deg,#feda75,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5);color:#fff;box-shadow:0 0 24px rgba(214,41,118,.35)}
+.err{color:#ff8f8f;font-size:13px;margin-top:14px;text-align:center;min-height:18px}
+#result{display:none;margin-top:22px}
+#result.show{display:block;animation:up .9s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rt{font-family:'Cinzel',serif;font-size:20px;text-align:center;margin-bottom:6px}
+.codebox{text-align:center;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.15em;color:var(--bright);margin:10px 0 16px}
+#link{font-size:13px;color:#cfcfcf}
+.status{font-size:13px;color:var(--bright);text-align:center;margin-top:14px;line-height:1.5;min-height:20px}
+.tip{font-size:12px;color:#9a9a9a;text-align:center;margin-top:10px;line-height:1.5}
+.foot{text-align:center;font-size:11px;letter-spacing:.18em;color:#6f6f6f;margin-top:30px}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <p class="small">THE GOLDEN VAULT · NEW YEAR 2027</p>
+  <h1 class="gold">Lock a Wish Inside a Golden Vault 🔐</h1>
+  <p class="sub">Write a wish, set a secret code, and send one link. They'll open the vault to find it.</p>
+
+  <div class="card">
+    <label for="to">THEIR NAME</label>
+    <input id="to" maxlength="40" placeholder="e.g. Tarun" autocomplete="off">
+
+    <label for="from">YOUR NAME</label>
+    <input id="from" maxlength="40" placeholder="e.g. Akhil" autocomplete="off">
+
+    <label for="msg">YOUR NEW YEAR WISH</label>
+    <textarea id="msg" maxlength="400" placeholder="Write something from the heart..."></textarea>
+    <div class="count"><span id="cnt">0</span>/400</div>
+    <div class="chips" id="chips"></div>
+
+    <label for="code">SECRET CODE (4 DIGITS)</label>
+    <input id="code" class="code" inputmode="numeric" maxlength="4" value="2027" autocomplete="off">
+    <p class="note">They must enter this code to open the vault. We add it to your message so you don't forget to tell them.</p>
+
+    <button class="btn" id="make">CREATE MY VAULT ✨</button>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="card" id="result">
+    <p class="rt gold">Your vault is locked and ready 🔐</p>
+    <p class="codebox">SECRET CODE: <span id="rc"></span></p>
+    <input id="link" readonly>
+    <button class="btn" id="copy">COPY LINK</button>
+    <button class="btn ig" id="ig">SEND ON INSTAGRAM</button>
+    <a class="btn wa" id="wa" target="_blank" rel="noopener">SEND ON WHATSAPP</a>
+    <button class="btn ghost" id="more" style="display:none">SHARE TO MORE APPS</button>
+    <a class="btn ghost" id="prev" target="_blank" rel="noopener">PREVIEW THE VAULT</a>
+    <p class="status" id="status"></p>
+    <p class="tip">Instagram tip: tap the Instagram button, then open any chat and paste. To reach many friends, send it to each chat or to a group.</p>
+  </div>
+
+  <p class="foot">MADE WITH ✨ BY AKHILRISE</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+var SUG=['Wishing you happiness, success, and endless opportunities in 2027.','May this New Year bring you closer to all your dreams.','A new year, a new beginning, and beautiful memories waiting for you.'];
+SUG.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=function(){$('msg').value=t;cnt()};$('chips').appendChild(b)});
+function cnt(){$('cnt').textContent=Array.from($('msg').value).length}
+$('msg').addEventListener('input',cnt);
+$('code').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4)});
+function clean(v){return (v||'').replace(/[\u0000-\u001f]/g,' ').trim()}
+
+var url='',shareText='';
+function say(t){$('status').textContent=t}
+
+/* copy any text, with a fallback for older browsers */
+function copyText(text,done){
+ function fb(){
+  var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99999);
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);done(ok)
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fb)}else fb()
+}
+
+$('make').onclick=function(){
+ var to=clean($('to').value),from=clean($('from').value),msg=Array.from(clean($('msg').value)).slice(0,400).join(''),code=$('code').value;
+ var e=$('err');e.textContent='';
+ if(!to){e.textContent='Please enter their name.';return}
+ if(!from){e.textContent='Please enter your name.';return}
+ if(!msg){e.textContent='Please write a wish, or tap one of the ideas above.';return}
+ if(!/^\d{4}$/.test(code)){e.textContent='The secret code must be exactly 4 digits.';return}
+ var p=new URLSearchParams({to:to,from:from,message:msg,code:code});
+ url=location.origin+'/vault2027/?'+p.toString();
+ shareText='I locked a special New Year wish for you inside a golden vault 🔐✨\nSecret code: '+code+'\nOpen it here: '+url;
+ $('link').value=url;$('rc').textContent=code;say('');
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText);
+ $('prev').href=url;
+ if(navigator.share)$('more').style.display='block';
+ var r=$('result');r.classList.add('show');setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'start'})},100)
+};
+
+$('copy').onclick=function(){
+ var b=this;
+ copyText(url,function(ok){
+  if(ok){b.textContent='COPIED ✓';setTimeout(function(){b.textContent='COPY LINK'},2000)}
+  else{$('link').select();say('Press and hold the link above, then tap Copy.')}
+ })
+};
+
+/* Instagram cannot pre-fill a message, so: copy the message, then open the Instagram DM inbox */
+$('ig').onclick=function(){
+ var webInbox='https://www.instagram.com/direct/inbox/';
+ var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ copyText(shareText,function(ok){
+  say(ok?'Message copied ✓ Opening your Instagram messages. Open a chat and paste.':'Copy the link above, then paste it in an Instagram chat.')
+ });
+ if(mobile){
+  var left=false;
+  function gone(){left=true}
+  document.addEventListener('visibilitychange',gone);
+  window.addEventListener('pagehide',gone);
+  setTimeout(function(){window.location.href='instagram://direct-inbox'},350);
+  setTimeout(function(){if(!left&&!document.hidden){window.location.href=webInbox}},2200)
+ }else{
+  window.open(webInbox,'_blank')
+ }
+};
+
+$('more').onclick=function(){
+ if(navigator.share){navigator.share({title:'A Golden Vault Wish For You',text:shareText}).catch(function(){})}
+};
+
+/* gold dust */
+var cv=$('fx'),cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),d=[];
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',size);size();
+for(var i=0;i<50;i++)d.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.4,s:Math.random()*.3+.1,a:Math.random()*6.28});
+(function loop(){cx.clearRect(0,0,W,H);d.forEach(function(p){p.y-=p.s;p.a+=.02;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.fillStyle='rgba(245,217,138,'+(.2+.2*Math.sin(p.a))+')';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()});requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>
