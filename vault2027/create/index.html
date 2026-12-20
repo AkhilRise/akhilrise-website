@@ -44,6 +44,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .codebox{text-align:center;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.15em;color:var(--bright);margin:10px 0 16px}
 #link{font-size:13px;color:#cfcfcf}
 .status{font-size:13px;color:var(--bright);text-align:center;margin-top:14px;line-height:1.5;min-height:20px}
+.tip{font-size:12px;color:#9a9a9a;text-align:center;margin-top:10px;line-height:1.5}
 .foot{text-align:center;font-size:11px;letter-spacing:.18em;color:#6f6f6f;margin-top:30px}
 </style>
 </head>
@@ -56,7 +57,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 
   <div class="card">
     <label for="to">THEIR NAME</label>
-    <input id="to" maxlength="40" placeholder="e.g. Rahul" autocomplete="off">
+    <input id="to" maxlength="40" placeholder="e.g. Tarun" autocomplete="off">
 
     <label for="from">YOUR NAME</label>
     <input id="from" maxlength="40" placeholder="e.g. Akhil" autocomplete="off">
@@ -84,6 +85,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
     <button class="btn ghost" id="more" style="display:none">SHARE TO MORE APPS</button>
     <a class="btn ghost" id="prev" target="_blank" rel="noopener">PREVIEW THE VAULT</a>
     <p class="status" id="status"></p>
+    <p class="tip">Instagram tip: tap the Instagram button, then open any chat and paste. To reach many friends, send it to each chat or to a group.</p>
   </div>
 
   <p class="foot">MADE WITH ✨ BY AKHILRISE</p>
@@ -139,12 +141,23 @@ $('copy').onclick=function(){
  })
 };
 
-/* Instagram cannot pre-fill a message, so: copy the message, then open Instagram */
+/* Instagram cannot pre-fill a message, so: copy the message, then open the Instagram DM inbox */
 $('ig').onclick=function(){
+ var webInbox='https://www.instagram.com/direct/inbox/';
+ var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
  copyText(shareText,function(ok){
-  say(ok?'Message copied ✓ Open a chat on Instagram and paste it.':'Copy the link above, then paste it in an Instagram chat.')
+  say(ok?'Message copied ✓ Opening your Instagram messages. Open a chat and paste.':'Copy the link above, then paste it in an Instagram chat.')
  });
- window.open('https://www.instagram.com/direct/inbox/','_blank')
+ if(mobile){
+  var left=false;
+  function gone(){left=true}
+  document.addEventListener('visibilitychange',gone);
+  window.addEventListener('pagehide',gone);
+  setTimeout(function(){window.location.href='instagram://direct-inbox'},350);
+  setTimeout(function(){if(!left&&!document.hidden){window.location.href=webInbox}},2200)
+ }else{
+  window.open(webInbox,'_blank')
+ }
 };
 
 $('more').onclick=function(){
