@@ -6,7 +6,244 @@
 <title>The 2027 Manifestation Wall</title>
 <meta name="claude:search" content="A New Year 2027 event page. A visitor writes a dream and a promise, releases it as a sky lantern into an animated dusk-to-dawn sky with sound, and gets a keepsake card.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
+<style><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The 2027 Manifestation Wall</title>
+<meta name="claude:search" content="A New Year 2027 event page. A visitor writes a dream and a promise, releases it as a sky lantern into an animated dusk-to-dawn sky with sound, and gets a keepsake card.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:dark;--ink:#fff6ee;--soft:#e6cfd6;--flame:#ff9a62;--night:#141a45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:Fraunces,Georgia,serif;min-height:100%;text-align:center}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;max-width:430px;margin:auto;padding:max(9vh,72px) 22px 40px}
+section{display:none;animation:in 1.2s ease}section.on{display:block}
+@keyframes in{from{opacity:0}}
+h1{font-weight:300;font-size:2.5rem;line-height:1.08;margin:.3em 0;text-shadow:0 2px 24px #0009}
+p{color:var(--soft);line-height:1.6;text-shadow:0 1px 10px #000a}
+#count{font-size:1.7rem;margin:24px 0;font-variant-numeric:tabular-nums}
+button{font:600 1.05rem Fraunces,serif;border:0;border-radius:40px;padding:15px 30px;background:var(--flame);color:#2a1020;margin-top:14px;cursor:pointer;box-shadow:0 0 30px #ff9a6277}
+input,textarea{width:100%;font:1rem Fraunces,serif;color:var(--ink);background:#0d1033b0;border:1px solid #ffffff40;border-radius:14px;padding:13px;margin:6px 0;backdrop-filter:blur(6px)}
+:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+#mute{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:2;margin:0;padding:8px 14px;font-size:.85rem;background:#0008;color:var(--ink);box-shadow:none}
+#card{width:100%;border-radius:18px;box-shadow:0 20px 60px #0008}
+#msg{font-size:1.6rem;margin-top:45vh;min-height:4em}
+@media(prefers-reduced-motion:reduce){section{animation:none}}
+.box{background:#0d1033d0;border:1px solid #ffffff30;border-radius:16px;padding:6px 18px;margin:22px 0}.box h2{font-weight:600;font-size:1.3rem}.box img{width:80%;border-radius:10px;margin-bottom:14px}.box a{color:var(--flame)}summary{padding:12px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button id="mute" hidden>Sound on</button>
+<main>
+<section id="home" class="on">
+<p>AkhilRise presents</p>
+<h1>The 2027 Manifestation Wall</h1>
+<p>One world. Thousands of dreams. One new beginning.</p>
+<div id="count"></div>
+<p>1 January 2027, 12:00 AM to 12:00 AM IST (24 hours)</p>
+<p id="wall"></p>
+<input id="key" type="password" placeholder="Test key" aria-label="Test key" hidden>
+<button id="enter" hidden>Enter the experience</button>
+<div class="box"><h2>Begin 2027 with a promise</h2>
+<p>Every year begins with a wish. This year, give your dream a beginning.</p>
+<p>1. Come back here on 1 January.<br>2. Write your dream and one promise.<br>3. Release your lantern and keep your card.</p></div>
+<div class="box"><h2>Free for everyone</h2>
+<p>Your lantern, your Dreamer number and a keepsake card to download.</p>
+<h2>Premium, ₹9 (optional)</h2>
+<p>A giant lantern with your name, a Founding Dreamer certificate and a phone wallpaper of your promise.</p>
+<img id="sample" alt="Sample premium certificate"></div>
+<div class="box"><details><summary>Privacy and refunds</summary>
+<p>We save your name, dream, promise and anything you choose to leave behind, so you can reopen your card. They are not shown publicly. To stop spam we keep a scrambled form of your network address. Razorpay handles payments; we keep the payment reference.</p>
+<p>To delete your entry, email us.</p>
+<p>If you pay and premium does not unlock, or you are charged twice, we will refund you. Once premium is delivered, there is no refund.</p></details>
+<p><a href="mailto:akhilriseofficial@gmail.com">akhilriseofficial@gmail.com</a></p></div>
+</section>
+<section id="form">
+<h1>2027 is here</h1>
+<p>Take a breath. Write it, then let it rise.</p>
+<input id="n" maxlength="30" placeholder="Your name" aria-label="Your name">
+<textarea id="d" maxlength="120" rows="3" placeholder="Your biggest dream for 2027" aria-label="Your biggest dream"></textarea>
+<textarea id="pr" maxlength="120" rows="3" placeholder="One promise to yourself" aria-label="Your promise"></textarea>
+<input id="lb" maxlength="120" placeholder="Leaving behind in 2026 (optional)" aria-label="Leaving behind">
+<p>Your words are saved privately so you can reopen your card.</p>
+<button id="go">Release my lantern</button>
+<p id="err" role="alert"></p>
+</section>
+<section id="rise"><div id="msg" aria-live="polite"></div></section>
+<section id="done">
+<h1>Your promise is in the sky</h1>
+<img id="card" alt="Your 2027 manifestation card">
+<p>Press and hold the card to save it, or use the button.</p>
+<a id="dl" download="my-2027-promise.png"><button>Download my card</button></a>
+<a id="wp" download="my-2027-wallpaper.png"><button>Download my phone wallpaper</button></a>
+<button id="copy">Copy my card link</button>
+<div id="up"><p>Premium gives you a Founding Dreamer certificate, a giant lantern with your name, and a phone wallpaper of your promise.</p><img id="peek" alt="Premium card preview" style="width:60%;border-radius:12px"><br><button id="buy">Unlock premium for ₹9</button></div>
+<p id="note" role="status"></p>
+<button id="again" hidden>Test another entry</button>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),c=$('sky'),x=c.getContext('2d');
+let W,H,dawn=0,goal=0,hero=null,sparks=[],ac,vol;
+const R=Math.random,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stars=Array.from({length:170},()=>[R(),R()*.65,R()*1.4+.3,R()*7]);
+const lamps=Array.from({length:34},()=>({x:R(),y:R(),z:.25+R()*.75,p:R()*7}));
+function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+const mix=(a,b)=>'rgb('+a.map((v,i)=>v+(b[i]-v)*dawn|0)+')';
+function lantern(g,px,py,s,f){
+ let h=g.createRadialGradient(px,py,0,px,py,s*3.2);h.addColorStop(0,`rgba(255,150,80,${.45*f})`);h.addColorStop(1,'rgba(255,120,80,0)');
+ g.fillStyle=h;g.fillRect(px-s*3.2,py-s*3.2,s*6.4,s*6.4);
+ let b=g.createLinearGradient(0,py-s,0,py+s);b.addColorStop(0,'#c9483f');b.addColorStop(.6,'#ff8c4f');b.addColorStop(1,'#ffe3b0');
+ g.fillStyle=b;g.beginPath();g.moveTo(px-s*.5,py+s);g.bezierCurveTo(px-s*1.15,py-s*.2,px-s*.8,py-s*1.15,px,py-s*1.15);g.bezierCurveTo(px+s*.8,py-s*1.15,px+s*1.15,py-s*.2,px+s*.5,py+s);g.fill();
+ g.fillStyle='#fff3cf';g.beginPath();g.ellipse(px,py+s*.95,s*.28,s*.14,0,0,7);g.fill();
+}
+function draw(t){
+ t/=1000;dawn+=(goal-dawn)*.006;const hz=H*.8;
+ let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,mix([8,10,35],[52,72,135]));g.addColorStop(.65,mix([35,32,88],[176,112,150]));g.addColorStop(1,mix([105,62,112],[255,180,140]));
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const s of stars){x.globalAlpha=(.55+.45*Math.sin(t*1.5+s[3]))*(1-dawn);x.fillStyle='#fff';x.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+ x.globalAlpha=1;
+ const lake=x.createLinearGradient(0,hz,0,H);lake.addColorStop(0,mix([50,35,80],[190,120,130]));lake.addColorStop(1,'#080a22');x.fillStyle=lake;x.fillRect(0,hz,W,H-hz);
+ x.fillStyle=mix([18,18,48],[62,44,82]);x.beginPath();x.moveTo(0,hz);
+ for(let i=0;i<=W+20;i+=20)x.lineTo(i,hz-28-24*Math.sin(i*.011)-12*Math.sin(i*.037));
+ x.lineTo(W+20,hz);x.fill();
+ for(const l of lamps){
+  if(!calm){l.y-=.00035*l.z;if(l.y<-.05)l.y=1}
+  const px=l.x*W+Math.sin(t*.5+l.p)*14*l.z,py=l.y*hz*.95,f=.85+.15*Math.sin(t*9+l.p);
+  x.globalAlpha=.35+.65*l.z;lantern(x,px,py,3+l.z*8,f);
+  x.globalAlpha=.18*l.z;x.fillStyle='#ff9a62';x.fillRect(px-l.z*7+Math.sin(t*3+l.p)*4,hz+(hz-py)*.22,l.z*14,2);
+ }
+ x.globalAlpha=1;
+ if(hero){const k=Math.min((t-(hero.t||=t))/10,1),e=k*k*(3-2*k);const hx=W/2+Math.sin(t)*10,hy=H*(hero.name?.82-.52*e:.74-.56*e),hs=hero.name?Math.min(W*.22,100)-20*e:38-18*e;lantern(x,hx,hy,hs,.9+.1*Math.sin(t*11));if(hero.name){x.fillStyle='#3a0f1c';x.textAlign='center';x.font='600 '+hs*.34+'px Fraunces,serif';x.fillText(hero.name,hx,hy,hs*1.5)}}
+ sparks=sparks.filter(p=>p.a>0);
+ for(const p of sparks){p.x+=p.u;p.y+=p.v;p.v+=.025;p.a-=.012;x.globalAlpha=Math.max(p.a,0);x.fillStyle=p.c;x.fillRect(p.x,p.y,2.5,2.5)}
+ x.globalAlpha=1;requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+function tone(f,at,len,v){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+Math.min(len/3,2));g.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(g).connect(vol);o.start(n);o.stop(n+len)}
+const pad=()=>[130.8,196,261.6,329.6].forEach((f,i)=>tone(f,i*.6,11,.05));
+function sound(){if(ac)return;try{ac=new AudioContext();vol=ac.createGain();vol.connect(ac.destination);pad();setInterval(pad,9000);$('mute').hidden=false}catch(e){}}
+$('mute').onclick=e=>{const off=vol.gain.value>0;vol.gain.value=off?0:1;e.target.textContent=off?'Sound off':'Sound on'};
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+function burst(){if(calm)return;const px=W*(.2+R()*.6),py=H*(.12+R()*.25),col=['#ffd2a8','#ff8fa3','#a8d8ff'][R()*3|0];for(let i=0;i<70;i++){const a=R()*7,s=R()*3;sparks.push({x:px,y:py,u:Math.cos(a)*s,v:Math.sin(a)*s,a:1,c:col})}if(ac){tone(70,0,.8,.2);[1568,2093,2637].forEach((f,i)=>tone(f,.1+i*.07,1.2,.025))}}
+const API='https://manifestation-api.akhilriseofficial.workers.dev',testing=location.hash==='#test';
+let timers=[],token,offset=0,start=Date.parse('2027-01-01T00:00:00+05:30'),phase='';
+const at=(ms,f)=>timers.push(setTimeout(f,ms)),say=m=>$('note').textContent=m;
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+async function api(path,body){
+ const h={'Content-Type':'application/json'};if(testing&&$('key').value)h['X-Test-Key']=$('key').value;
+ const r=await fetch(API+path,body?{method:'POST',headers:h,body:JSON.stringify(body)}:{});
+ const j=await r.json();if(!r.ok)throw Error(j.error);return j;
+}
+const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+$('enter').onclick=()=>{if(testing&&phase!=='live'&&!$('key').value){$('key').focus();return}sound();show('form')};
+let draft={};try{draft=JSON.parse(store('mw_draft'))||{}}catch(e){}
+const F=['n','d','pr','lb'];F.forEach(i=>{$(i).value=draft[i]||'';$(i).oninput=()=>{draft[i]=$(i).value;store('mw_draft',JSON.stringify(draft))}});
+$('go').onclick=async()=>{
+ const [n,d,p,l]=F.map(i=>$(i).value.trim());
+ if(!n||!d||!p){$('err').textContent='Add your name, dream and promise to release the lantern.';return}
+ $('err').textContent='';$('go').disabled=true;$('go').textContent='Saving…';
+ draft.token||=newToken();store('mw_draft',JSON.stringify(draft));
+ let e;
+ try{await api('/entries',{token:draft.token,name:n,dream:d,promise:p,leave_behind:l});token=draft.token;e=await api('/entry?token='+token)}
+ catch(x){$('err').textContent=(x.message||'Could not connect')+'. Your words are still here.';return}
+ finally{$('go').disabled=false;$('go').textContent='Release my lantern'}
+ history.replaceState(0,'','?card='+token+location.hash);
+ show('rise');hero={};goal=1;
+ if(ac)[261.6,329.6,392,523.3,659.3].forEach((f,i)=>tone(f,i*.8,6,.09));
+ [e.name+', this is your moment.',e.dream,e.promise,'2027 is listening.'].forEach((s,i)=>at(i*2800,()=>$('msg').textContent=s));
+ [6000,8500,9500,10400].forEach(m=>at(m,burst));
+ at(11500,()=>reveal(e));
+};
+function reveal(e){
+ $('card').src=$('dl').href=e.premium?makeCert(e):makeCard(e);
+ $('wp').hidden=!e.premium;if(e.premium)$('wp').href=makeWall(e);
+ $('up').hidden=e.premium;if(!e.premium)$('peek').src=makeCert(e,true);
+ $('again').hidden=!testing;show('done');
+}
+$('copy').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname+'?card='+token).then(()=>say('Link copied. Keep it safe.'),()=>say('Copy the address from the top of your browser.'));
+$('buy').onclick=async()=>{
+ $('buy').disabled=true;say('Opening payment…');
+ const done=()=>{$('buy').disabled=false};
+ try{
+  if(!window.Razorpay)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>no(Error('Payment could not load'));document.head.append(s)});
+  const o=await api('/create-order',{token});
+  if(o.premium){reveal(await api('/entry?token='+token));return done()}
+  const rz=new Razorpay({key:o.key_id,order_id:o.order_id,amount:o.amount,currency:o.currency,name:'AkhilRise',description:'Premium manifestation card',
+   modal:{ondismiss:()=>{done();say('Payment window closed.')}},
+   handler:async r=>{try{await api('/verify-payment',{token,order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature});grand(await api('/entry?token='+token));say('Premium unlocked.')}catch(x){say(x.message||'Payment received. Reopen your card link in a minute.')}done()}});
+  rz.open();
+ }catch(x){say(x.message||'Could not start payment.');done()}
+};
+function wrap(g,s,y){let l='';for(const ch of s.split(/(\s+)/)){if(g.measureText(l+ch).width<880){l+=ch;continue}if(l.trim()){g.fillText(l.trim(),540,y);y+=58}l='';for(const q of ch){if(g.measureText(l+q).width>880){g.fillText(l,540,y);y+=58;l=''}l+=q}}g.fillText(l.trim(),540,y);return y}
+function makeCard(e){
+ const k=document.createElement('canvas'),g=k.getContext('2d');k.width=1080;k.height=1350;
+ let s=g.createLinearGradient(0,0,0,1350);['#141a45','#5a3a78','#c9685f'].forEach((c,i)=>s.addColorStop(i/2,c));g.fillStyle=s;g.fillRect(0,0,1080,1350);
+ for(const q of stars){g.fillStyle='#ffffff99';g.fillRect(q[0]*1080,q[1]*1350,3,3)}
+ lantern(g,540,210,75,1);
+ g.textAlign='center';g.fillStyle='#fff6ee';g.font='600 68px Fraunces,serif';g.fillText(e.name,540,400,940);
+ g.font='32px Fraunces,serif';g.fillText('Dreamer '+'#'+e.number,540,455);
+ const block=(h,t,y)=>{g.font='36px Fraunces,serif';g.fillStyle='#ffc9a3';g.fillText(h,540,y);g.font='44px Fraunces,serif';g.fillStyle='#fff6ee';return wrap(g,t,y+70)};
+ let y=block('My dream for 2027',e.dream,550);block('My promise to myself',e.promise,y+110);
+ g.font='34px Fraunces,serif';g.fillText('The 2027 Manifestation Wall by AkhilRise',540,1240);g.fillText('1 January 2027',540,1288);
+ return k.toDataURL('image/png');
+}
+function sheet(w,h){const k=document.createElement('canvas');k.width=w;k.height=h;return[k,k.getContext('2d')]}
+function night(g,w,h){const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#0b1038');s.addColorStop(1,'#7a3f78');g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle='#ffffffaa';for(const q of stars)g.fillRect(q[0]*w,q[1]*h*1.4,3,3)}
+function makeCert(e,sample){
+ const [k,g]=sheet(1080,1350);g.fillStyle='#f6efe2';g.fillRect(0,0,1080,1350);
+ g.save();g.beginPath();g.moveTo(90,520);g.lineTo(90,300);g.ellipse(540,300,450,240,0,Math.PI,0);g.lineTo(990,520);g.closePath();g.clip();night(g,1080,520);
+ [[230,330,26],[360,190,18],[760,210,22],[880,380,30],[190,450,14]].forEach(p=>lantern(g,p[0],p[1],p[2],.8));lantern(g,540,300,110,1);g.restore();
+ g.strokeStyle='#2a1f5c';g.lineWidth=8;g.strokeRect(34,34,1012,1282);g.lineWidth=2;g.strokeRect(54,54,972,1242);
+ g.textAlign='center';g.fillStyle='#8a2f55';g.font='36px Fraunces,serif';g.fillText('Certificate of Promise',540,590);
+ g.fillStyle='#2a1f5c';g.font='600 92px Fraunces,serif';g.fillText(e.name,540,695,900);
+ g.font='32px Fraunces,serif';g.fillText('Founding Dreamer 2027, #'+e.number,540,750);
+ const part=(h,t,y)=>{g.fillStyle='#8a2f55';g.font='32px Fraunces,serif';g.fillText(h,540,y);g.fillStyle='#1d1740';g.font='40px Fraunces,serif';return wrap(g,t,y+60)};
+ let y=part('I dream of',e.dream,810);part('I promise myself',e.promise,y+69);
+ g.fillStyle='#a8325f';g.beginPath();for(let a=0;a<48;a++){const r=a%2?78:88;g.lineTo(900+r*Math.cos(a*Math.PI/24),520+r*Math.sin(a*Math.PI/24))}g.fill();
+ g.fillStyle='#fff6ee';g.font='600 46px Fraunces,serif';g.fillText('2027',900,536);
+ g.fillStyle='#2a1f5c';g.font='28px Fraunces,serif';g.fillText('The 2027 Manifestation Wall by AkhilRise, 1 January 2027',540,1282);
+ if(sample){g.textAlign='center';g.font='600 150px Fraunces,serif';g.fillStyle='#2a1f5c44';g.fillText('PREVIEW',540,900)}
+ return k.toDataURL('image/png');
+}
+function makeWall(e){
+ const [k,g]=sheet(1080,2400);night(g,1080,2400);
+ [[150,700,30],[930,620,22],[850,1950,34],[220,2050,20]].forEach(p=>lantern(g,p[0],p[1],p[2],.8));lantern(g,540,900,150,1);
+ g.textAlign='center';g.fillStyle='#ffc9a3';g.font='40px Fraunces,serif';g.fillText('My promise for 2027',540,1280);
+ g.fillStyle='#fff6ee';g.font='600 48px Fraunces,serif';const y=wrap(g,e.promise,1400);
+ g.font='38px Fraunces,serif';g.fillText(e.name,540,y+130,900);
+ return k.toDataURL('image/png');
+}
+function grand(e){
+ show('rise');hero={name:e.name};goal=1;$('msg').textContent='You are a Founding Dreamer.';
+ if(ac)[261.6,392,523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,i*.6,7,.09));
+ for(let m=2000;m<9000;m+=550)at(m,burst);
+ at(10000,()=>reveal(e));
+}
+$('again').onclick=()=>{timers.forEach(clearTimeout);hero=null;goal=0;$('msg').textContent='';delete draft.token;store('mw_draft',JSON.stringify(draft));history.replaceState(0,'',location.pathname+location.hash);show('form')};
+async function status(){
+ try{const j=await api('/status');offset=j.now-Date.now();start=j.start;phase=j.phase;
+  $('wall').textContent=j.count?j.count+' lanterns in the sky':''}
+ catch(e){$('wall').textContent='Cannot reach the server. Please refresh.';return}
+ $('enter').hidden=!(phase==='live'||testing);$('key').hidden=!(testing&&phase!=='live');
+}
+function tick(){
+ const s=Math.max(0,(start-Date.now()-offset)/1000|0);
+ $('count').textContent=phase==='ended'?'The moment has been sealed':s?`${s/86400|0}d ${s/3600%24|0}h ${s/60%60|0}m ${s%60}s`:'2027 is here';
+ if(!s&&phase==='before'){phase='';setTimeout(status,Math.random()*4000)}
+}
+status();tick();setInterval(tick,1000);
+document.fonts.ready.then(()=>$('sample').src=makeCert({name:'Your name',number:'000',dream:'Your biggest dream',promise:'Your promise to yourself'},true));
+const card=new URLSearchParams(location.search).get('card');
+if(card)api('/entry?token='+encodeURIComponent(card)).then(e=>{token=card;reveal(e)},()=>$('wall').textContent='That card link was not found.');
+</script>
+</body>
+</html>
 :root{color-scheme:dark;--ink:#fff6ee;--soft:#e6cfd6;--flame:#ff9a62;--night:#141a45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--night);color:var(--ink);font-family:Fraunces,Georgia,serif;min-height:100%;text-align:center}
