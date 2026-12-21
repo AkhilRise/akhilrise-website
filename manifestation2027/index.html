@@ -24,6 +24,7 @@ input,textarea{width:100%;font:1rem Fraunces,serif;color:var(--ink);background:#
 #card{width:100%;border-radius:18px;box-shadow:0 20px 60px #0008}
 #msg{font-size:1.6rem;margin-top:45vh;min-height:4em}
 @media(prefers-reduced-motion:reduce){section{animation:none}}
+.box{background:#0d1033d0;border:1px solid #ffffff30;border-radius:16px;padding:6px 18px;margin:22px 0}.box h2{font-weight:600;font-size:1.3rem}.box img{width:80%;border-radius:10px;margin-bottom:14px}.box a{color:var(--flame)}summary{padding:12px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -35,10 +36,23 @@ input,textarea{width:100%;font:1rem Fraunces,serif;color:var(--ink);background:#
 <h1>The 2027 Manifestation Wall</h1>
 <p>One world. Thousands of dreams. One new beginning.</p>
 <div id="count"></div>
-<p>1 January 2027, live for 24 hours (IST)</p>
+<p>1 January 2027, 12:00 AM to 12:00 AM IST (24 hours)</p>
 <p id="wall"></p>
 <input id="key" type="password" placeholder="Test key" aria-label="Test key" hidden>
 <button id="enter" hidden>Enter the experience</button>
+<div class="box"><h2>Begin 2027 with a promise</h2>
+<p>Every year begins with a wish. This year, give your dream a beginning.</p>
+<p>1. Come back here on 1 January.<br>2. Write your dream and one promise.<br>3. Release your lantern and keep your card.</p></div>
+<div class="box"><h2>Free for everyone</h2>
+<p>Your lantern, your Dreamer number and a keepsake card to download.</p>
+<h2>Premium, ₹9 (optional)</h2>
+<p>A giant lantern with your name, a Founding Dreamer certificate and a phone wallpaper of your promise.</p>
+<img id="sample" alt="Sample premium certificate"></div>
+<div class="box"><details><summary>Privacy and refunds</summary>
+<p>We save your name, dream, promise and anything you choose to leave behind, so you can reopen your card. They are not shown publicly. To stop spam we keep a scrambled form of your network address. Razorpay handles payments; we keep the payment reference.</p>
+<p>To delete your entry, email us.</p>
+<p>If you pay and premium does not unlock, or you are charged twice, we will refund you. Once premium is delivered, there is no refund.</p></details>
+<p><a href="mailto:akhilriseofficial@gmail.com">akhilriseofficial@gmail.com</a></p></div>
 </section>
 <section id="form">
 <h1>2027 is here</h1>
@@ -216,6 +230,7 @@ function tick(){
  if(!s&&phase==='before'){phase='';setTimeout(status,Math.random()*4000)}
 }
 status();tick();setInterval(tick,1000);
+document.fonts.ready.then(()=>$('sample').src=makeCert({name:'Your name',number:'000',dream:'Your biggest dream',promise:'Your promise to yourself'},true));
 const card=new URLSearchParams(location.search).get('card');
 if(card)api('/entry?token='+encodeURIComponent(card)).then(e=>{token=card;reveal(e)},()=>$('wall').textContent='That card link was not found.');
 </script>
