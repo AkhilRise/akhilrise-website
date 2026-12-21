@@ -116,6 +116,17 @@ function copyText(text,done){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fb)}else fb()
 }
 
+/* ask our Worker for a short link; if anything fails, keep the long link */
+function shorten(longUrl,done){
+ var finished=false;
+ function end(v){if(finished)return;finished=true;clearTimeout(t);done(v)}
+ var t=setTimeout(function(){end(longUrl)},6000);
+ fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:longUrl})})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(j){end(j&&j.short?j.short:longUrl)})
+  .catch(function(){end(longUrl)})
+}
+
 $('make').onclick=function(){
  var to=clean($('to').value),from=clean($('from').value),msg=Array.from(clean($('msg').value)).slice(0,400).join(''),code=$('code').value;
  var e=$('err');e.textContent='';
@@ -124,13 +135,18 @@ $('make').onclick=function(){
  if(!msg){e.textContent='Please write a wish, or tap one of the ideas above.';return}
  if(!/^\d{4}$/.test(code)){e.textContent='The secret code must be exactly 4 digits.';return}
  var p=new URLSearchParams({to:to,from:from,message:msg,code:code});
- url=location.origin+'/vault2027/?'+p.toString();
+ var btn=$('make');btn.disabled=true;btn.textContent='CREATING...';
+ $('result').classList.remove('show');
+ shorten(location.origin+'/vault2027/?'+p.toString(),function(link){
+ btn.disabled=false;btn.textContent='CREATE MY VAULT ✨';
+ url=link;
  shareText='I locked a special New Year wish for you inside a golden vault 🔐✨\nSecret code: '+code+'\nOpen it here: '+url;
  $('link').value=url;$('rc').textContent=code;say('');
  $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText);
  $('prev').href=url;
  if(navigator.share)$('more').style.display='block';
  var r=$('result');r.classList.add('show');setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'start'})},100)
+ });
 };
 
 $('copy').onclick=function(){
