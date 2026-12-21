@@ -141,10 +141,11 @@ textarea{min-height:120px;resize:vertical}
       <p class="hint">Send this link to your special person.</p>
       <textarea class="linkbox" id="link" readonly></textarea>
       <div class="actions">
-        <button type="button" class="btn2" id="copy">Copy Link</button>
-        <a class="btn2" id="preview" href="#" target="_blank" rel="noopener">Preview</a>
-        <a class="btn2 wa full" id="wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
-      </div>
+  <button type="button" class="btn2" id="copy">Copy Link</button>
+  <button type="button" class="btn2" id="instagram">Send on Instagram</button>
+  <a class="btn2 wa full" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+  <a class="btn2 full" id="preview" href="#" target="_blank" rel="noopener">Preview Your Wish</a>
+</div>
     </div>
   </section>
 
@@ -221,8 +222,8 @@ textarea{min-height:120px;resize:vertical}
 
       $('link').value = currentLink;
       $('preview').href = currentLink;
-      var waText = 'I have created a special New Year surprise for you! ✨ Open this link: ' + currentLink;
-      $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+      var shareMessage = '✨ I made a special New Year wish just for you! ❤️\n\nOpen it here: ' + currentLink;
+$('wa').href = 'https://wa.me/?text=' + encodeURIComponent(shareMessage);
 
       createBtn.disabled = false;
       createBtn.textContent = oldLabel;
@@ -243,6 +244,39 @@ textarea{min-height:120px;resize:vertical}
       var box = $('link'); box.focus(); box.select();
       try{ document.execCommand('copy'); done(); }catch(e){}
     }
+  });
+    $('instagram').addEventListener('click', function(){
+    if(!currentLink) return;
+
+    var btn = $('instagram');
+    var message = '✨ I made a special New Year wish just for you! ❤️\n\nOpen it here: ' + currentLink;
+
+    function copied(){
+      btn.textContent = 'Message copied ✓';
+      setTimeout(function(){
+        btn.textContent = 'Send on Instagram';
+      }, 2500);
+    }
+
+    function fallback(){
+      var box = document.createElement('textarea');
+      box.value = message;
+      document.body.appendChild(box);
+      box.select();
+      try {
+        document.execCommand('copy');
+        copied();
+      } catch(e){}
+      document.body.removeChild(box);
+    }
+
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(message).then(copied, fallback);
+    } else {
+      fallback();
+    }
+
+    window.open('https://www.instagram.com/direct/inbox/', '_blank');
   });
 
   // Light golden sparkles background
