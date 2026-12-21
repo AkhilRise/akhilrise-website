@@ -201,16 +201,36 @@ textarea{min-height:120px;resize:vertical}
     url.searchParams.set('from', from);
     url.searchParams.set('theme', theme);
     url.searchParams.set('message', message);
-    currentLink = url.toString();
+    var longLink = url.toString();
+    var createBtn = $('create');
+    var oldLabel = createBtn.textContent;
+    createBtn.disabled = true;
+    createBtn.textContent = 'CREATING...';
 
-    $('link').value = currentLink;
-    $('preview').href = currentLink;
-    var waText = 'I have created a special New Year surprise for you! ✨ Open this link: ' + currentLink;
-    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+    // Ask our own Worker for a short link; fall back to the long link if anything fails
+    fetch('/api/save', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url: longLink})
+    })
+    .then(function(res){ if(!res.ok) throw new Error('save failed'); return res.json(); })
+    .then(function(d){ return (d && d.short) ? d.short : longLink; })
+    .catch(function(){ return longLink; })
+    .then(function(finalLink){
+      currentLink = finalLink;
 
-    var r = $('result');
-    r.classList.add('show');
-    r.scrollIntoView({behavior:'smooth', block:'center'});
+      $('link').value = currentLink;
+      $('preview').href = currentLink;
+      var waText = 'I have created a special New Year surprise for you! ✨ Open this link: ' + currentLink;
+      $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+
+      createBtn.disabled = false;
+      createBtn.textContent = oldLabel;
+
+      var r = $('result');
+      r.classList.add('show');
+      r.scrollIntoView({behavior:'smooth', block:'center'});
+    });
   });
 
   $('copy').addEventListener('click', function(){
