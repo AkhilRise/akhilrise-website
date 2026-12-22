@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Promise Room | AkhilRise</title>
+<meta name="description" content="Create a private little world for someone special.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#06071a;--deep:#14163a;--gold:#e9bd68;--light:#ffe9b8;--ivory:#f8f1e2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 38%,var(--deep),var(--night) 70%);color:var(--ivory);font:16px/1.6 Manrope,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom))}
+.door{width:118px;height:176px;border:2px solid var(--gold);border-bottom-width:4px;border-radius:60px 60px 3px 3px;position:relative;box-shadow:0 0 45px #e9bd6855,inset 0 0 24px #e9bd6833;margin-bottom:38px}
+.door::before{content:"";position:absolute;top:10px;bottom:0;left:50%;width:8px;transform:translateX(-50%);background:linear-gradient(transparent,var(--light));box-shadow:0 0 34px 12px #ffd98a88;animation:breathe 4.5s ease-in-out infinite}
+.door::after{content:"";position:absolute;top:100%;left:-30px;right:-30px;height:46px;background:radial-gradient(ellipse at top,#ffd98a55,transparent 70%)}
+@keyframes breathe{50%{opacity:.45;width:4px}}
+h1{font:500 clamp(30px,8vw,48px)/1.3 Cinzel,serif;max-width:16ch;margin:0 0 18px}
+p{font:italic 500 23px/1.45 'Cormorant Garamond',serif;color:var(--light);max-width:28ch;margin:0 0 34px}
+button{border:0;border-radius:50px;padding:17px 30px;font:600 14px Manrope,sans-serif;letter-spacing:.06em;color:#221603;background:linear-gradient(#ffe3a0,#d9a447);box-shadow:0 8px 34px #e9a93a55;cursor:pointer;transition:transform .2s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
+#soon{min-height:26px;margin-top:18px;font-size:14px;color:#c9c4dc}
+@media(prefers-reduced-motion:reduce){.door::before{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<div class="door" aria-hidden="true"></div>
+<h1>Some feelings deserve more than a message.</h1>
+<p>So, I created a little world just for someone special.</p>
+<button id="start">CREATE YOUR PROMISE ROOM ❤️</button>
+<div id="soon" role="status"></div>
+</main>
+<script>
+document.getElementById('start').onclick=()=>{document.getElementById('soon').textContent='The creation room is being prepared.'};
+const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dust=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,p:Math.random()*7}));
+function draw(t){
+ const w=c.width=innerWidth,h=c.height=innerHeight;
+ dust.forEach((d,i)=>{if(!still&&i%2)d.y=(d.y-.00025+1)%1;x.fillStyle=`rgba(255,222,155,${.3+.35*Math.sin(t/1100+d.p)})`;x.beginPath();x.arc(d.x*w,d.y*h,d.r,0,7);x.fill()});
+ if(!still)requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw);
+if(still)addEventListener('resize',()=>requestAnimationFrame(draw));
+</script>
+</body>
+</html>
