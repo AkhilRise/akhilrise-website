@@ -127,6 +127,23 @@ function draw(t){
 requestAnimationFrame(draw);
 if(still)addEventListener('resize',()=>requestAnimationFrame(draw));
 const show=document.getElementById('show');let run=0;
+let A,master,muted=false,loop,bar=0;
+function tone(f,dur,vol,delay=0,type='sine',end=f){
+ if(!A)return;const t=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();o.type=type;
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.04,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(master);o.start(t);o.stop(t+dur)}
+function music(){
+ const c=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]][bar++%4];
+ c.forEach(f=>tone(f/2,5,.035));[0,1,2,1].forEach((n,i)=>tone(c[n]*2,2.4,.05,i*1.1,'triangle'))}
+function startSound(){
+ if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination)}
+ A.resume();master.gain.value=muted?0:1;if(!loop){music();loop=setInterval(()=>{if(A.state==='running')music()},4400)}}
+function stopSound(){clearInterval(loop);loop=null;A?.suspend()}
+show.addEventListener('click',e=>{if(!e.target.closest('.plain,.sound'))startSound()},true);
+const sparkle=()=>[1047,1319,1568,2093].forEach((f,i)=>tone(f,1.2,.04,i*.1));
+const creak=()=>{tone(70,2.2,.12,0,'triangle',140);[523,659,784,1047,1319].forEach((f,i)=>tone(f,2,.05,.5+i*.22))};
+const heart=()=>{for(let i=0;i<5;i++){tone(65,.22,.35,1+i*1.2);tone(55,.25,.25,1.28+i*1.2)}};
 function play(d){
  const v=k=>(d[k]||'').trim();
  const scenes=[
@@ -135,15 +152,15 @@ function play(d){
   v('little')&&{sky:'#2b1646',h:'Do you know what makes you unforgettable?',words:v('little'),btn:'THERE’S MORE...'},
   v('never')&&{sky:'#0f3048',h:'If there is one thing I never want you to forget...',words:v('never'),btn:'KEEP GOING'},
   v('memory')&&{sky:'#4a2418',h:'Some moments deserve to last forever.',words:v('memory'),btn:'ONE MORE THING'},
-  {sky:'#4d3608',h:'I cannot promise that every day will be perfect...',line:'But I can promise you this...',words:v('promise')||'I will keep choosing you.',btn:'AND TOMORROW?'},
+  {sky:'#4d3608',beat:true,h:'I cannot promise that every day will be perfect...',line:'But I can promise you this...',words:v('promise')||'I will keep choosing you.',btn:'AND TOMORROW?'},
   {sky:'#101a5c',h:'If I could choose a thousand tomorrows...',line:'I would still want you in every single one.',words:v('future'),end:'Made with love, by '+v('from')+'.\nIf I had to choose again, I would still choose you.',btn:'KEEP THIS PROMISE ❤️'},
   {sky:'#5a4010',h:'Some promises are not meant to be forgotten.',btn:'REPLAY'}].filter(Boolean);
  let i=0;
  const scene=()=>{
   const c=scenes[i],id=++run;show.querySelector('div')?.remove();show.scrollTop=0;show.style.setProperty('--sky',c.sky);
-  const box=el('div',{},show),parts=[];
+  const box=el('div',{},show),parts=[];if(i&&!c.door){sparkle();if(c.beat)heart()}
   const next=()=>{if(id!==run)return;i=(i+1)%scenes.length;show.style.opacity=0;setTimeout(()=>{scene();show.style.opacity=1},900)};
-  if(c.door){const door=el('button',{className:'door',ariaLabel:'Open the door'},box);el('span',{className:'leaf'},door);door.onclick=()=>{door.onclick=null;door.classList.add('open');parts[1].textContent='';type(parts[0],c.h,()=>setTimeout(next,2500))};parts.push(el('h2',{},box),el('p',{textContent:'Tap the door'},box));return}
+  if(c.door){const door=el('button',{className:'door',ariaLabel:'Open the door'},box);el('span',{className:'leaf'},door);door.onclick=()=>{door.onclick=null;door.classList.add('open');creak();parts[1].textContent='';type(parts[0],c.h,()=>setTimeout(next,2500))};parts.push(el('h2',{},box),el('p',{textContent:'Tap the door'},box));return}
   el('h2',{textContent:c.h},box);
   [['p',c.line],['p',c.words,'words'],['p',c.end,'words']].forEach(([tag,text,cls])=>{if(text)parts.push({node:el(tag,{className:cls||''},box),text})});
   const b=el('button',{textContent:c.btn},box);b.style.visibility='hidden';b.onclick=next;
@@ -152,7 +169,8 @@ function play(d){
  };
  function type(node,text,done){const id=run,a=Array.from(text);let k=0;const tick=()=>{if(id!==run)return;node.textContent=a.slice(0,++k).join('');k<a.length?setTimeout(tick,45):done()};tick()}
  show.textContent='';show.style.display='block';scene();
- el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
+ el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;stopSound();show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
+ el('button',{className:'sound',textContent:muted?'Music off':'Music on',ariaLabel:'Turn sound on or off',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;padding:8px 16px;z-index:3',onclick:e=>{muted=!muted;e.target.textContent=muted?'Music off':'Music on';startSound()}},show);
 }
 function ready(link){
  form.textContent='';
