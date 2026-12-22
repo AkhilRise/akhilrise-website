@@ -127,23 +127,44 @@ function draw(t){
 requestAnimationFrame(draw);
 if(still)addEventListener('resize',()=>requestAnimationFrame(draw));
 const show=document.getElementById('show');let run=0;
-let A,master,muted=false,loop,bar=0;
+let A,master,wet,muted=false,timer=null,track=null,useTrack=true,rand=Math.random,key=0,prog=0,mood=0,bar=0;
+const hz=n=>261.63*Math.pow(2,(n+key)/12);
+function seed(d){let h=7;for(const c of [d.from,d.to,d.memory,d.promise].join('|'))h=(h*31+c.charCodeAt(0))>>>0;
+ key=h%7-4;prog=(h>>3)%3;bar=0;rand=()=>(h=(h*1664525+1013904223)>>>0)/4294967296}
 function tone(f,dur,vol,delay=0,type='sine',end=f){
  if(!A)return;const t=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();o.type=type;
  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.04,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g).connect(master);o.start(t);o.stop(t+dur)}
-function music(){
- const c=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]][bar++%4];
- c.forEach(f=>tone(f/2,5,.035));[0,1,2,1].forEach((n,i)=>tone(c[n]*2,2.4,.05,i*1.1,'triangle'))}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);g.connect(wet);o.start(t);o.stop(t+dur)}
+function piano(n,delay,vol){const f=hz(n);[[1,1,4],[1.002,.5,3.5],[2,.3,2.2],[3,.1,1.3],[4,.04,.8]].forEach(([m,v,len])=>tone(f*m,len,vol*v,delay))}
+const CHORDS=[[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,7]],[[0,4,7,14],[-5,-1,2,7],[-3,0,4,7],[-7,-3,0,7]],[[-3,0,4,11],[-7,-3,0,4],[0,4,7,11],[-5,0,2,7]]];
+function phrase(){
+ const c=CHORDS[(prog+mood)%3][bar++%4];
+ piano(c[0]-12,0,.07);[1,2,3,2].forEach((i,k)=>piano(c[i%c.length],.55+k*.95+rand()*.04,.028));
+ let t=.3;while(t<4.6){if(rand()>.3)piano(c[Math.floor(rand()*c.length)]+12,t,.035+rand()*.02);t+=rand()>.5?1.45:.95}}
 function startSound(){
- if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination)}
- A.resume();master.gain.value=muted?0:1;if(!loop){music();loop=setInterval(()=>{if(A.state==='running')music()},4400)}}
-function stopSound(){clearInterval(loop);loop=null;A?.suspend()}
+ if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination);
+  const len=A.sampleRate*3,ir=A.createBuffer(2,len,A.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  const room=A.createConvolver();room.buffer=ir;wet=A.createGain();wet.gain.value=.35;wet.connect(room);room.connect(master)}
+ A.resume();master.gain.value=muted?0:.9;
+ if(useTrack){if(!track){track=new Audio('/promise-room/piano.mp3');track.loop=true;track.volume=.6}
+  track.muted=muted;if(track.paused)track.play().catch(()=>{useTrack=false;generate()})}
+ else generate()}
+function generate(){if(!timer){phrase();timer=setInterval(()=>{if(A.state==='running')phrase()},4800)}}
+function stopSound(){clearInterval(timer);timer=null;track?.pause();A?.suspend()}
 show.addEventListener('click',e=>{if(!e.target.closest('.plain,.sound'))startSound()},true);
-const sparkle=()=>[1047,1319,1568,2093].forEach((f,i)=>tone(f,1.2,.04,i*.1));
-const creak=()=>{tone(70,2.2,.12,0,'triangle',140);[523,659,784,1047,1319].forEach((f,i)=>tone(f,2,.05,.5+i*.22))};
-const heart=()=>{for(let i=0;i<5;i++){tone(65,.22,.35,1+i*1.2);tone(55,.25,.25,1.28+i*1.2)}};
+const sparkle=()=>[12,16,19].forEach((n,i)=>piano(n,i*.22,.025));
+function noise(delay,dur,vol,freq,q){
+ if(!A)return;const t=A.currentTime+delay,len=Math.ceil(A.sampleRate*dur),buf=A.createBuffer(1,len,A.sampleRate),x=buf.getChannelData(0);
+ for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);
+ const src=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;
+ src.connect(f);f.connect(g);g.connect(master);g.connect(wet);src.start(t)}
+function creak(){
+ noise(0,.05,1.4,2400,3);noise(.12,.07,1,1100,4);
+ for(let t=.3;t<1.9;t+=.018+Math.random()*.03)noise(t,.025,.5,380+t*220+Math.random()*90,14);
+ noise(.4,2,.25,300,.7);tone(70,1,.16,1.95,'sine',45);
+ [0,4,7,12,16,19].forEach((n,i)=>piano(n,2.1+i*.2,.045))}
+const heart=()=>{for(let i=0;i<4;i++){tone(62,.25,.25,1.5+i*1.5);tone(52,.3,.18,1.8+i*1.5)}};
 function play(d){
  const v=k=>(d[k]||'').trim();
  const scenes=[
@@ -155,10 +176,10 @@ function play(d){
   {sky:'#4d3608',beat:true,h:'I cannot promise that every day will be perfect...',line:'But I can promise you this...',words:v('promise')||'I will keep choosing you.',btn:'AND TOMORROW?'},
   {sky:'#101a5c',h:'If I could choose a thousand tomorrows...',line:'I would still want you in every single one.',words:v('future'),end:'Made with love, by '+v('from')+'.\nIf I had to choose again, I would still choose you.',btn:'KEEP THIS PROMISE ❤️'},
   {sky:'#5a4010',h:'Some promises are not meant to be forgotten.',btn:'REPLAY'}].filter(Boolean);
- let i=0;
+ let i=0;seed(d);
  const scene=()=>{
   const c=scenes[i],id=++run;show.querySelector('div')?.remove();show.scrollTop=0;show.style.setProperty('--sky',c.sky);
-  const box=el('div',{},show),parts=[];if(i&&!c.door){sparkle();if(c.beat)heart()}
+  const box=el('div',{},show),parts=[];mood=i;if(i&&!c.door){sparkle();if(c.beat)heart()}
   const next=()=>{if(id!==run)return;i=(i+1)%scenes.length;show.style.opacity=0;setTimeout(()=>{scene();show.style.opacity=1},900)};
   if(c.door){const door=el('button',{className:'door',ariaLabel:'Open the door'},box);el('span',{className:'leaf'},door);door.onclick=()=>{door.onclick=null;door.classList.add('open');creak();parts[1].textContent='';type(parts[0],c.h,()=>setTimeout(next,2500))};parts.push(el('h2',{},box),el('p',{textContent:'Tap the door'},box));return}
   el('h2',{textContent:c.h},box);
