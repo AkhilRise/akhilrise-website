@@ -23,19 +23,80 @@ button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
 #soon{min-height:26px;margin-top:18px;font-size:14px;color:#c9c4dc}
 @media(prefers-reduced-motion:reduce){.door::before{animation:none}}
+#form{display:none;width:100%;max-width:440px;text-align:left}
+body.making .hero{display:none!important}
+body.making #form{display:block}
+#form h2{font:500 24px/1.4 Cinzel,serif;margin:0 0 6px;color:var(--light)}
+#form p{margin:0 0 18px;font-size:21px;max-width:none}
+label{display:block;margin:0 0 16px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:14px;border:1px solid #e9bd6866;border-radius:12px;background:#0d0f2a;color:var(--ivory);font:16px Manrope,sans-serif}
+textarea{min-height:130px;resize:vertical}
+:is(input,select,textarea):focus{outline:2px solid var(--gold)}
+.idea,.plain{background:none;box-shadow:none;color:var(--light);border:1px solid #e9bd6855;font-weight:400;letter-spacing:0}
+.idea{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:12px;padding:10px 14px}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.bar{height:3px;background:#ffffff1c;margin-bottom:26px}.bar i{display:block;height:100%;background:var(--gold)}
+#err{color:#ffb4a8;min-height:24px;font-size:14px}
+dt{color:var(--gold);font-size:13px;margin-top:14px}dd{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <main>
+<div class="hero" style="display:contents">
 <div class="door" aria-hidden="true"></div>
 <h1>Some feelings deserve more than a message.</h1>
 <p>So, I created a little world just for someone special.</p>
 <button id="start">CREATE YOUR PROMISE ROOM ❤️</button>
-<div id="soon" role="status"></div>
+</div>
+<section id="form" aria-live="polite"></section>
 </main>
 <script>
-document.getElementById('start').onclick=()=>{document.getElementById('soon').textContent='The creation room is being prepared.'};
+const KEY='promiseRoomDraft';
+const Q=[
+['little','The little things','What is one little thing about them that makes you fall in love again and again?',['The way you smile when you think no one is looking.','How you always ask if I have eaten.']],
+['never','What they mean to you','If you could tell them one thing that they should never forget, what would it be?',['You never have to earn your place in my heart.','On your worst day, you are still my favourite person.']],
+['memory','A beautiful memory','What is one moment with them that you wish you could live again?',['That long walk when we forgot the time.','The first time we laughed until we cried.']],
+['promise','Your promise','What is one promise you genuinely want to make to them?',['I will listen, even when we disagree.','I will stand beside you on the hard days.']],
+['future','A thousand tomorrows','What is one thing you dream of doing with them?',['Watching the sunrise from the mountains together.','Building a home that feels like us.']]];
+const R=['Wife','Husband','Girlfriend','Boyfriend','Fiancé','Fiancée','Life Partner','Someone Special'];
+let data={},step=0;
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const form=document.getElementById('form');
+const el=(tag,props,parent=form)=>{const n=Object.assign(document.createElement(tag),props);parent.appendChild(n);return n};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+function field(parent,title,key,tag,max){
+ const l=el('label',{textContent:title},parent),i=el(tag,{},l);
+ if(tag==='select')['Choose one',...R].forEach((t,n)=>el('option',{textContent:t,value:n?t:''},i));else i.maxLength=max;
+ i.value=data[key]||'';i.oninput=()=>{data[key]=i.value;save()};return i}
+function go(n){step=n;render();scrollTo(0,0)}
+function render(){
+ form.textContent='';
+ el('i',{},el('div',{className:'bar'})).style.width=(step+1)/7*100+'%';
+ let err;
+ if(step===0){
+  el('h2',{textContent:'Who is this room for?'});
+  field(form,'Your name','from','input',40);field(form,'Your special person’s name','to','input',40);field(form,'They are your','rel','select');
+ }else if(step<6){
+  const [key,title,question,ideas]=Q[step-1];
+  el('h2',{textContent:title});el('p',{textContent:question});
+  const t=field(form,'Your words (optional)',key,'textarea',500);
+  ideas.forEach(s=>el('button',{type:'button',className:'idea',textContent:s,onclick:()=>{t.value=(t.value?t.value+' ':'')+s;t.value=t.value.slice(0,500);t.oninput()}}));
+ }else{
+  el('h2',{textContent:'Read it once more'});
+  const dl=el('dl',{});
+  [['from','From'],['to','For'],['rel','They are your'],...Q].forEach(([k,title])=>{el('dt',{textContent:title},dl);el('dd',{textContent:(data[k]||'').trim()||'Skipped'},dl)});
+  el('p',{textContent:'Saved on this device. Your room and link come in the next stages.'});
+ }
+ err=el('div',{id:'err'});
+ const row=el('div',{className:'row'});
+ el('button',{type:'button',className:'plain',textContent:'Back',onclick:()=>step?go(step-1):document.body.classList.remove('making')},row);
+ if(step<6)el('button',{type:'button',textContent:step===5?'Review':'Continue',onclick:()=>{
+  if(step===0&&!((data.from||'').trim()&&(data.to||'').trim()&&data.rel)){err.textContent='Please fill in both names and choose who they are to you.';return}
+  go(step+1)}},row);
+ else el('button',{type:'button',textContent:'Edit answers',onclick:()=>go(0)},row);
+}
+document.getElementById('start').onclick=()=>{document.body.classList.add('making');go(0)};
 const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dust=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,p:Math.random()*7}));
 function draw(t){
