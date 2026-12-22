@@ -215,7 +215,7 @@ function play(d){
    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
     if(id!==run||free)return stop();startSound();
     const an=A.createAnalyser(),buf=new Float32Array(1024);A.createMediaStreamSource(stream).connect(an);let hits=0;mic.textContent='Blow now';
-    const listen=()=>{if(free)return;if(id!==run)return stop();an.getFloatTimeDomainData(buf);hits=Math.sqrt(buf.reduce((t,q)=>t+q*q,0)/1024)>.18?hits+1:0;hits>8?release():requestAnimationFrame(listen)};listen()
+    const listen=()=>{if(free)return;if(id!==run)return stop();an.getFloatTimeDomainData(buf);hits=Math.sqrt(buf.reduce((t,q)=>t+q*q,0)/1024)>.08?hits+1:Math.max(0,hits-1);hits>8?release():requestAnimationFrame(listen)};listen()
    }catch(e){mic.textContent='Tap the lantern instead'}}},stage)}
  function handScene(){
   open('Hold my hand','#4d1830',1);
