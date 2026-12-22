@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta property="og:title" content="A special wish for you">
+<meta property="og:description" content="Made only for you ❤️">
+<title>The Promise Room | AkhilRise</title>
+<meta name="description" content="Create a private little world for someone special.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#06071a;--deep:#14163a;--gold:#e9bd68;--light:#ffe9b8;--ivory:#f8f1e2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 38%,var(--deep),var(--night) 70%);color:var(--ivory);font:16px/1.6 Manrope,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom))}
+.door{width:118px;height:176px;border:2px solid var(--gold);border-bottom-width:4px;border-radius:60px 60px 3px 3px;position:relative;box-shadow:0 0 45px #e9bd6855,inset 0 0 24px #e9bd6833;margin-bottom:38px}
+.door::before{content:"";position:absolute;top:10px;bottom:0;left:50%;width:8px;transform:translateX(-50%);background:linear-gradient(transparent,var(--light));box-shadow:0 0 34px 12px #ffd98a88;animation:breathe 4.5s ease-in-out infinite}
+.door::after{content:"";position:absolute;top:100%;left:-30px;right:-30px;height:46px;background:radial-gradient(ellipse at top,#ffd98a55,transparent 70%)}
+@keyframes breathe{50%{opacity:.45;width:4px}}
+h1{font:500 clamp(30px,8vw,48px)/1.3 Cinzel,serif;max-width:16ch;margin:0 0 18px}
+p{font:italic 500 23px/1.45 'Cormorant Garamond',serif;color:var(--light);max-width:28ch;margin:0 0 34px}
+button{border:0;border-radius:50px;padding:17px 30px;font:600 14px Manrope,sans-serif;letter-spacing:.06em;color:#221603;background:linear-gradient(#ffe3a0,#d9a447);box-shadow:0 8px 34px #e9a93a55;cursor:pointer;transition:transform .2s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
+#soon{min-height:26px;margin-top:18px;font-size:14px;color:#c9c4dc}
+@media(prefers-reduced-motion:reduce){.door::before{animation:none}}
+#form{display:none;width:100%;max-width:440px;text-align:left}
+body.making .hero{display:none!important}
+body.making #form{display:block}
+#form h2{font:500 24px/1.4 Cinzel,serif;margin:0 0 6px;color:var(--light)}
+#form p{margin:0 0 18px;font-size:21px;max-width:none}
+label{display:block;margin:0 0 16px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:14px;border:1px solid #e9bd6866;border-radius:12px;background:#0d0f2a;color:var(--ivory);font:16px Manrope,sans-serif}
+textarea{min-height:130px;resize:vertical}
+:is(input,select,textarea):focus{outline:2px solid var(--gold)}
+.idea,.plain{background:none;box-shadow:none;color:var(--light);border:1px solid #e9bd6855;font-weight:400;letter-spacing:0}
+.idea{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:12px;padding:10px 14px}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.bar{height:3px;background:#ffffff1c;margin-bottom:26px}.bar i{display:block;height:100%;background:var(--gold)}
+#err{color:#ffb4a8;min-height:24px;font-size:14px}
+dt{color:var(--gold);font-size:13px;margin-top:14px}dd{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#show{position:fixed;inset:0;z-index:2;display:none;overflow-y:auto;transition:opacity .9s;background:radial-gradient(ellipse at 50% 40%,var(--sky,#14163a),#04050f 75%)}
+#show>div{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(72px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom))}
+#show h2{font:500 25px/1.5 Cinzel,serif;color:var(--light);margin:0 0 24px;max-width:18ch}
+#show .words{color:var(--ivory);font-size:27px;white-space:pre-wrap;overflow-wrap:anywhere}
+#show .door{cursor:pointer;width:150px;height:240px;perspective:700px;padding:0;background:radial-gradient(#fff3cf,#d99a35);animation:none}
+#show .door::before,#show .door::after{display:none}
+.leaf{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#3a2708,#9a7428 50%,#3a2708);border:1px solid var(--gold);transform-origin:left;transition:transform 2.2s ease-in-out}
+.leaf::after{content:"";position:absolute;right:14px;top:55%;width:9px;height:9px;border-radius:50%;background:var(--light)}
+.open .leaf{transform:rotateY(-105deg)}
+.share{display:block;text-align:center;text-decoration:none;margin-bottom:10px;border-radius:50px;padding:15px;font-weight:600;color:#221603;background:linear-gradient(#ffe3a0,#d9a447)}
+@media(max-width:380px){h1{font-size:27px}#show .words{font-size:23px}#show h2{font-size:21px}.door{margin-bottom:26px}}
+button{touch-action:manipulation}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<div class="hero" style="display:contents">
+<div class="door" aria-hidden="true"></div>
+<h1>Some feelings deserve more than a message.</h1>
+<p>So, I created a little world just for someone special.</p>
+<button id="start">CREATE YOUR PROMISE ROOM ❤️</button>
+</div>
+<section id="form" aria-live="polite"></section>
+</main>
+<div id="show" role="dialog" aria-label="Your Promise Room"></div>
+<script>
+const KEY='promiseRoomDraft';
+const Q=[
+['little','The little things','What is one little thing about them that makes you fall in love again and again?',['The way you smile when you think no one is looking.','How you always ask if I have eaten.']],
+['never','What they mean to you','If you could tell them one thing that they should never forget, what would it be?',['You never have to earn your place in my heart.','On your worst day, you are still my favourite person.']],
+['memory','A beautiful memory','What is one moment with them that you wish you could live again?',['That long walk when we forgot the time.','The first time we laughed until we cried.']],
+['promise','Your promise','What is one promise you genuinely want to make to them?',['I will listen, even when we disagree.','I will stand beside you on the hard days.']],
+['future','A thousand tomorrows','What is one thing you dream of doing with them?',['Watching the sunrise from the mountains together.','Building a home that feels like us.']]];
+const R=['Wife','Husband','Girlfriend','Boyfriend','Fiancé','Fiancée','Life Partner','Someone Special'];
+let data={},step=0;
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const form=document.getElementById('form');
+const el=(tag,props,parent=form)=>{const n=Object.assign(document.createElement(tag),props);parent.appendChild(n);return n};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+function field(parent,title,key,tag,max){
+ const l=el('label',{textContent:title},parent),i=el(tag,{},l);
+ if(tag==='select')['Choose one',...R].forEach((t,n)=>el('option',{textContent:t,value:n?t:''},i));else i.maxLength=max;
+ i.value=data[key]||'';i.oninput=()=>{data[key]=i.value;save()};return i}
+function go(n){step=n;render();scrollTo(0,0)}
+function render(){
+ form.textContent='';
+ el('i',{},el('div',{className:'bar'})).style.width=(step+1)/7*100+'%';
+ let err;
+ if(step===0){
+  el('h2',{textContent:'Who is this room for?'});
+  field(form,'Your name','from','input',40);field(form,'Your special person’s name','to','input',40);field(form,'They are your','rel','select');
+ }else if(step<6){
+  const [key,title,question,ideas]=Q[step-1];
+  el('h2',{textContent:title});el('p',{textContent:question});
+  const t=field(form,'Your words (optional)',key,'textarea',500);
+  ideas.forEach(s=>el('button',{type:'button',className:'idea',textContent:s,onclick:()=>{t.value=(t.value?t.value+' ':'')+s;t.value=t.value.slice(0,500);t.oninput()}}));
+ }else{
+  el('h2',{textContent:'Read it once more'});
+  const dl=el('dl',{});
+  [['from','From'],['to','For'],['rel','They are your'],...Q].forEach(([k,title])=>{el('dt',{textContent:title},dl);el('dd',{textContent:(data[k]||'').trim()||'Skipped'},dl)});
+  el('p',{textContent:'Check your words. Anyone with the link can read them.'});
+  el('button',{type:'button',textContent:'Preview your room',onclick:()=>play(data)});
+  const make=el('button',{type:'button',textContent:'Create my link',style:'margin-left:8px',onclick:async()=>{
+   make.disabled=true;make.textContent='Creating...';
+   try{const r=await fetch('/api/room',{method:'POST',body:JSON.stringify(data)});if(!r.ok)throw 0;ready((await r.json()).short)}
+   catch(e){make.disabled=false;make.textContent='Create my link';err.textContent='The link could not be made. Your answers are safe. Please try again.'}
+  }});
+ }
+ err=el('div',{id:'err'});
+ const row=el('div',{className:'row'});
+ el('button',{type:'button',className:'plain',textContent:'Back',onclick:()=>step?go(step-1):document.body.classList.remove('making')},row);
+ if(step<6)el('button',{type:'button',textContent:step===5?'Review':'Continue',onclick:()=>{
+  if(step===0&&!((data.from||'').trim()&&(data.to||'').trim()&&data.rel)){err.textContent='Please fill in both names and choose who they are to you.';return}
+  go(step+1)}},row);
+ else el('button',{type:'button',textContent:'Edit answers',onclick:()=>go(0)},row);
+}
+document.getElementById('start').onclick=()=>{document.body.classList.add('making');go(0)};
+const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dust=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,p:Math.random()*7}));
+function draw(t){
+ const w=c.width=innerWidth,h=c.height=innerHeight;
+ dust.forEach((d,i)=>{if(!still&&i%2)d.y=(d.y-.00025+1)%1;x.fillStyle=`rgba(255,222,155,${.3+.35*Math.sin(t/1100+d.p)})`;x.beginPath();x.arc(d.x*w,d.y*h,d.r,0,7);x.fill()});
+ if(!still)requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw);
+if(still)addEventListener('resize',()=>requestAnimationFrame(draw));
+const show=document.getElementById('show');let run=0;
+let A,master,wet,muted=false,timer=null,track=null,useTrack=true,rand=Math.random,key=0,prog=0,mood=0,bar=0;
+const hz=n=>261.63*Math.pow(2,(n+key)/12);
+function seed(d){let h=7;for(const c of [d.from,d.to,d.memory,d.promise].join('|'))h=(h*31+c.charCodeAt(0))>>>0;
+ key=h%7-4;prog=(h>>3)%3;bar=0;rand=()=>(h=(h*1664525+1013904223)>>>0)/4294967296}
+function tone(f,dur,vol,delay=0,type='sine',end=f){
+ if(!A)return;const t=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();o.type=type;
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);g.connect(wet);o.start(t);o.stop(t+dur)}
+function piano(n,delay,vol){const f=hz(n);[[1,1,4],[1.002,.5,3.5],[2,.3,2.2],[3,.1,1.3],[4,.04,.8]].forEach(([m,v,len])=>tone(f*m,len,vol*v,delay))}
+const CHORDS=[[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,7]],[[0,4,7,14],[-5,-1,2,7],[-3,0,4,7],[-7,-3,0,7]],[[-3,0,4,11],[-7,-3,0,4],[0,4,7,11],[-5,0,2,7]]];
+function phrase(){
+ const c=CHORDS[(prog+mood)%3][bar++%4];
+ piano(c[0]-12,0,.07);[1,2,3,2].forEach((i,k)=>piano(c[i%c.length],.55+k*.95+rand()*.04,.028));
+ let t=.3;while(t<4.6){if(rand()>.3)piano(c[Math.floor(rand()*c.length)]+12,t,.035+rand()*.02);t+=rand()>.5?1.45:.95}}
+function startSound(){
+ if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination);
+  const len=A.sampleRate*3,ir=A.createBuffer(2,len,A.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  const room=A.createConvolver();room.buffer=ir;wet=A.createGain();wet.gain.value=.35;wet.connect(room);room.connect(master)}
+ A.resume();master.gain.value=muted?0:.9;
+ if(useTrack){if(!track){track=new Audio('/promise-room/piano.mp3');track.loop=true;track.volume=.6}
+  track.muted=muted;if(track.paused)track.play().catch(()=>{useTrack=false;generate()})}
+ else generate()}
+function generate(){if(!timer){phrase();timer=setInterval(()=>{if(A.state==='running')phrase()},4800)}}
+function stopSound(){clearInterval(timer);timer=null;track?.pause();A?.suspend()}
+show.addEventListener('click',e=>{if(!e.target.closest('.plain,.sound'))startSound()},true);
+const sparkle=()=>[12,16,19].forEach((n,i)=>piano(n,i*.22,.025));
+function noise(delay,dur,vol,freq,q){
+ if(!A)return;const t=A.currentTime+delay,len=Math.ceil(A.sampleRate*dur),buf=A.createBuffer(1,len,A.sampleRate),x=buf.getChannelData(0);
+ for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);
+ const src=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;
+ src.connect(f);f.connect(g);g.connect(master);g.connect(wet);src.start(t)}
+function creak(){
+ noise(0,.05,1.4,2400,3);noise(.12,.07,1,1100,4);
+ for(let t=.3;t<1.9;t+=.018+Math.random()*.03)noise(t,.025,.5,380+t*220+Math.random()*90,14);
+ noise(.4,2,.25,300,.7);tone(70,1,.16,1.95,'sine',45);
+ [0,4,7,12,16,19].forEach((n,i)=>piano(n,2.1+i*.2,.045))}
+const heart=()=>{for(let i=0;i<4;i++){tone(62,.25,.25,1.5+i*1.5);tone(52,.3,.18,1.8+i*1.5)}};
+function play(d){
+ const v=k=>(d[k]||'').trim();
+ const scenes=[
+  {sky:'#14163a',h:'Someone has created something special for you.',line:'Something made with love. Just for you, '+v('to')+'.',btn:'ENTER MY PROMISE ROOM'},
+  {sky:'#4a3310',door:true,h:'Every beautiful story has a place where it begins.'},
+  v('little')&&{sky:'#2b1646',h:'Do you know what makes you unforgettable?',words:v('little'),btn:'THERE’S MORE...'},
+  v('never')&&{sky:'#0f3048',h:'If there is one thing I never want you to forget...',words:v('never'),btn:'KEEP GOING'},
+  v('memory')&&{sky:'#4a2418',h:'Some moments deserve to last forever.',words:v('memory'),btn:'ONE MORE THING'},
+  {sky:'#4d3608',beat:true,h:'I cannot promise that every day will be perfect...',line:'But I can promise you this...',words:v('promise')||'I will keep choosing you.',btn:'AND TOMORROW?'},
+  {sky:'#101a5c',h:'If I could choose a thousand tomorrows...',line:'I would still want you in every single one.',words:v('future'),end:'Made with love, by '+v('from')+'.\nIf I had to choose again, I would still choose you.',btn:'KEEP THIS PROMISE ❤️'},
+  {sky:'#5a4010',h:'Some promises are not meant to be forgotten.',btn:'REPLAY'}].filter(Boolean);
+ let i=0;seed(d);
+ const scene=()=>{
+  const c=scenes[i],id=++run;show.querySelector('div')?.remove();show.scrollTop=0;show.style.setProperty('--sky',c.sky);
+  const box=el('div',{},show),parts=[];mood=i;if(i&&!c.door){sparkle();if(c.beat)heart()}
+  const next=()=>{if(id!==run)return;i=(i+1)%scenes.length;show.style.opacity=0;setTimeout(()=>{scene();show.style.opacity=1},900)};
+  if(c.door){const door=el('button',{className:'door',ariaLabel:'Open the door'},box);el('span',{className:'leaf'},door);door.onclick=()=>{door.onclick=null;door.classList.add('open');creak();parts[1].textContent='';type(parts[0],c.h,()=>setTimeout(next,2500))};parts.push(el('h2',{},box),el('p',{textContent:'Tap the door'},box));return}
+  el('h2',{textContent:c.h},box);
+  [['p',c.line],['p',c.words,'words'],['p',c.end,'words']].forEach(([tag,text,cls])=>{if(text)parts.push({node:el(tag,{className:cls||''},box),text})});
+  const b=el('button',{textContent:c.btn},box);b.style.visibility='hidden';b.onclick=next;
+  const chain=n=>{if(id!==run)return;if(n<parts.length)setTimeout(()=>type(parts[n].node,parts[n].text,()=>chain(n+1)),900);else b.style.visibility='visible'};
+  chain(0);
+ };
+ function type(node,text,done){const id=run,a=Array.from(text);let k=0;let fast=matchMedia('(prefers-reduced-motion:reduce)').matches;const skip=()=>fast=true;setTimeout(()=>show.addEventListener('click',skip,{once:true}),300);const tick=()=>{if(id!==run)return;k=fast?a.length:k+1;node.textContent=a.slice(0,k).join('');if(k<a.length)setTimeout(tick,45);else{show.removeEventListener('click',skip);done()}};tick()}
+ show.textContent='';show.style.display='block';scene();
+ el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;stopSound();show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
+ el('button',{className:'sound',textContent:muted?'Music off':'Music on',ariaLabel:'Turn sound on or off',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;padding:8px 16px;z-index:3',onclick:e=>{muted=!muted;e.target.textContent=muted?'Music off':'Music on';startSound()}},show);
+}
+function ready(link){
+ form.textContent='';
+ const msg='Made only for you ❤️\n'+link;
+ const copy=t=>navigator.clipboard?.writeText(t).then(()=>note.textContent='Copied.',()=>note.textContent='Press and hold the link to copy it.');
+ el('h2',{textContent:'Your Promise Room is ready.'});
+ el('p',{textContent:link,style:'overflow-wrap:anywhere;user-select:all'});
+ const share={target:'_blank',rel:'noopener',className:'share'};
+ el('a',{...share,textContent:'Send on WhatsApp',href:'https://wa.me/?text='+encodeURIComponent(msg)});
+ el('a',{...share,textContent:'Send on Instagram',href:'https://www.instagram.com/direct/inbox/',onclick:()=>copy(msg)});
+ el('button',{type:'button',className:'idea',textContent:'Copy link',onclick:()=>copy(link)});
+ el('button',{type:'button',className:'idea',textContent:'Preview your room',onclick:()=>play(data)});
+ el('button',{type:'button',className:'idea',textContent:'Make another room',onclick:()=>{data={};save();go(0)}});
+ const note=el('div',{id:'err'});el('small',{textContent:'For Instagram, the message is copied. Paste it into the chat.'});
+}
+const room=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/);
+if(room){
+ document.querySelector('main').style.visibility='hidden';
+ fetch('/api/room?id='+room[1]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{play(d);show.querySelector('.plain').remove()})
+ .catch(status=>{const m=document.querySelector('main');m.textContent='';m.style.visibility='';el('h1',{textContent:status===404?'This room could not be found.':'The room did not open.'},m);el('p',{textContent:status===404?'Ask the sender to share the link again.':'Check your internet and refresh the page.'},m)});
+}
+</script>
+</body>
+</html>
