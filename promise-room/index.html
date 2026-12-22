@@ -56,6 +56,13 @@ button{touch-action:manipulation}
 .seal{position:relative;width:128px;height:128px;border-radius:50%;padding:0;font-size:54px;color:#7a1020;background:linear-gradient(to top,#ff8a9d var(--f,0%),#ffe3a0 var(--f,0%));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #show canvas{position:fixed;inset:0}
 #form>dl~button{display:block;width:100%;margin:0 0 14px!important}
+.pad{position:static!important;width:min(280px,80vw);height:auto;touch-action:none}
+.skip{margin-top:16px;padding:9px 18px;background:none;box-shadow:none;color:var(--light);border:1px solid #e9bd6855}
+.sky{position:relative;width:100%;max-width:360px;height:230px}
+.star{position:absolute;top:30%;background:none;box-shadow:none;color:#ffd36b;font-size:58px;padding:6px 12px;text-shadow:0 0 22px #ffb53a;animation:drift 5s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(75px) rotate(25deg)}}
+.lamp{background:none;box-shadow:none;font-size:110px;padding:0;margin-bottom:20px;filter:drop-shadow(0 0 28px #ffb53a);transition:transform 2.4s ease-in,opacity 2.4s}
+.lamp.fly{transform:translateY(-55vh) scale(.4);opacity:.25}
 </style>
 </head>
 <body>
@@ -99,8 +106,8 @@ function render(){
  }else if(step<6){
   const [key,title,question,ideas]=Q[step-1];
   el('h2',{textContent:title});el('p',{textContent:question});
-  const t=field(form,'Your words (optional)',key,'textarea',500);
-  ideas.forEach(s=>el('button',{type:'button',className:'idea',textContent:s,onclick:()=>{t.value=(t.value?t.value+' ':'')+s;t.value=t.value.slice(0,500);t.oninput()}}));
+  const t=field(form,'One short line (optional)',key,'textarea',120);
+  ideas.forEach(s=>el('button',{type:'button',className:'idea',textContent:s,onclick:()=>{t.value=(t.value?t.value+' ':'')+s;t.value=t.value.slice(0,120);t.oninput()}}));
  }else{
   el('h2',{textContent:'Read it once more'});
   const dl=el('dl',{});
@@ -171,50 +178,69 @@ function creak(){
  [0,4,7,12,16,19].forEach((n,i)=>piano(n,2.1+i*.2,.045))}
 const heart=()=>{for(let i=0;i<4;i++){tone(62,.25,.25,1.5+i*1.5);tone(52,.3,.18,1.8+i*1.5)}};
 function play(d){
- const v=k=>(d[k]||'').trim();
- const scenes=[
-  {sky:'#14163a',h:'Someone has created something special for you.',line:'Something made with love. Just for you, '+v('to')+'.',btn:'ENTER MY PROMISE ROOM'},
-  {sky:'#4a3310',door:true,h:'Every beautiful story has a place where it begins.'},
-  v('little')&&{sky:'#2b1646',h:'Do you know what makes you unforgettable?',words:v('little'),btn:'THERE’S MORE...'},
-  v('never')&&{sky:'#0f3048',h:'If there is one thing I never want you to forget...',words:v('never'),btn:'KEEP GOING'},
-  v('memory')&&{sky:'#4a2418',h:'Some moments deserve to last forever.',words:v('memory'),btn:'ONE MORE THING'},
-  {sky:'#4d3608',beat:true,h:'I cannot promise that every day will be perfect...',line:'But I can promise you this...',words:v('promise')||'I will keep choosing you.',btn:'AND TOMORROW?'},
-  {sky:'#101a5c',h:'If I could choose a thousand tomorrows...',line:'I would still want you in every single one.',words:v('future'),end:'Made with love, by '+v('from')+'.\nIf I had to choose again, I would still choose you.',btn:'KEEP THIS PROMISE ❤️'},
-  {sky:'#5a4010',h:'Some promises are not meant to be forgotten.',btn:'ONE LAST THING ✨',last:true}].filter(Boolean);
- let i=0;seed(d);
- const scene=()=>{
-  const c=scenes[i],id=++run;show.querySelector('div')?.remove();show.scrollTop=0;show.style.setProperty('--sky',c.sky);
-  const box=el('div',{},show),parts=[];mood=i;if(i&&!c.door){sparkle();if(c.beat)heart()}
-  const next=()=>{if(id!==run)return;i=(i+1)%scenes.length;show.style.opacity=0;setTimeout(()=>{scene();show.style.opacity=1},900)};
-  if(c.door){const door=el('button',{className:'door',ariaLabel:'Open the door'},box);el('span',{className:'leaf'},door);door.onclick=()=>{door.onclick=null;door.classList.add('open');creak();parts[1].textContent='';type(parts[0],c.h,()=>setTimeout(next,2500))};parts.push(el('h2',{},box),el('p',{textContent:'Tap the door'},box));return}
-  el('h2',{textContent:c.h},box);
-  [['p',c.line],['p',c.words,'words'],['p',c.end,'words']].forEach(([tag,text,cls])=>{if(text)parts.push({node:el(tag,{className:cls||''},box),text})});
-  const b=el('button',{textContent:c.btn},box);b.style.visibility='hidden';b.onclick=c.last?()=>finale(box,v('to'),v('from'),()=>{i=0;scene()}):next;
-  const chain=n=>{if(id!==run)return;if(n<parts.length)setTimeout(()=>type(parts[n].node,parts[n].text,()=>chain(n+1)),900);else b.style.visibility='visible'};
-  chain(0);
- };
- function type(node,text,done){const id=run,a=Array.from(text);let k=0;let fast=matchMedia('(prefers-reduced-motion:reduce)').matches;const skip=()=>fast=true;setTimeout(()=>show.addEventListener('click',skip,{once:true}),300);const tick=()=>{if(id!==run)return;k=fast?a.length:k+1;node.textContent=a.slice(0,k).join('');if(k<a.length)setTimeout(tick,45);else{show.removeEventListener('click',skip);done()}};tick()}
- show.textContent='';show.style.display='block';scene();
- el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;stopSound();show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
- el('button',{className:'sound',textContent:muted?'Music off':'Music on',ariaLabel:'Turn sound on or off',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;padding:8px 16px;z-index:3',onclick:e=>{muted=!muted;e.target.textContent=muted?'Music off':'Music on';startSound()}},show);
+ const v=k=>(d[k]||'').trim();seed(d);
+ show.textContent='';show.style.display='block';
+ const stage=el('div',{},show);
+ el('button',{className:'plain',textContent:'Close',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3',onclick:()=>{run++;stopSound();show.style.display='none'}},show);
+ el('button',{className:'sound',textContent:muted?'Music off':'Music on',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;padding:8px 16px;z-index:3',onclick:e=>{muted=!muted;e.target.textContent=muted?'Music off':'Music on';startSound()}},show);
+ const open=(title,sky,n)=>{run++;mood=n;show.style.setProperty('--sky',sky);stage.textContent='';el('h2',{textContent:title},stage);return run};
+ const after=(id,ms,fn)=>setTimeout(()=>{if(id===run)fn()},ms);
+ function heartScene(){
+  const id=open(v('to')+', draw a heart','#4a2410',0),c=el('canvas',{className:'pad',width:280,height:280},stage),x=c.getContext('2d');
+  x.strokeStyle='#ffe9b855';x.lineWidth=3;x.setLineDash([3,9]);x.beginPath();
+  for(let t=0;t<6.4;t+=.1)x.lineTo(140+7.5*16*Math.pow(Math.sin(t),3),130-7.5*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)));x.stroke();
+  x.setLineDash([]);x.strokeStyle='#ffd36b';x.lineWidth=7;x.lineCap='round';x.shadowBlur=16;x.shadowColor='#ffb53a';
+  let last=null,len=0,ok=false;
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]};
+  const finish=()=>{if(ok)return;ok=true;sparkle();after(id,700,doorScene)};
+  c.onpointerdown=e=>{last=pt(e);c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!last)return;const p=pt(e);x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p};
+  c.onpointerup=c.onpointercancel=()=>{last=null;if(len>380)finish()};
+  el('button',{className:'skip',textContent:'Open without drawing',onclick:finish},stage)}
+ function doorScene(){
+  const id=open('Now open it','#4a3310',1),door=el('button',{className:'door',ariaLabel:'Open the door'},stage);el('span',{className:'leaf'},door);
+  door.onclick=()=>{door.onclick=null;door.classList.add('open');creak();after(id,3200,starScene)}}
+ function starScene(){
+  const list=[v('little'),v('never'),v('memory')].filter(Boolean);if(!list.length)return lanternScene();
+  const id=open('Catch the stars','#101a4c',2),sky=el('div',{className:'sky'},stage),words=el('p',{className:'words'},stage);let got=0;
+  list.forEach((text,n)=>{const star=el('button',{className:'star',textContent:'★',ariaLabel:'Catch a star',style:'left:'+[8,62,34][n]+'%;animation-delay:-'+n*1.7+'s'},sky);
+   star.onclick=()=>{star.remove();words.textContent=text;piano([12,16,19][n],0,.09);if(++got===list.length)el('button',{textContent:'Next',onclick:lanternScene},stage)}})}
+ function lanternScene(){
+  const id=open('Blow to set it free','#2b1646',0),lamp=el('button',{className:'lamp',textContent:'🏮',ariaLabel:'Release the lantern'},stage),words=el('p',{className:'words'},stage);
+  let free=false,stream=null;
+  const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
+  const release=()=>{if(free)return;free=true;stop();mic.remove();lamp.classList.add('fly');sparkle();words.textContent=v('promise')||'I will keep choosing you.';after(id,2500,()=>el('button',{textContent:'Next',onclick:handScene},stage))};
+  lamp.onclick=release;
+  const mic=el('button',{textContent:'Use my breath',onclick:async()=>{
+   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+    if(id!==run||free)return stop();startSound();
+    const an=A.createAnalyser(),buf=new Float32Array(1024);A.createMediaStreamSource(stream).connect(an);let hits=0;mic.textContent='Blow now';
+    const listen=()=>{if(free)return;if(id!==run)return stop();an.getFloatTimeDomainData(buf);hits=Math.sqrt(buf.reduce((t,q)=>t+q*q,0)/1024)>.18?hits+1:0;hits>8?release():requestAnimationFrame(listen)};listen()
+   }catch(e){mic.textContent='Tap the lantern instead'}}},stage)}
+ function handScene(){
+  open('Hold my hand','#4d1830',1);
+  if(v('future'))el('p',{className:'words',textContent:v('future')},stage);
+  finale(stage,v('to'),v('from'),heartScene)}
+ heartScene();
 }
 function finale(box,to,from,replay){
- const id=++run;box.textContent='';show.style.setProperty('--sky','#0d1247');
- const fx=el('canvas',{style:'z-index:0'},box),h=el('h2',{textContent:'Before 2027 begins, make this promise with me.',style:'position:relative'},box);
- const p=el('p',{textContent:'Press and hold the heart to seal it',style:'position:relative'},box);
- const heart=el('button',{className:'seal',textContent:'❤',ariaLabel:'Hold to seal the promise'},box);
+ const id=run;
+ const fx=el('canvas',{style:'z-index:0'},box),h=el('h2',{textContent:'Press and hold',style:'position:relative'},box);
+ const p=el('p',{textContent:'',style:'position:relative'},box);
+ const heart=el('button',{className:'seal',textContent:'✋',ariaLabel:'Hold my hand'},box);
  let held=0,timer=null,done=false;
  const reset=()=>{clearInterval(timer);timer=null;if(!done){held=0;heart.style.setProperty('--f','0%')}};
- const hold=()=>{if(timer||done)return;startSound();timer=setInterval(()=>{held++;heart.style.setProperty('--f',held/30*100+'%');if(held%8===1)tone(70,.3,.3);if(held>=30){done=true;reset();celebrate()}},100)};
+ const hold=()=>{if(timer||done)return;startSound();timer=setInterval(()=>{held++;heart.style.setProperty('--f',held/30*100+'%');if(held%8===1){tone(70,.3,.3);navigator.vibrate?.([60,80,60])}if(held>=30){done=true;reset();celebrate()}},100)};
  heart.onpointerdown=hold;heart.onpointerup=heart.onpointerleave=heart.onpointercancel=reset;heart.oncontextmenu=e=>e.preventDefault();
  heart.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')hold()};heart.onkeyup=reset;
+ function stage_clear(){[...box.children].forEach(n=>{if(n!==h&&n!==p&&n!==fx)n.remove()})}
  function celebrate(){
-  heart.remove();p.textContent='';sparkle();
+  heart.remove();p.textContent='';stage_clear();show.style.setProperty('--sky','#0d1247');sparkle();
   let n=3;const count=()=>{if(id!==run)return;if(n){h.textContent=n--;piano(12,0,.05);setTimeout(count,1000)}else wish()};count()}
  function wish(){
   [0,4,7,12,11,7,9,12,16,14,12].forEach((m,k)=>piano(m,.3+k*.45,.05));
   h.textContent='Happy New Year 2027, '+to+' ❤️';
-  p.textContent='May this year bring you calm mornings, loud laughter and every dream you are quietly holding. Whatever it brings, I am beside you. With love, '+from+'.';
+  p.textContent='Whatever this year brings, I’m with you. '+from;
   el('p',{textContent:'Your turn: write one promise for '+from,style:'position:relative'},box);
   const t=el('textarea',{maxLength:200,style:'position:relative;max-width:340px;min-height:80px;margin-bottom:14px'},box);
   el('button',{textContent:'Send my promise back',style:'position:relative;margin-bottom:12px',onclick:()=>open('https://wa.me/?text='+encodeURIComponent('My 2027 promise to you: '+(t.value.trim()||'I choose you too ❤️')),'_blank')},box);
