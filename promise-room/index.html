@@ -42,7 +42,7 @@ textarea{min-height:130px;resize:vertical}
 #err{color:#ffb4a8;min-height:24px;font-size:14px}
 dt{color:var(--gold);font-size:13px;margin-top:14px}dd{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #show{position:fixed;inset:0;z-index:2;display:none;overflow-y:auto;transition:opacity .9s;background:radial-gradient(ellipse at 50% 40%,var(--sky,#14163a),#04050f 75%)}
-#show>div{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 26px}
+#show>div{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(72px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom))}
 #show h2{font:500 25px/1.5 Cinzel,serif;color:var(--light);margin:0 0 24px;max-width:18ch}
 #show .words{color:var(--ivory);font-size:27px;white-space:pre-wrap;overflow-wrap:anywhere}
 #show .door{cursor:pointer;width:150px;height:240px;perspective:700px;padding:0;background:radial-gradient(#fff3cf,#d99a35);animation:none}
@@ -51,6 +51,8 @@ dt{color:var(--gold);font-size:13px;margin-top:14px}dd{margin:2px 0;white-space:
 .leaf::after{content:"";position:absolute;right:14px;top:55%;width:9px;height:9px;border-radius:50%;background:var(--light)}
 .open .leaf{transform:rotateY(-105deg)}
 .share{display:block;text-align:center;text-decoration:none;margin-bottom:10px;border-radius:50px;padding:15px;font-weight:600;color:#221603;background:linear-gradient(#ffe3a0,#d9a447)}
+@media(max-width:380px){h1{font-size:27px}#show .words{font-size:23px}#show h2{font-size:21px}.door{margin-bottom:26px}}
+button{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -188,7 +190,7 @@ function play(d){
   const chain=n=>{if(id!==run)return;if(n<parts.length)setTimeout(()=>type(parts[n].node,parts[n].text,()=>chain(n+1)),900);else b.style.visibility='visible'};
   chain(0);
  };
- function type(node,text,done){const id=run,a=Array.from(text);let k=0;const tick=()=>{if(id!==run)return;node.textContent=a.slice(0,++k).join('');k<a.length?setTimeout(tick,45):done()};tick()}
+ function type(node,text,done){const id=run,a=Array.from(text);let k=0;let fast=matchMedia('(prefers-reduced-motion:reduce)').matches;const skip=()=>fast=true;setTimeout(()=>show.addEventListener('click',skip,{once:true}),300);const tick=()=>{if(id!==run)return;k=fast?a.length:k+1;node.textContent=a.slice(0,k).join('');if(k<a.length)setTimeout(tick,45);else{show.removeEventListener('click',skip);done()}};tick()}
  show.textContent='';show.style.display='block';scene();
  el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;stopSound();show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
  el('button',{className:'sound',textContent:muted?'Music off':'Music on',ariaLabel:'Turn sound on or off',style:'position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;padding:8px 16px;z-index:3',onclick:e=>{muted=!muted;e.target.textContent=muted?'Music off':'Music on';startSound()}},show);
