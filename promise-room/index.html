@@ -50,6 +50,7 @@ dt{color:var(--gold);font-size:13px;margin-top:14px}dd{margin:2px 0;white-space:
 .leaf{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#3a2708,#9a7428 50%,#3a2708);border:1px solid var(--gold);transform-origin:left;transition:transform 2.2s ease-in-out}
 .leaf::after{content:"";position:absolute;right:14px;top:55%;width:9px;height:9px;border-radius:50%;background:var(--light)}
 .open .leaf{transform:rotateY(-105deg)}
+.share{display:block;text-align:center;text-decoration:none;margin-bottom:10px;border-radius:50px;padding:15px;font-weight:600;color:#221603;background:linear-gradient(#ffe3a0,#d9a447)}
 </style>
 </head>
 <body>
@@ -99,8 +100,13 @@ function render(){
   el('h2',{textContent:'Read it once more'});
   const dl=el('dl',{});
   [['from','From'],['to','For'],['rel','They are your'],...Q].forEach(([k,title])=>{el('dt',{textContent:title},dl);el('dd',{textContent:(data[k]||'').trim()||'Skipped'},dl)});
-  el('p',{textContent:'Saved on this device. Your link comes in the next stage.'});
+  el('p',{textContent:'Check your words. Anyone with the link can read them.'});
   el('button',{type:'button',textContent:'Preview your room',onclick:()=>play(data)});
+  const make=el('button',{type:'button',textContent:'Create my link',style:'margin-left:8px',onclick:async()=>{
+   make.disabled=true;make.textContent='Creating...';
+   try{const r=await fetch('/api/room',{method:'POST',body:JSON.stringify(data)});if(!r.ok)throw 0;ready((await r.json()).short)}
+   catch(e){make.disabled=false;make.textContent='Create my link';err.textContent='The link could not be made. Your answers are safe. Please try again.'}
+  }});
  }
  err=el('div',{id:'err'});
  const row=el('div',{className:'row'});
@@ -147,6 +153,26 @@ function play(d){
  function type(node,text,done){const id=run,a=Array.from(text);let k=0;const tick=()=>{if(id!==run)return;node.textContent=a.slice(0,++k).join('');k<a.length?setTimeout(tick,45):done()};tick()}
  show.textContent='';show.style.display='block';scene();
  el('button',{className:'plain',textContent:'Close',onclick:()=>{run++;show.style.display='none'},style:'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 16px;z-index:3'},show);
+}
+function ready(link){
+ form.textContent='';
+ const msg='Made only for you ❤️\n'+link;
+ const copy=t=>navigator.clipboard?.writeText(t).then(()=>note.textContent='Copied.',()=>note.textContent='Press and hold the link to copy it.');
+ el('h2',{textContent:'Your Promise Room is ready.'});
+ el('p',{textContent:link,style:'overflow-wrap:anywhere;user-select:all'});
+ const share={target:'_blank',rel:'noopener',className:'share'};
+ el('a',{...share,textContent:'Send on WhatsApp',href:'https://wa.me/?text='+encodeURIComponent(msg)});
+ el('a',{...share,textContent:'Send on Instagram',href:'https://www.instagram.com/direct/inbox/',onclick:()=>copy(msg)});
+ el('button',{type:'button',className:'idea',textContent:'Copy link',onclick:()=>copy(link)});
+ el('button',{type:'button',className:'idea',textContent:'Preview your room',onclick:()=>play(data)});
+ el('button',{type:'button',className:'idea',textContent:'Make another room',onclick:()=>{data={};save();go(0)}});
+ const note=el('div',{id:'err'});el('small',{textContent:'For Instagram, the message is copied. Paste it into the chat.'});
+}
+const room=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/);
+if(room){
+ document.querySelector('main').style.visibility='hidden';
+ fetch('/api/room?id='+room[1]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{play(d);show.querySelector('.plain').remove()})
+ .catch(status=>{const m=document.querySelector('main');m.textContent='';m.style.visibility='';el('h1',{textContent:status===404?'This room could not be found.':'The room did not open.'},m);el('p',{textContent:status===404?'Ask the sender to share the link again.':'Check your internet and refresh the page.'},m)});
 }
 </script>
 </body>
