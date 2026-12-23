@@ -63,7 +63,7 @@ let start=null,pull=0,done=false;
 const draw=()=>{$('#str').setAttribute('d',`M20 120L130 ${120+pull}L240 120`);$('#arw').setAttribute('transform',`translate(0 ${pull})`)};draw();
 s.onpointerdown=e=>{audio();play();start=e.clientY;s.setPointerCapture(e.pointerId)};
 s.onpointermove=e=>{if(start===null||done)return;pull=Math.max(0,Math.min(100,e.clientY-start));draw()};
-s.onpointerup=s.onpointercancel=()=>{if(start===null||done)return;start=null;if(pull<45){pull=0;draw();return}
+s.onpointerup=s.onpointercancel=()=>{audio();play();if(start===null||done)return;start=null;if(pull<45){pull=0;draw();return}
 done=true;const a=$('#arw'),h=$('#h'),dist=a.getBoundingClientRect().top-h.getBoundingClientRect().top-60;
 $('#str').setAttribute('d','M20 120L240 120');tone(500,.25,0,'sawtooth',.1);
 a.animate([{transform:`translateY(${pull}px)`},{transform:`translateY(${-dist}px)`}],{duration:420,easing:'ease-in',fill:'forwards'});
