@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Birthday Universe</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Birthday Multiverse</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Outfit:wght@300;500&display=swap');
 :root{--night:#070a22;--violet:#8b6cff;--gold:#ffd27a;--ink:#f4f1ff}
@@ -38,7 +38,7 @@ function next(h){show(h);return new Promise(r=>ui.querySelectorAll('[data-go]').
 const btn=(t,g='1')=>`<button data-go="${g}">${t}</button>`;
 async function pack(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return btoa(String.fromCharCode(...new Uint8Array(await new Response(s).arrayBuffer()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
 async function unpack(t){const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json()}
-const W3=(()=>{const api={cake(){},light(){},blow(){},warp(){},gift(){},open(){},off(){}};try{const T=THREE,cv3=$('#three'),R=new T.WebGLRenderer({canvas:cv3,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const W3=(()=>{const api={cake(){},light(){},blow(){},warp(){},theme(){},gift(){},open(){},off(){}};try{const T=THREE,cv3=$('#three'),R=new T.WebGLRenderer({canvas:cv3,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const sc=new T.Scene();sc.background=new T.Color('#090620');const cam=new T.PerspectiveCamera(45,1,.1,200);cam.position.set(0,2,13);
 const fit=()=>{const w=cv3.clientWidth,h=cv3.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit);
 const glow=col=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,col);r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
@@ -58,11 +58,11 @@ const key=new T.DirectionalLight('#ffe6c2',.75);key.position.set(4,6,8);sc.add(k
 const B=Array.from({length:16},(_,i)=>{const col=['#ff5f8f','#ffc34d','#8b6cff','#4fd1ff','#ff8a5c'][i%5],b=new T.Group(),m=new T.Mesh(new T.SphereGeometry(.55,24,24),new T.MeshStandardMaterial({color:col,roughness:.2,metalness:.25}));m.scale.y=1.25;const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-.68,0),new T.Vector3(.12,-1.4,0),new T.Vector3(-.05,-2.2,0)]),new T.LineBasicMaterial({color:'#d9d2ff'}));b.add(m,l);b.position.set((i%2?1:-1)*(1.2+Math.random()*3),-14+i*1.5,-3-Math.random()*6);sc.add(b);return b});
 let want=-14,lit=0,speed=.01;
 api.cake=()=>want=-2;api.light=i=>{flames[i].userData.on=1;lit++};api.blow=()=>{flames.forEach(f=>f.userData.on=0);lit=0};api.warp=v=>speed=v;
-let G,gf;
+let G,gf,ribbon='#e8b64c';api.theme=T0=>{ribbon=T0.gold;sc.background=new T.Color(T0.bg);B.forEach((b,i)=>b.children[0].material.color.set(T0.c[i%T0.c.length]))};
 api.gift=()=>{const t0=performance.now();let t1=0,parts,vel;
 const faces=[0,1,2,3,4,5].map(i=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,64,64);l.addColorStop(0,'#1a1440');l.addColorStop(.5,i%2?'#fff1c4':'#8a6a2a');l.addColorStop(1,'#07061a');g.fillStyle=l;g.fillRect(0,0,64,64);return c});
 const env=new T.CubeTexture(faces);env.needsUpdate=true;
-const black=new T.MeshStandardMaterial({color:'#14131d',metalness:.7,roughness:.22,envMap:env}),gold=new T.MeshStandardMaterial({color:'#e8b64c',metalness:1,roughness:.2,envMap:env,emissive:'#3a2400'});
+const black=new T.MeshStandardMaterial({color:'#14131d',metalness:.7,roughness:.22,envMap:env}),gold=new T.MeshStandardMaterial({color:ribbon,metalness:1,roughness:.2,envMap:env,emissive:'#3a2400'});
 const mesh=(w,h,d,m,par,x=0,y=0,z=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
 const edge=o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry),new T.LineBasicMaterial({color:'#ffd27a',transparent:true,opacity:.75})));
 G=new T.Group();G.position.y=-7;sc.add(G);edge(mesh(2.4,1.8,2.4,black,G));
@@ -112,67 +112,76 @@ async function reveal(title,msg,n){chime();$('#dots').textContent='◆'.repeat(n
 function sparks(name,party,quick){const max=name.length<3?220:90;const c=$('#w'),g=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,q=document.createElement('canvas').getContext('2d');
 q.canvas.width=W;q.canvas.height=H;q.font='600 90px Cinzel,serif';const size=Math.min(max,90*W*.86/q.measureText(name).width);q.font=`600 ${size}px Cinzel,serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(name,W/2,H*.3);
 const px=q.getImageData(0,0,W,H).data,T=[];for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if(px[(y*W+x)*4+3]>128)T.push([x,y]);
-const C=['#ffd27a','#fff3c4','#ff8fc7','#8fd8ff','#b79bff'],rnd=()=>C[Math.random()*C.length|0];
+const C=TH.c,rnd=()=>C[Math.random()*C.length|0];
 const burst=(x,y,v)=>{const a=Math.random()*7,r=Math.random()*v;return{x,y,vx:Math.cos(a)*r,vy:Math.sin(a)*r}};
-const N=[];for(let i=0,k=Math.max(1,T.length/1200);i<T.length;i+=k){const[tx,ty]=T[i|0];N.push({...burst(W/2,H*.3,16),tx,ty,c:Math.random()<.7?'#ffd27a':rnd()})}
+const N=[];for(let i=0,k=Math.max(1,T.length/1200);i<T.length;i+=k){const[tx,ty]=T[i|0];N.push({...burst(W/2,H*.3,16),tx,ty,c:Math.random()<.7?TH.gold:rnd()})}
 let S=[],on=true,frame=0;const start=performance.now();
 (function f(t){if(!on)return;const age=t-start+(quick?1600:0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
 if(age<900){const y=H-(H*.7)*Math.sin(age/900*1.57);for(let i=0;i<14;i++){g.globalAlpha=1-i/14;g.fillStyle='#ffd27a';g.fillRect(W/2-2+Math.random()*3,y+i*9,4,6)}}
 else{g.globalAlpha=1;for(const n of N){if(age>1700){n.vx+=(n.tx-n.x)*.012;n.vy+=(n.ty-n.y)*.012}const k=age>1700?.87:.95;n.vx*=k;n.vy*=k;n.x+=n.vx;n.y+=n.vy;g.fillStyle=n.c;const z=Math.random()<.04?4:2.4;g.fillRect(n.x,n.y,z,z)}}
 if(party&&frame++%35==0){const x=W*(.1+Math.random()*.8),y=H*(.06+Math.random()*.45),col=rnd();for(let i=0;i<70;i++)S.push({...burst(x,y,6),c:col,l:1})}
 S=S.filter(p=>p.l>0);for(const p of S){p.vx*=.97;p.vy=p.vy*.97+.05;p.x+=p.vx;p.y+=p.vy;p.l-=.014;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3)}
-g.globalAlpha=1;g.globalCompositeOperation='source-over';requestAnimationFrame(f)})(start);
+g.globalAlpha=1;g.globalCompositeOperation='source-over';
+if(party==2){for(let i=0;i<70;i++){const y=(i*97+age*(.06+i%5*.015))%H,x=(i*53)%W+Math.sin(age/400+i)*18;g.fillStyle=C[i%C.length];g.fillRect(x,y,7*Math.abs(Math.sin(age/200+i))+1,10)}
+for(let i=0;i<6;i++){const x=W*(i<3?.04+i*.07:.82+(i-3)*.07)+Math.sin(age/700+i)*10,y=H+80-((age*(.07+i%3*.02)+i*140)%(H+200));g.fillStyle=C[i%C.length];g.beginPath();g.ellipse(x,y,24,31,0,0,7);g.fill();g.fillStyle='#ffffff88';g.beginPath();g.ellipse(x-8,y-11,5,9,.5,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=1;g.beginPath();g.moveTo(x,y+31);g.quadraticCurveTo(x+9,y+55,x,y+80);g.stroke()}}
+requestAnimationFrame(f)})(start);
 return()=>{on=false;g.clearRect(0,0,W,H)}}
 function sing(){const G=392,A=440,B=494,C=523,D=587,E=659,F=698,H=784;[[G,.75],[G,.25],[A,1],[G,1],[C,1],[B,2],[G,.75],[G,.25],[A,1],[G,1],[D,1],[C,2],[G,.75],[G,.25],[H,1],[E,1],[C,1],[B,1],[A,2],[F,.75],[F,.25],[E,1],[C,1],[D,1],[C,3]].reduce((t,[f,l])=>{tone(f,l*.55+.4,.13,t);return t+l*.5},0)}
 async function opening(name){const say=async(h,ms)=>{show(h);await wait(ms)};
-gold=true;W3.gift();const bg0=ui.style.background;show('');await wait(2800);
+gold=true;W3.gift();const bg0=ui.style.background;show('');await wait(1800);
 await next(`<p class="big">Someone has prepared something special for you…</p><button data-go="1">UNWRAP YOUR SURPRISE</button>`);
 audio();clearInterval(timer);show('');
 const key=(f,at,v=.16)=>[1,2,3].forEach(h=>pluck(f*h,at,v/h/h));[220,330,440,523,494,330].forEach((f,i)=>key(f,i*.38,.14));
 swish(.1);swish(.55);W3.open();
 await wait(1500);tone(65,3,.5);[523,659,784,1047,1319,1568].forEach((f,i)=>key(f,i*.09,.18));for(let i=0;i<24;i++)pluck(2000+Math.random()*2500,.3+i*.11,.04);
 const fl=$('#flash');fl.style.background='radial-gradient(circle at 50% 42%,#fff8e0,#ffb830 45%,transparent 75%)';fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
-await wait(1800);const stop=sparks(name,false,true);music();
-await say(`<h1>${esc(name)}</h1>`,2200);await say(`<h1>${esc(name)}</h1><p class="big">Your special day deserves something extraordinary.</p>`,3800);
+await wait(900);const stop=sparks(name,false,true);music();
+await say(`<h1>${esc(name)}</h1><p class="big">Tonight is yours.</p>`,2800);
 fl.classList.remove('on');fl.style.background='';fl.classList.add('on');stop();W3.off();ui.style.background=bg0}
 function pluck(f,at=0,v=.1){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(out);o.start(t);o.stop(t+1.9)}
 function swish(at){const n=ac.sampleRate*.55|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;src.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(5000,t+.5);g.gain.value=.25;src.connect(f).connect(g).connect(out);src.start(t)}
-async function run(d){const name=d.nick||d.to;
-await opening(name);const say=async(h,ms)=>{show(h);await wait(ms)};
-let fx0;const form=(shape,party,quick)=>{if(fx0)fx0();fx0=sparks(shape,party,quick)};
-W3.warp(.02);
-const words=m=>String(m).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.6+i*.13}s">${esc(w)}</span>`).join(' ');
-for(const [shape,t,m] of [['♥','You should know',d.happy],['★','What we see in you',d.strong],['♫','Remember',d.memory]]){form(shape,true);chime();await say(`<h2>${t}</h2><p class="big">${words(m)}</p>`,2800+String(m).length*45)}
-fx0();
-W3.cake();await say('<h2>This one is for you</h2>',2500);for(let i=0;i<5;i++){W3.light(i);tone(520+i*90,1.2);await wait(500)}
-await say(`<h2>Make a wish, ${esc(name)}…</h2><p>${esc(d.dream)}</p>`,5000);await read('And one more thing',d.secret);
-W3.blow();tone(120,1.5,.3);clearInterval(timer);await say('',1200);const fx=$('#flash');fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');
-clip('fire',true);gold=true;boom.play().catch(()=>{});mood=1;sing();const stop=sparks(name,true);await wait(5000);
-await say(`<h1>Happy birthday, ${esc(name)}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p>${esc(d.wish)}</p>`,9000);music();
-const g=await next(`<h1>Happy birthday, ${esc(name)}!</h1><h2>With love, ${esc(d.from)}</h2>${btn('Watch again','r')}<button class="alt" data-go="n">Create one for someone else</button>`);stop();
-if(g=='n')location.href=location.pathname;else location.reload()}
-const V={emo:['💖','Heartfelt','Soft words that touch the heart',['You make ordinary days feel special just by being in them.','You stay kind, even when life is not.','May this year give you everything you quietly hope for.','Some of my favourite moments have you in them.','I am really grateful that you are in my life.','Happy birthday. You are loved more than you know.']],
-fun:['😂','Funny','Make them laugh out loud',['Scientists confirm: the party starts only when you arrive.','You survive Mondays and group chats. Legendary strength.','May your salary grow faster than your age.','Remember all those times you said “5 minutes” and took an hour?','Secret: you are my favourite. Deny it if anyone asks.','Happy birthday! One year older, still not one bit serious.']],
-mot:['🔥','Powerful','Fire them up for the new year',['Your energy lifts everyone around you.','You fall, you learn, you rise. Every single time.','This is your year to build what you keep dreaming about.','I have watched you keep going when it was hard.','You are capable of far more than you think.','Happy birthday. Go and make this year yours.']],
-mix:['✨','A bit of everything','Smiles, love and courage',['The world is brighter with your smile in it.','You are stronger than you give yourself credit for.','May your biggest dream come closer this year.','We have collected some stories that nobody else would understand.','Thank you for being exactly who you are.','Happy birthday. Stay happy, stay crazy, stay you.']]};
-const K=[['happy','A happy thought'],['strong','Their strength'],['dream','Your wish for their dreams'],['memory','A memory'],['secret','Special message'],['wish','Birthday wish']];
-function create(){$('#dots').textContent='';place('brightness(.55) saturate(1.4)');ui.classList.add('make');gold=true;
-let d={from:'',to:'',nick:'',age:'',style:''};try{Object.assign(d,JSON.parse(localStorage.bu||'{}'))}catch(e){}
-const save=()=>{try{localStorage.bu=JSON.stringify(d)}catch(e){}},head=n=>`<div class="step">${'●'.repeat(n)+'○'.repeat(3-n)}</div>`;
-const bind=()=>ui.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d[i.dataset.k]=i.value;save();if(i.dataset.k=='to')$('#big').textContent=i.value||'Their name'});
-const field=(k,t,m)=>`<input data-k="${k}" maxlength="${m}" placeholder="${t}" aria-label="${t}" value="${esc(d[k])}">`;
+const THEMES={gold:{n:'Golden Galaxy',i:'🌌',bg:'#090620',gold:'#ffd27a',c:['#ffd27a','#fff3c4','#8fd8ff','#b79bff']},
+dream:{n:'Magical Dream',i:'🦋',bg:'#1d0b33',gold:'#ff9fd6',c:['#ff9fd6','#c6a4ff','#8ff0ff','#fff0fa']},
+royal:{n:'Royal Celebration',i:'👑',bg:'#1c040c',gold:'#ffc84a',c:['#ffc84a','#e8294f','#fff2cf','#ff7a3d']}};
+let TH=THEMES.gold;
+function apply(k){TH=THEMES[k]||THEMES.gold;document.documentElement.style.setProperty('--gold',TH.gold);document.documentElement.style.setProperty('--night',TH.bg);W3.theme(TH)}
+async function run(d){const name=d.nick||d.to;apply(d.theme);await opening(name);
+const say=async(h,ms)=>{show(h);await wait(ms)};
+const words=m=>String(m).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.3+i*.11}s">${esc(w)}</span>`).join(' ');
+let stop=sparks('♥',true);W3.warp(.25);chime();await say(`<h2>${esc(d.from)} has a wish for you</h2>`,2200);
+W3.warp(.03);chime();await say(`<p class="big">${words(d.wish)}</p>`,Math.min(8000,2600+String(d.wish).length*40));stop();
+W3.cake();show('<h2>Your cake is here</h2>');await wait(900);for(let i=0;i<5;i++){W3.light(i);tone(520+i*90,1.2);await wait(300)}
+show(`<h2>Make a wish, ${esc(name)}</h2><button data-go="1">Tap to blow the candles 🌬️</button>`);
+await Promise.race([new Promise(r=>ui.querySelector('button').onclick=r),wait(7000)]);
+swish(0);W3.blow();clearInterval(timer);await say('',900);
+const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+clip('fire',true);gold=true;boom.play().catch(()=>{});sing();stop=sparks(name,2);await wait(4200);
+const done=next(`<h1>Happy birthday, ${esc(name)}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p class="big">${esc(d.wish)}</p><h2>With love, ${esc(d.from)}</h2><button id="keep">Keep this wish 💌</button><div class="row"><button class="alt" data-go="r">Watch again</button><button class="alt" data-go="n">Make one</button></div>`);$('#keep').onclick=()=>keep(d,name);const g=await done;
+stop();if(g=='n')location.href=location.pathname;else location.reload()}
+function keep(d,name){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle=TH.bg;x.fillRect(0,0,1080,1350);
+for(let i=0;i<160;i++){x.fillStyle=TH.c[i%4];x.fillRect(Math.random()*1080,Math.random()*1350,5,5)}x.strokeStyle=TH.gold;x.lineWidth=6;x.strokeRect(50,50,980,1250);x.textAlign='center';
+x.fillStyle=TH.gold;x.font='600 70px Cinzel,serif';x.fillText('Happy birthday',540,230);x.fillText(name,540,340,900);
+x.fillStyle='#fff';x.font='300 48px Outfit,sans-serif';let line='',y=530;for(const w of String(d.wish).split(' ')){if(x.measureText(line+w).width>860&&line){x.fillText(line,540,y);y+=72;line=''}line+=w+' '}x.fillText(line,540,y,900);
+x.fillStyle=TH.gold;x.fillText('With love, '+d.from,540,1190,900);
+c.toBlob(async b=>{const f=new File([b],'birthday-wish.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()})}
+function create(){$('#dots').textContent='';place();ui.classList.add('make');gold=true;
+let d={from:'',to:'',age:'',wish:'',theme:'gold'};try{Object.assign(d,JSON.parse(localStorage.bu||'{}'))}catch(e){}d={from:d.from,to:d.to,age:d.age,wish:d.wish,theme:d.theme||'gold'};apply(d.theme);
+const save=()=>{try{localStorage.bu=JSON.stringify(d)}catch(e){}};
 const link=async()=>location.origin+location.pathname+'#'+await pack(d);
-function one(){show(`${head(1)}<h1 id="big">${esc(d.to)||'Their name'}</h1><p>Who is the birthday star?</p>${field('to','Their name',20)}${field('from','Your name',30)}${field('age','Age (optional)',3)}<button id="go">Next</button><p id="note" role="status"></p>`);bind();
-$('#go').onclick=()=>d.to.trim()&&d.from.trim()?two():$('#note').textContent='Add both names to continue.'}
-function two(){show(`${head(2)}<h2>Choose the feeling</h2><p>We write the messages for you.</p>${Object.entries(V).map(([k,v])=>`<button class="card${d.style==k?' sel':''}" data-v="${k}"><b>${v[0]}</b><span>${v[1]}<br><small>${v[2]}</small></span></button>`).join('')}<button class="alt" id="back">Back</button>`);
-ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(d.style!=b.dataset.v){d.style=b.dataset.v;K.forEach(([k],i)=>d[k]=V[d.style][3][i])}save();three()});$('#back').onclick=one}
-function three(){K.forEach(([k],i)=>d[k]=d[k]||V[d.style][3][i]);
-show(`${head(3)}<h2>${esc(d.to)}’s universe is ready</h2><p>Add one line only you could write.</p><textarea data-k="memory" maxlength="160" aria-label="A memory">${esc(d.memory)}</textarea><details><summary>Edit the other messages</summary>${K.filter(([k])=>k!='memory').map(([k,t])=>`<p>${t}</p><textarea data-k="${k}" maxlength="200" aria-label="${t}">${esc(d[k])}</textarea>`).join('')}</details><button id="gen">Create the magic link</button><button class="alt" id="pre">Preview it first</button><button class="alt" id="back">Back</button>`);bind();
-$('#back').onclick=two;$('#pre').onclick=async()=>{location.href=await link();location.reload()};
-$('#gen').onclick=async()=>{const b=$('#gen');b.disabled=true;b.textContent='Creating…';let u=await link();try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:u})});if(r.ok)u=(await r.json()).short||u}catch(e){}ready(u)}}
-function ready(u){chime();const msg=encodeURIComponent(`${d.to}, I made something just for you 🎁 Open it with sound on: ${u}`);
-show(`<div class="mid"><div class="orb" style="line-height:92px">🎁</div><h2>Your gift is wrapped</h2><input id="link" readonly aria-label="Your link" value="${esc(u)}"><a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener"><button>Send on WhatsApp</button></a><button class="alt" id="copy">Copy link</button><button class="alt" id="back">Edit</button></div>`);
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('#copy').textContent='Copied'}catch(e){$('#link').select()}};$('#back').onclick=three}
-one()}
+const field=(k,t,m)=>`<input data-k="${k}" maxlength="${m}" placeholder="${t}" aria-label="${t}" value="${esc(d[k])}">`;
+function form(){show(`<h1>Birthday Multiverse</h1><p>30 seconds of magic, made by you.</p>${field('to','Birthday person’s name',20)}${field('from','Your name',30)}${field('age','Age (optional)',3)}<textarea data-k="wish" maxlength="160" placeholder="Your wish for them" aria-label="Your wish">${esc(d.wish)}</textarea>${Object.entries(THEMES).map(([k,t])=>`<button class="card${d.theme==k?' sel':''}" data-v="${k}"><b>${t.i}</b><span>${t.n}</span></button>`).join('')}<button id="gen">Create the magic link ✨</button><button class="alt" id="pre">Preview it first</button><p id="note" role="status"></p>`);
+ui.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d[i.dataset.k]=i.value;save()});
+ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{d.theme=b.dataset.v;save();apply(d.theme);ui.querySelectorAll('[data-v]').forEach(o=>o.classList.toggle('sel',o==b))});
+const ok=()=>d.to.trim()&&d.from.trim()&&d.wish.trim()||($('#note').textContent='Add both names and your wish.',false);
+$('#pre').onclick=async()=>{if(ok()){location.href=await link();location.reload()}};
+$('#gen').onclick=async()=>{if(!ok())return;const b=$('#gen');b.disabled=true;b.textContent='Wrapping your gift…';let u=await link();try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:u})});if(r.ok)u=(await r.json()).short||u}catch(e){}ready(u)}}
+function ready(u){const text=`${d.to}, I made something just for you 🎁 Open it with sound on:`;
+show(`<div class="mid"><div class="orb" style="line-height:92px">🎁</div><h2>Your gift is wrapped</h2><input id="link" readonly aria-label="Your link" value="${esc(u)}"><button id="wa">Send on WhatsApp</button><button id="ig">Send on Instagram</button><button class="alt" id="copy">Copy link</button><button class="alt" id="see">Preview link</button><button class="alt" id="back">Edit</button><p id="note" role="status"></p></div>`);
+const copy=async()=>{try{await navigator.clipboard.writeText(u);return true}catch(e){$('#link').select();return false}};
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text+' '+u),'_blank');
+$('#ig').onclick=async()=>{if(navigator.share){try{await navigator.share({text,url:u});return}catch(e){if(e.name=='AbortError')return}}
+$('#note').textContent=await copy()?'Link copied. Paste it in your Instagram chat.':'Copy the link above, then paste it in Instagram.';window.open('https://www.instagram.com/direct/inbox/','_blank')};
+$('#copy').onclick=async()=>{if(await copy())$('#copy').textContent='Copied ✓'};$('#see').onclick=()=>window.open(u,'_blank');$('#back').onclick=form}
+form()}
 (async()=>{if(!location.hash)return create();try{const d=await unpack(location.hash.slice(1));if(!d.to)throw 0;await run(d)}catch(e){console.error(e);place('brightness(.4)');await next(`<h2>This link is incomplete</h2><p>Ask the sender to share it again.</p>${btn('Create your own')}`);location.href=location.pathname}})();
 </script></body></html>
