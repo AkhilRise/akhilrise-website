@@ -4,15 +4,15 @@
 <title>A birthday surprise</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--night:#1d0b33;--plum:#4a1456;--rose:#ff3d6e;--gold:#ffc75a;--cream:#fff3e6}
+:root{color-scheme:light;--night:#ffc2da;--plum:#fff;--rose:#f0408a;--gold:#d81b70;--cream:#6b1a42}
 *{box-sizing:border-box;margin:0;padding:0}
 body{height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 20%,var(--plum),var(--night) 70%);color:var(--cream);font:500 17px Nunito,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
 #s{position:relative;height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;touch-action:none;animation:in .7s}
 @keyframes in{from{opacity:0;transform:scale(.94)}}
 h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 h1{font-size:44px;color:var(--gold)}h2{font-size:28px}
-button{font:800 17px Nunito,sans-serif;background:var(--rose);color:#fff;border:0;border-radius:40px;padding:14px 30px;box-shadow:0 8px 24px #ff3d6e66}
-input,textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:0;user-select:text;-webkit-user-select:text}
+button{font:800 17px Nunito,sans-serif;background:var(--rose);color:#fff;border:0;border-radius:40px;padding:14px 30px;box-shadow:0 8px 24px #f0408a66}
+input,textarea{width:100%;border:2px solid #ffc2da!important;font:inherit;padding:12px;border-radius:12px;border:0;user-select:text;-webkit-user-select:text}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
 svg{overflow:visible}
 .beat{animation:beat 1s infinite}@keyframes beat{15%{transform:scale(1.12)}}
@@ -20,17 +20,18 @@ svg{overflow:visible}
 #balls{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
 .slot{height:190px;display:grid;place-items:center}
 .ball{width:108px;height:132px;padding:0;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 30% 28%,#fff9 0 9%,var(--c) 30%);animation:float 3s ease-in-out infinite alternate;position:relative}
-.ball:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:42px;background:#fff8}
+.ball:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:42px;background:#c2185b80}
+#snd{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;padding:8px 14px;font-size:14px}
 @keyframes float{to{transform:translateY(-14px)}}
 .slot p{font:800 20px Fraunces,serif;color:var(--gold)}
-#cake{width:290px;touch-action:none}
+#cake{filter:drop-shadow(0 8px 14px #c2185b55);width:290px;touch-action:none}
 .flame{transform-origin:center bottom;transform-box:fill-box;animation:flick .25s infinite alternate}
 @keyframes flick{to{transform:scale(.85,1.15)}}
 .half{transition:transform .9s}
 .cut .l{transform:translateX(-26px) rotate(-3deg)}.cut .r{transform:translateX(26px) rotate(3deg)}
-.letter{background:var(--cream);color:#3a1430;border-radius:8px;padding:26px 22px;width:100%;max-height:62dvh;overflow:auto;touch-action:pan-y;text-align:left;font:500 19px/1.6 Fraunces,serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 20px 50px #0008}
+.letter{background:#fff;border:2px solid #ffc2da;color:#6b1a42;border-radius:8px;padding:26px 22px;width:100%;max-height:62dvh;overflow:auto;touch-action:pan-y;text-align:left;font:500 19px/1.6 Fraunces,serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 20px 50px #f0408a33}
 </style></head><body>
-<main id="s"></main><canvas id="c"></canvas>
+<main id="s"></main><canvas id="c"></canvas><button id="snd" hidden>Music off</button><audio id="song" src="song.mp3" loop preload="auto"></audio>
 <script>
 const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));
 const get=(...k)=>k.map(x=>q.get(x)).find(Boolean)||'';
@@ -38,27 +39,29 @@ const NAME=get('name','n','to'),FROM=get('from','f','sender'),MSG=get('message',
 const s=document.getElementById('s'),cv=document.getElementById('c'),g=cv.getContext('2d');
 let P=[],ac;
 const resize=()=>{cv.width=innerWidth;cv.height=innerHeight};resize();onresize=resize;
-function burst(x,y,n=60){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*6+1;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:60+Math.random()*30,c:['#ff3d6e','#ffc75a','#fff3e6','#7ee8fa'][i%4]})}}
+function burst(x,y,n=60){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*6+1;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:60+Math.random()*30,c:['#f0408a','#ff85b8','#c2185b','#ffb3d1'][i%4]})}}
 (function loop(){g.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.life-->0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.vx*=.98;g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill()}requestAnimationFrame(loop)})();
 function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}
 function tone(f,d=.2,t=0,type='sine',v=.2){const a=audio(),o=a.createOscillator(),n=a.createGain(),at=a.currentTime+t;o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,at);n.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(n).connect(a.destination);o.start(at);o.stop(at+d)}
 const boom=()=>{tone(160,.25,0,'square',.25);tone(900,.12,.02,'triangle')};
-function song(){let t=0;[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2]].forEach(([f,l])=>{tone(f,l*.42,t,'triangle');t+=l*.4})}
+const mu=document.getElementById('song'),sb=document.getElementById('snd');let muted=false;
+function play(){if(!muted)mu.play().then(()=>sb.hidden=false,()=>{})}
+sb.onclick=()=>{muted=!muted;muted?mu.pause():play();sb.textContent=muted?'Music on':'Music off'};
 function scene(h){s.innerHTML=h;s.style.animation='none';s.offsetWidth;s.style.animation=''}
 const $=x=>s.querySelector(x),wait=(ms,f)=>setTimeout(f,ms);
 const heart='M50 88C20 68 4 50 4 30C4 15 15 6 28 6C38 6 46 12 50 21C54 12 62 6 72 6C85 6 96 15 96 30C96 50 80 68 50 88Z';
 
 function aim(){
-scene(`<svg id="h" class="beat" width="150" viewBox="0 0 100 95" style="transform-origin:center"><path d="${heart}" fill="#ff3d6e"/></svg>
+scene(`<svg id="h" class="beat" width="150" viewBox="0 0 100 95" style="transform-origin:center"><path d="${heart}" fill="#f0408a"/></svg>
 <h2 id="who"></h2><p>Pull the arrow down, then let go</p>
 <svg id="bow" width="260" height="250" viewBox="0 0 260 250" fill="none" stroke-linecap="round">
-<path d="M20 120Q50 40 130 55Q210 40 240 120" stroke="#ffc75a" stroke-width="9"/>
-<path id="str" stroke="#fff3e6" stroke-width="2"/>
-<g id="arw" stroke="#fff3e6" stroke-width="5"><path d="M130 130V15"/><path d="M130 0L117 24H143Z" fill="#ff3d6e" stroke="#ff3d6e"/><path d="M116 148L130 128L144 148M116 134L130 115L144 134" stroke="#ff3d6e"/></g></svg>`);
+<path d="M20 120Q50 40 130 55Q210 40 240 120" stroke="#f0408a" stroke-width="9"/>
+<path id="str" stroke="#8e2457" stroke-width="2"/>
+<g id="arw" stroke="#8e2457" stroke-width="5"><path d="M130 130V15"/><path d="M130 0L117 24H143Z" fill="#f0408a" stroke="#f0408a"/><path d="M116 148L130 128L144 148M116 134L130 115L144 134" stroke="#f0408a"/></g></svg>`);
 $('#who').textContent=NAME+', something is waiting for you';
 let start=null,pull=0,done=false;
 const draw=()=>{$('#str').setAttribute('d',`M20 120L130 ${120+pull}L240 120`);$('#arw').setAttribute('transform',`translate(0 ${pull})`)};draw();
-s.onpointerdown=e=>{audio();start=e.clientY;s.setPointerCapture(e.pointerId)};
+s.onpointerdown=e=>{audio();play();start=e.clientY;s.setPointerCapture(e.pointerId)};
 s.onpointermove=e=>{if(start===null||done)return;pull=Math.max(0,Math.min(100,e.clientY-start));draw()};
 s.onpointerup=s.onpointercancel=()=>{if(start===null||done)return;start=null;if(pull<45){pull=0;draw();return}
 done=true;const a=$('#arw'),h=$('#h'),dist=a.getBoundingClientRect().top-h.getBoundingClientRect().top-60;
@@ -67,35 +70,35 @@ a.animate([{transform:`translateY(${pull}px)`},{transform:`translateY(${-dist}px
 wait(400,()=>{const r=h.getBoundingClientRect();burst(r.x+75,r.y+70,160);boom();s.onpointerdown=s.onpointermove=s.onpointerup=s.onpointercancel=null;hello()})}}
 
 function hello(){
-scene(`<svg class="pop" width="90" viewBox="0 0 100 95"><path d="${heart}" fill="#ff3d6e"/></svg><h1 class="pop">Happy Birthday<br><span></span></h1><button>Pop your balloons</button>`);
-$('span').textContent=NAME;song();$('button').onclick=balloons}
+scene(`<svg class="pop" width="90" viewBox="0 0 100 95"><path d="${heart}" fill="#f0408a"/></svg><h1 class="pop">Happy Birthday<br><span></span></h1><button>Pop your balloons</button>`);
+$('span').textContent=NAME;$('button').onclick=balloons}
 
 function balloons(){
 const lines=['You make ordinary days brighter','Your smile is my favourite thing','The world is better with you in it','This year is going to be yours'];
 scene('<h2>Pop all four</h2><div id="balls"></div>');let left=4;
-['#ff3d6e','#ffac33','#2fc6d6','#a45cff'].forEach((c,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<button class="ball" aria-label="Balloon ${i+1}" style="--c:${c};animation-delay:-${i*.7}s"></button>`;$('#balls').append(d);
+['#f0408a','#ff85b8','#d81b70','#ffa6c9'].forEach((c,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<button class="ball" aria-label="Balloon ${i+1}" style="--c:${c};animation-delay:-${i*.7}s"></button>`;$('#balls').append(d);
 d.firstChild.onclick=()=>{const r=d.getBoundingClientRect();burst(r.x+r.width/2,r.y+80);boom();d.innerHTML='<p class="pop"></p>';d.firstChild.textContent=lines[i];
 if(!--left)wait(1200,()=>{const b=document.createElement('button');b.textContent='Bring out the cake';b.onclick=cake;s.append(b)})}})}
 
 function cake(){
-const half=(x,c)=>`<g class="half ${c}"><rect x="${x}" y="100" width="100" height="90" rx="6" fill="#ff7a9c"/><rect x="${x}" y="100" width="100" height="24" rx="6" fill="#fff3e6"/><rect x="${x}" y="150" width="100" height="10" fill="#ffc75a"/></g>`;
+const half=(x,c)=>`<g class="half ${c}"><rect x="${x}" y="100" width="100" height="90" rx="6" fill="#ff7a9c"/><rect x="${x}" y="100" width="100" height="24" rx="6" fill="#ffffff"/><rect x="${x}" y="150" width="100" height="10" fill="#ffffff"/></g>`;
 scene(`<h2 id="t">Make a wish</h2><svg id="cake" viewBox="0 0 260 210">${half(30,'l')}${half(130,'r')}
-${[70,110,150,190].map(x=>`<g class="cd"><rect x="${x-4}" y="62" width="8" height="38" fill="#7ee8fa"/><path class="flame" d="M${x} 34Q${x+12} 52 ${x} 60Q${x-12} 52 ${x} 34" fill="#ffc75a"/></g>`).join('')}
-<rect x="10" y="190" width="240" height="8" rx="4" fill="#ffc75a"/></svg><p id="p">Blow into your phone to put out the candles</p><button id="m">Start blowing</button><button id="tap" style="background:none;box-shadow:none;text-decoration:underline">Tap to blow instead</button>`);
+${[70,110,150,190].map(x=>`<g class="cd"><rect x="${x-4}" y="62" width="8" height="38" fill="#ff7fb3"/><path class="flame" d="M${x} 34Q${x+12} 52 ${x} 60Q${x-12} 52 ${x} 34" fill="#ffc75a"/></g>`).join('')}
+<rect x="10" y="190" width="240" height="8" rx="4" fill="#f0408a"/></svg><p id="p">Blow into your phone to put out the candles</p><button id="m">Start blowing</button><button id="tap" style="background:none;box-shadow:none;text-decoration:underline">Tap to blow instead</button>`);
 let stream,out=false,listening=false;
-const blow=()=>{if(out)return;out=true;stream&&stream.getTracks().forEach(t=>t.stop());
+const blow=()=>{if(out)return;out=true;stream&&stream.getTracks().forEach(t=>t.stop());play();
 s.querySelectorAll('.flame').forEach((f,i)=>wait(i*180,()=>{f.remove();tone(300-i*30,.15)}));
 $('#m').remove();$('#tap').remove();wait(1300,cut)};
 $('#tap').onclick=blow;
-$('#m').onclick=async()=>{if(listening)return;listening=true;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
+$('#m').onclick=async()=>{if(listening)return;listening=true;mu.pause();try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
 if(out){stream.getTracks().forEach(t=>t.stop());return}
 const a=audio(),an=a.createAnalyser(),d=new Uint8Array(an.fftSize);a.createMediaStreamSource(stream).connect(an);let hits=0;$('#m').textContent='Blow now!';
-(function hear(){if(out)return;an.getByteTimeDomainData(d);const v=Math.sqrt(d.reduce((t,x)=>t+(x-128)**2,0)/d.length);hits=v>28?hits+1:0;hits>6?blow():requestAnimationFrame(hear)})()}catch(e){$('#p').textContent='Microphone is off. Use "Tap to blow instead".'}};
+(function hear(){if(out)return;an.getByteTimeDomainData(d);const v=Math.sqrt(d.reduce((t,x)=>t+(x-128)**2,0)/d.length);hits=v>28?hits+1:0;hits>6?blow():requestAnimationFrame(hear)})()}catch(e){play();$('#p').textContent='Microphone is off. Use "Tap to blow instead".'}};
 function cut(){$('#t').textContent='Now cut the cake';$('#p').textContent='Swipe down through the middle';
 s.querySelectorAll('.cd').forEach(c=>c.style.display='none');
 const k=$('#cake');let y=null,done=false;
 k.onpointerdown=e=>{y=e.clientY;k.setPointerCapture(e.pointerId)};
-k.onpointermove=e=>{if(done||y===null||e.clientY-y<60)return;done=true;k.classList.add('cut');const r=k.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,100);song();
+k.onpointermove=e=>{if(done||y===null||e.clientY-y<60)return;done=true;k.classList.add('cut');const r=k.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,100);
 $('#p').textContent='The first slice is yours';const b=document.createElement('button');b.textContent='Open your letter';b.onclick=letter;s.append(b)};
 k.onpointerup=()=>y=null}}
 
