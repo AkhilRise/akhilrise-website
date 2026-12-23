@@ -2,145 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>A birthday surprise for you</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Kalam&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a birthday surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;min-height:100dvh;background:linear-gradient(#2a0618,#6d1442 70%,#d6437f) fixed;color:#fff0f6;font:500 18px "Baloo 2",system-ui,sans-serif;text-align:center;overflow-x:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-section{position:relative;display:none;min-height:100vh;min-height:100dvh;padding:40px 20px;flex-direction:column;align-items:center;justify-content:center;gap:22px}
-section.on{display:flex;animation:in .8s ease}
-@keyframes in{from{opacity:0}}
-h1{font-size:clamp(34px,10vw,68px);line-height:1.15;font-weight:800;text-shadow:0 0 24px #ff6fae;overflow-wrap:anywhere}
-button{font:800 18px "Baloo 2",system-ui;background:#ffb3d1;color:#4a0c2b;border:0;border-radius:40px;padding:12px 32px;cursor:pointer}
-input,textarea{width:min(360px,100%);font:500 16px "Baloo 2",system-ui;padding:12px;border-radius:12px;border:0;background:#fff0f6;color:#123}
-#heart{background:none;padding:0;width:200px;height:200px;font-size:40px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s}
-#heart svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #ff6fae)}
-#heart.bloom{animation:bloom .9s forwards}
-@keyframes bloom{to{transform:scale(5);opacity:0}}
-.hide{visibility:hidden}
-#gift{background:none;padding:0;position:relative;width:180px;height:180px}
-#gift i{position:absolute;left:10px;width:160px;height:120px;bottom:0;border-radius:8px;background:linear-gradient(90deg,transparent 68px,#fff 68px 92px,transparent 92px),#e83e8c}
-#gift b{position:absolute;left:0;width:180px;height:40px;top:24px;border-radius:8px;background:linear-gradient(90deg,transparent 78px,#fff 78px 102px,transparent 102px),#ff6fae;transition:.6s}
-#gift b:before{content:"🎀";position:absolute;left:58px;top:-48px;font-size:52px}
-#gift.shake{animation:shake .15s infinite}
-#gift.open{animation:none}
-#gift.open b{transform:translate(70px,-140px) rotate(40deg);opacity:0}
-@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
-.letter{width:min(440px,100%);min-height:280px;background:#fff0f6;color:#4a0c2b;border-radius:18px;padding:28px 24px;font:20px/32px Kalam,cursive;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 0 40px #ff6fae88}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px;background:#fff6e9;color:#2b2150;font:500 18px "Baloo 2",system-ui,sans-serif}
+main{max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:34px;line-height:1.2}
+input,textarea{font:500 16px "Baloo 2",system-ui;padding:12px;border:2px solid #d8cfee;border-radius:12px;width:100%}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.themes input{position:absolute;opacity:0;width:1px}
+.themes span{display:block;padding:22px 8px;border-radius:18px;text-align:center;font-size:40px;border:4px solid transparent;cursor:pointer;color:#fff}
+.themes small{display:block;font-size:16px;font-weight:800}
+.themes input:checked+span{border-color:#2b2150}
+.themes input:focus-visible+span{outline:3px solid #ffb000}
+button{font:800 18px "Baloo 2",system-ui;background:#2b2150;color:#fff;border:0;border-radius:40px;padding:12px;cursor:pointer}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-
-<section id="make">
+<main>
   <h1>Make a birthday surprise</h1>
-  <input id="n" placeholder="Their name" maxlength="20">
+  <input id="n" placeholder="Birthday person’s name" maxlength="20">
   <input id="f" placeholder="Your name" maxlength="30">
   <textarea id="m" rows="5" maxlength="500" placeholder="Your message for them"></textarea>
+  <input id="c" inputmode="numeric" maxlength="3" placeholder="3-digit secret code (Golden Lock)">
+  <input id="h" maxlength="60" placeholder="Hint for the code">
+  <b>Choose a theme</b>
+  <div class="themes">
+    <label><input type="radio" name="t" value="heart-sky" checked><span style="background:linear-gradient(#2a0618,#d6437f)">💖<small>Heart Sky</small></span></label>
+    <label><input type="radio" name="t" value="golden"><span style="background:linear-gradient(#0f6b52,#032a20)">🔐<small>Golden Lock</small></span></label>
+  </div>
   <button id="create">Create link</button>
-  <input id="link" class="hide" readonly aria-label="Your surprise link">
-  <p id="note"></p>
-</section>
-
-<section id="s1">
-  <h1>Someone filled a heart for you</h1>
-  <button id="heart" aria-label="Press and hold to fill the heart"><svg viewBox="0 0 100 100"><defs><clipPath id="hc"><path d="M50 90C-20 45 15-5 50 28C85-5 120 45 50 90Z"/></clipPath></defs><rect id="fill" y="100" width="100" height="100" fill="#ff4f9a" clip-path="url(#hc)"/><path d="M50 90C-20 45 15-5 50 28C85-5 120 45 50 90Z" fill="none" stroke="#fff0f6" stroke-width="3"/></svg></button>
-  <p>Press and hold the heart</p>
-</section>
-
-<section id="s2">
-  <div style="height:45vh"></div>
-  <button id="toGift" class="hide">What’s that below?</button>
-</section>
-
-<section id="s3">
-  <h1>A gift for you</h1>
-  <button id="gift" aria-label="Open the gift"><i></i><b></b></button>
-  <p>Tap to open it</p>
-</section>
-
-<section id="s4">
-  <h1 id="title"></h1>
-  <p>Tap the sky for more fireworks</p>
-  <button id="toLetter">Read your letter</button>
-</section>
-
-<section id="s5">
-  <div class="letter" id="letter"></div>
-  <button id="again">Watch again</button>
-</section>
-
+  <input id="link" readonly hidden aria-label="Your surprise link">
+  <div id="note" role="status"></div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
-const q=new URLSearchParams(location.hash.slice(1));
-const name=q.get('n'),from=q.get('f')||'',msg=q.get('m')||'May this year bring you big smiles, good health and everything you are wishing for.';
-const cv=$('c'),x=cv.getContext('2d');
-let W,H,stars=[],spelled=[],sparks=[],scene='';
-function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=Array.from({length:130},()=>[Math.random()*W,Math.random()*H,Math.random()*1.6+.4]);if(scene==='s2')spell()}
-function spell(){
-  const o=document.createElement('canvas');o.width=W;o.height=H;
-  const c=o.getContext('2d');let s=110;
-  c.font=`800 ${s}px "Baloo 2",sans-serif`;
-  s=Math.min(s,s*(W*.88)/c.measureText(name).width);
-  c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';
-  c.fillText(name,W/2,H*.36);
-  const d=c.getImageData(0,0,W,H).data,gap=Math.max(3,Math.round(s/18));
-  spelled=[];
-  for(let py=0;py<H;py+=gap)for(let px=0;px<W;px+=gap)if(d[(py*W+px)*4+3]>128)spelled.push({x:Math.random()*W,y:Math.random()*H,tx:px,ty:py});
-}
-function burst(px=W*(.15+Math.random()*.7),py=H*(.1+Math.random()*.45)){
-  const col=['#ffb3d1','#ffffff','#ff4f9a','#ffd76a','#ff8fc0'][Math.random()*5|0];
-  for(let i=0;i<60;i++){const a=Math.random()*6.283,v=Math.random()*4+1;sparks.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col})}
-}
-function draw(t){
-  x.clearRect(0,0,W,H);
-  x.fillStyle='#fff';
-  for(const [a,b,r] of stars){x.globalAlpha=.35+.35*Math.sin(t/600+a);x.fillRect(a,b,r,r)}
-  x.globalAlpha=1;x.fillStyle='#ffd0e4';
-  for(const p of spelled){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;x.beginPath();x.arc(p.x,p.y,1.8+Math.sin(t/200+p.tx)*.6,0,7);x.fill()}
-  sparks=sparks.filter(s=>s.l>0);
-  for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.vx*=.98;s.l-=.012;x.globalAlpha=Math.max(s.l,0);x.fillStyle=s.col;x.beginPath();x.arc(s.x,s.y,2.4,0,7);x.fill()}
-  x.globalAlpha=1;requestAnimationFrame(draw);
-}
-function show(id){scene=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
-let ac;
-function tune(){try{ac=ac||new AudioContext();let t=ac.currentTime;
- [[392,.3],[392,.15],[440,.45],[392,.45],[523,.45],[494,.9]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d})}catch(e){}}
-
 $('create').onclick=async()=>{
   const n=$('n').value.trim();
   if(!n){$('note').textContent='Enter their name first.';return}
-  const url=location.href.split('#')[0]+'#'+new URLSearchParams({n,f:$('f').value.trim(),m:$('m').value.trim()});
-  $('link').value=url;$('link').classList.remove('hide');$('link').select();
-  try{await navigator.clipboard.writeText(url);$('note').textContent='Link copied. Send it to them.'}
+  const theme=document.querySelector('input[name=t]:checked').value;
+  const c=$('c').value.trim();
+  if(theme==='golden'&&c&&!/^\d{3}$/.test(c)){$('note').textContent='The code must be 3 digits.';return}
+  const url=new URL('themes/'+theme+'.html',location.href);
+  url.hash=new URLSearchParams({n,f:$('f').value.trim(),m:$('m').value.trim(),c,h:$('h').value.trim()});
+  $('link').value=url.href;$('link').hidden=false;$('link').select();
+  try{await navigator.clipboard.writeText(url.href);$('note').textContent='Link copied. Send it to them.'}
   catch(e){$('note').textContent='Copy the link above and send it to them.'}
 };
-let level=0,holding=false,opened=false;
-const heart=$('heart');
-heart.onpointerdown=()=>holding=true;
-['pointerup','pointercancel','pointerleave','blur'].forEach(e=>heart.addEventListener(e,()=>holding=false));
-heart.onkeydown=e=>{if(e.key===' '||e.key==='Enter')holding=true};
-heart.onkeyup=()=>holding=false;
-heart.oncontextmenu=e=>e.preventDefault();
-setInterval(()=>{if(opened)return;level=Math.max(0,Math.min(100,level+(holding?2:-2)));
-  $('fill').setAttribute('y',95-level*.85);heart.style.transform=`scale(${1+level/400})`;
-  if(level===100){opened=true;heart.classList.add('bloom');for(let i=0;i<5;i++)burst(W/2,H/2);
-    setTimeout(async()=>{show('s2');await document.fonts.load('800 100px "Baloo 2"').catch(()=>{});spell();setTimeout(()=>$('toGift').classList.remove('hide'),3500)},900)}},30);
-$('toGift').onclick=()=>{spelled=[];show('s3')};
-$('gift').onclick=()=>{const g=$('gift');g.disabled=true;g.classList.add('shake');
-  setTimeout(()=>{g.classList.add('open');burst(W/2,H/2);
-    setTimeout(()=>{show('s4');tune();for(let i=0;i<8;i++)setTimeout(burst,i*350)},800)},1200)};
-addEventListener('pointerdown',e=>{if(scene==='s4'&&e.target.tagName!=='BUTTON')burst(e.clientX,e.clientY)});
-$('toLetter').onclick=()=>{show('s5');const full=Array.from(msg+(from?'\n\nWith love,\n'+from:''));let i=0;
-  (function type(){$('letter').textContent=full.slice(0,++i).join('');if(i<full.length)setTimeout(type,35);else burst()})()};
-$('again').onclick=()=>location.reload();
-addEventListener('hashchange',()=>location.reload());
-addEventListener('resize',()=>{if(innerWidth!==W)size()});
-
-size();requestAnimationFrame(draw);
-if(name){$('title').textContent='Happy Birthday, '+name+'!';show('s1')}else show('make');
 </script>
 </body>
 </html>
