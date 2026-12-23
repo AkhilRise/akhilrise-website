@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Birthday Sky | AkhilRise</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:linear-gradient(#0d1038,#2a1a55 65%,#5a2a5e) fixed;color:#fff4e0;font:17px/1.55 Mukta,sans-serif;min-height:100vh;text-align:center;overflow-x:hidden}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:430px;margin:auto;padding:36px 20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:16px}
+h1,h2{font-family:'Young Serif',serif;font-weight:400;line-height:1.2}
+h1{font-size:2.2rem}h2{font-size:1.6rem}
+button,input{font:inherit;border-radius:30px;border:1px solid #ffffff40;padding:11px 18px;background:#ffffff14;color:inherit}
+button{cursor:pointer}
+.go{background:#ffc45c;color:#2a1a40;border:0;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.on{background:#ff7a9c;border-color:#ff7a9c;color:#2a1030}
+.line{border-radius:14px;width:100%;text-align:left}
+small{opacity:.75}
+#seal{width:130px;height:130px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#a81e45);font:2.6rem 'Young Serif';touch-action:none;user-select:none;-webkit-user-select:none;transition:transform 1.4s}
+#seal.hold{transform:scale(1.25)}
+.cake{position:relative;width:210px;height:110px;margin:70px auto 10px;border-radius:14px;background:repeating-linear-gradient(#7a3f2a 0 28px,#ffd9a0 28px 36px)}
+.cake:before{content:"";position:absolute;inset:-10px -6px auto;height:26px;border-radius:20px;background:#ff9fb8}
+.candle{position:absolute;bottom:118px;width:22px;height:56px;padding:0;border:0;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 7px,#6ec6ff 7px 14px)}
+.candle.lit:after{content:"";position:absolute;left:3px;top:-28px;width:16px;height:26px;border-radius:50% 50% 45% 45%;background:radial-gradient(#fff8c0,#ff9a20);box-shadow:0 0 28px 10px #ffb03088;animation:f .3s alternate infinite}
+@keyframes f{to{transform:scale(.88,1.1)}}
+.lamp{width:56px;height:74px;padding:0;border:0;border-radius:45% 45% 25% 25%;background:linear-gradient(#ffe2a0,#ff7a45);box-shadow:0 0 24px #ff9a4599;transition:transform 1.6s,opacity 1.6s}
+.lamp.up{transform:translateY(-220px) scale(.4);opacity:0;pointer-events:none}
+svg{width:100%}
+.star{cursor:pointer;fill:#9a95c8}.star.lit{fill:#ffd36e;filter:drop-shadow(0 0 6px #ffd36e)}
+#card{position:relative;border-radius:18px;overflow:hidden;background:#fff4e0;color:#2a1a40;padding:28px 20px;min-height:220px}
+#card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main id="m"></main>
+<script>
+const REL=['Best friend','Partner','Sibling','Parent'];
+const MOOD=['Sweet','Emotional','Funny'];
+const REASONS=['Your smile fixes bad days','You stand by me when it is hard','You remember the little things','You make ordinary days fun','You are my safe place','Your laugh is contagious','You never stop believing in me','You have the kindest heart','You tell me the truth, gently','Life is better with you in it'];
+const STARS=['The day we first clicked','That time we laughed till it hurt','Our late night talks','The food we shared (and fought over)','When you showed up without being asked','Our silliest argument','The plan we still have not done','A quiet moment I still think about','The inside joke only we get','Every ordinary day with you'];
+const LETTERS=[
+['I hope this year is as gentle and bright as you are. Thank you for being you.','May every small wish of yours quietly come true. I am so glad you were born.'],
+['I do not say it enough: you matter to me more than you know. Thank you for staying.','Some people make life feel less heavy. You are that person for me. Happy birthday.'],
+['Congratulations on getting older. I will keep pretending you look the same.','You are officially one year wiser. We are all still waiting to see it. Love you!']];
+const $=s=>document.querySelector(s),m=$('#m');
+let d={t:'',f:'',r:0,m:0,p:[0,1,2,3,4],s:[0,1,2,8,9],l:0};
+function view(html){m.innerHTML=html;scrollTo(0,0)}
+function el(tag,text,cls,fn){const e=document.createElement(tag);e.textContent=text;e.className=cls||'';if(fn)e.onclick=fn;return e}
+const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_');
+const unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+
+/* Sound, made by code */
+let ac;
+function tone(freq,at=0,len=.8,vol=.12){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+const chime=()=>[784,988,1319].forEach((f,i)=>tone(f,i*.08));
+function song(){const n=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]];let t=0;n.forEach(([f,b])=>{tone(f,t,b*.7);t+=b*.5})}
+
+/* Stars and fireworks */
+const c=$('#fx'),x=c.getContext('2d');let parts=[];
+function size(){c.width=innerWidth;c.height=innerHeight}size();onresize=size;
+const bg=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*6]);
+function burst(px=innerWidth/2,py=innerHeight/3){for(let i=0;i<80;i++){const a=Math.random()*7,v=Math.random()*5+1;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:80,h:['#ffd36e','#ff7a9c','#8fd8ff','#fff'][i%4]})}}
+(function draw(t){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';bg.forEach(([a,b,p])=>{x.globalAlpha=.35+.3*Math.sin(t/900+p);x.fillRect(a*c.width,b*c.height,2,2)});parts=parts.filter(p=>p.l-->0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;x.globalAlpha=p.l/80;x.fillStyle=p.h;x.fillRect(p.x,p.y,4,4)});x.globalAlpha=1;requestAnimationFrame(draw)})(0);
+
+/* Maker page */
+function maker(){
+view(`<h1>The Birthday Sky</h1><p>Type two names, tap the rest.</p><input id="t" maxlength="24" placeholder="Their name"><input id="f" maxlength="24" placeholder="Your name"><div class="row" id="r"></div><div class="row" id="mo"></div><button id="sur">🎲 Mix it up</button><p><small>Tap any line to change it.</small></p><h2>Lantern reasons</h2><div class="row" id="p"></div><h2>Memory stars</h2><div class="row" id="s"></div><h2>Your letter</h2><div id="l"></div><button class="go" id="make">Create my surprise</button><div id="out" class="row"></div>`);
+['t','f'].forEach(k=>{$('#'+k).value=d[k];$('#'+k).oninput=e=>{d[k]=e.target.value;$('#out').textContent=''}});
+const paint=()=>{$('#out').textContent='';
+[['r',REL,'r'],['mo',MOOD,'m']].forEach(([id,list,k])=>{$('#'+id).replaceChildren(...list.map((v,i)=>el('button',v,d[k]==i?'on':'',()=>{d[k]=i;if(k=='m')d.l=0;paint()})))});
+[['p',REASONS],['s',STARS]].forEach(([k,list])=>{$('#'+k).replaceChildren(...d[k].map((v,i)=>el('button',list[v],'line',()=>{let n=v;do n=(n+1)%list.length;while(d[k].includes(n));d[k][i]=n;paint()})))});
+$('#l').replaceChildren(el('button',LETTERS[d.m][d.l],'line',()=>{d.l^=1;paint()}))};
+const mix=a=>[...a.keys()].sort(()=>Math.random()-.5).slice(0,5);
+$('#sur').onclick=()=>{d.p=mix(REASONS);d.s=mix(STARS);d.l=Math.random()*2|0;paint()};
+$('#make').onclick=()=>{if(!d.t.trim()||!d.f.trim()){$('#out').textContent='Please type both names first.';return}
+const url=location.origin+location.pathname+'#'+pack(d),msg=`${d.t}, I made a birthday surprise for you 🎁`;
+const copy=el('button','Copy link','go',async()=>{try{await navigator.clipboard.writeText(url);copy.textContent='Copied'}catch(e){prompt('Copy this link',url)}});
+$('#out').replaceChildren(copy,
+el('button','WhatsApp','',()=>open('https://wa.me/?text='+encodeURIComponent(msg+' '+url))),
+el('button','Instagram / more','',()=>navigator.share?navigator.share({text:msg,url}).catch(()=>{}):copy.click()),
+el('button','Preview','',()=>open(url)))};
+paint()}
+
+/* Surprise scenes */
+const next=(fn,label='Continue')=>{if(!$('#nx')){const b=el('button',label,'go',fn);b.id='nx';m.append(b)}};
+function seal(){
+view(`<h1 id="h"></h1><p>Someone made this just for you. Turn your sound on.</p><button id="seal"></button><p><small>Press and hold the seal</small></p>`);
+$('#h').textContent='Dear '+d.t+',';const s=$('#seal');s.textContent=d.t[0];let timer;
+s.onpointerdown=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();s.classList.add('hold');timer=setTimeout(sky,1400)};
+s.onpointerup=s.onpointercancel=s.onpointerleave=()=>{clearTimeout(timer);s.classList.remove('hold')};
+s.onkeydown=e=>{if(e.key=='Enter'){sky()}};s.oncontextmenu=e=>e.preventDefault()}
+function sky(){view(`<h1>Happy Birthday</h1><h1 id="n"></h1>`);$('#n').textContent=d.t;song();[0,500,1100,1900].forEach(t=>setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight/2),t));setTimeout(()=>next(cake),2500)}
+function cake(){
+view(`<h2>Your cake is here</h2><p id="say">Tap each candle to light it</p><div class="cake" id="k"></div>`);
+let lit=0,done=false;
+for(let i=0;i<3;i++){const b=el('button','','candle',()=>{if(done||b.classList.contains('lit'))return;b.classList.add('lit');tone(500+i*150);if(++lit==3)blow()});b.style.left=50+i*44+'px';b.setAttribute('aria-label','Candle '+(i+1));$('#k').append(b)}
+function blow(){$('#say').textContent='Make a wish, then blow into your phone';let stream;
+const out=()=>{if(done)return;done=true;stream&&stream.getTracks().forEach(t=>t.stop());document.querySelectorAll('.candle').forEach(e=>e.classList.remove('lit'));$('#say').textContent='Wish locked in ✨';$('#tapb').remove();burst();chime();next(lanterns)};
+const tb=el('button','Tap to blow instead','',out);tb.id='tapb';m.append(tb);
+navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{stream=s;if(done||!$('#tapb')){s.getTracks().forEach(t=>t.stop());return}
+const a=ac.createAnalyser(),buf=new Uint8Array(a.fftSize);ac.createMediaStreamSource(s).connect(a);let hits=0;
+(function listen(){if(done)return;a.getByteTimeDomainData(buf);const v=Math.sqrt(buf.reduce((n,y)=>n+(y-128)**2,0)/buf.length);hits=v>28?hits+1:0;hits>8?out():requestAnimationFrame(listen)})()}).catch(()=>{$('#say').textContent='Make a wish, then tap the button'})}}
+function lanterns(){
+view(`<h2>Release the lanterns</h2><p>Each one holds a reason you are loved</p><div class="row" style="margin-top:120px" id="la"></div><div id="rs"></div>`);let n=0;
+d.p.forEach(i=>{const b=el('button','','lamp',()=>{b.classList.add('up');chime();$('#rs').append(el('p',REASONS[i]));if(++n==5)next(stars)});b.setAttribute('aria-label','Lantern');$('#la').append(b)})}
+function stars(){
+const pts=[[150,80],[240,40],[270,130],[150,240],[30,130],[60,40]];
+view(`<h2>Our memory constellation</h2><p id="mem">Tap the glowing star</p><svg viewBox="0 0 300 280" id="sv"></svg>`);
+const sv=$('#sv'),mk=(tag,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);sv.append(e);return e};
+const line=(a,b)=>mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#ffd36e','stroke-width':2});
+const order=[0,1,2,3,4],places=[0,1,2,3,4];let n=0;
+const dots=order.map(i=>{const p=pts[places[i]],s=mk('circle',{cx:p[0],cy:p[1],r:13,class:i?'star':'star lit',tabindex:0});
+s.onclick=()=>{if(i!=n)return;$('#mem').textContent=STARS[d.s[i]];tone(523+i*90);s.classList.add('lit');if(i)line(pts[i-1],p);n++;if(n<5)dots[n].classList.add('lit');else{line(p,pts[5]);line(pts[5],pts[0]);chime();burst();next(letter,'Open my last gift')}};
+s.onkeydown=e=>{if(e.key=='Enter')s.onclick()};return s})}
+function letter(){
+view(`<h2>Scratch to read</h2><div id="card"><p id="tx"></p><p id="by"></p><canvas id="sc"></canvas></div>`);
+$('#tx').textContent=LETTERS[d.m][d.l];$('#by').textContent='With love, '+d.f;
+const k=$('#sc'),g=k.getContext('2d');k.width=k.offsetWidth;k.height=k.offsetHeight;
+g.fillStyle='#d9a441';g.fillRect(0,0,k.width,k.height);g.globalCompositeOperation='destination-out';let count=0;
+const end=()=>{k.remove();chime();burst();next(()=>{history.replaceState(null,'',location.pathname);d={t:'',f:'',r:0,m:0,p:[0,1,2,3,4],s:[0,1,2,8,9],l:0};maker()},'Make one for someone')};
+k.onpointermove=e=>{const r=k.getBoundingClientRect();g.beginPath();g.arc(e.clientX-r.left,e.clientY-r.top,26,0,7);g.fill();if(++count==60)end()};
+m.append(el('button','Reveal without scratching','',e=>{e.target.remove();if(k.isConnected)end()}))}
+
+try{if(location.hash.length>1){d=unpack(location.hash.slice(1));if(!d.t||!LETTERS[d.m])throw 0;seal()}else maker()}catch(e){history.replaceState(null,'',location.pathname);maker()}
+onhashchange=()=>location.reload();
+</script>
+</body>
+</html>
