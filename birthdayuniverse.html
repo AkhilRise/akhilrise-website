@@ -1,0 +1,198 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Birthday Multiverse</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;500&display=swap');
+:root{--night:#070a22;--violet:#8b6cff;--gold:#ffd27a;--ink:#f4f1ff}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--night);color:var(--ink);font:300 17px/1.5 Poppins,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;max-width:520px;margin:auto;overflow:hidden}
+video,canvas,#bg,#ui{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}canvas{pointer-events:none}
+#bg{background:url(media/still.jpg) center/cover;transition:filter 1s,transform 6s;display:none}
+#ui{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:14px;padding:24px 24px calc(34px + env(safe-area-inset-bottom));overflow-y:auto;background:linear-gradient(transparent 35%,#070a22e8)}
+#ui>*{animation:in .8s both}@keyframes in{from{opacity:0;filter:blur(8px)}}
+h1,h2{font-family:'Playfair Display',serif;color:var(--gold);line-height:1.2;text-shadow:0 0 24px #ffb84d88;overflow-wrap:anywhere}h1{font-size:2.4rem}h2{font-size:1.5rem}
+button{font:500 1rem Poppins,sans-serif;color:var(--night);background:var(--gold);border:0;border-radius:40px;padding:14px 26px;box-shadow:0 0 24px #ffd27a66}
+button.alt{background:#1a1f4acc;color:var(--ink);box-shadow:0 0 0 1px var(--violet)}
+.orb{width:92px;height:92px;border-radius:50%;padding:0;font-size:2.2rem;background:radial-gradient(circle,#fff,var(--gold) 30%,var(--violet) 70%,transparent)}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+input,textarea,select{width:100%;font:300 1rem Poppins,sans-serif;background:#141945;color:var(--ink);border:1px solid #3a4180;border-radius:10px;padding:11px}
+label{width:100%;text-align:left}
+#dots{position:absolute;top:18px;left:18px;color:var(--gold);letter-spacing:6px;z-index:2}
+#mute{position:absolute;top:10px;right:12px;z-index:2;padding:8px 14px}
+@media(prefers-reduced-motion:reduce){canvas{display:none}#ui>*{animation:none}}
+#w{z-index:1;pointer-events:none}#ui{z-index:2}#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}#flash.on{animation:fl 1.1s ease-out}@keyframes fl{15%{opacity:.95}}
+.clock{font:600 3.4rem 'Playfair Display',serif;color:var(--gold);text-shadow:0 0 30px #ffb84d;font-variant-numeric:tabular-nums}
+.pulse{animation:pu 1.4s infinite!important;width:120px;height:120px;font-size:3rem}@keyframes pu{50%{transform:scale(1.12);box-shadow:0 0 70px var(--gold)}}
+.mid{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:18px}
+#ui.make{justify-content:flex-start;background:#05071ccc;padding-top:52px}.make .step{color:var(--gold);letter-spacing:8px}
+.make input,.make textarea{background:#ffffff12;border:1px solid #ffd27a55;border-radius:16px;padding:15px;text-align:center}.make textarea{text-align:left;min-height:66px}
+.card{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#ffffff10;color:var(--ink);border-radius:18px;box-shadow:0 0 0 1px #ffffff30}.card b{font-size:1.8rem}.card.sel{box-shadow:0 0 0 2px var(--gold),0 0 30px #ffd27a66;background:#ffd27a22}
+details{width:100%;text-align:left}summary{color:var(--gold);padding:8px 0}
+.w{display:inline-block;animation:pop .5s both}@keyframes pop{from{opacity:0;transform:translateY(18px) scale(1.6)}}.big{font-size:1.45rem;text-shadow:0 2px 12px #000}
+h1,h2{letter-spacing:.01em;text-shadow:0 2px 18px #000a,0 0 22px #ffb84d55}h1{font-size:2.5rem}.big{font-weight:300;line-height:1.65}button{letter-spacing:.02em}
+</style></head><body><div id="stage"><canvas id="three"></canvas><div id="bg"></div><video id="v" muted playsinline preload="auto" style="display:none"></video><canvas id="c"></canvas><canvas id="w"></canvas><div id="flash"></div><div id="dots"></div><button id="mute" class="alt" hidden>Sound on</button><div id="ui"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),ui=$('#ui'),v=$('#v'),bg=$('#bg');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function show(h){ui.innerHTML=h}
+function next(h){show(h);return new Promise(r=>ui.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>r(b.dataset.go)))}
+const btn=(t,g='1')=>`<button data-go="${g}">${t}</button>`;
+async function pack(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return btoa(String.fromCharCode(...new Uint8Array(await new Response(s).arrayBuffer()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+async function unpack(t){const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json()}
+const W3=(()=>{const api={cake(){},light(){},blow(){},warp(){},theme(){},gift(){},open(){},off(){}};try{const T=THREE,cv3=$('#three'),R=new T.WebGLRenderer({canvas:cv3,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const sc=new T.Scene();sc.background=new T.Color('#090620');const cam=new T.PerspectiveCamera(45,1,.1,200);cam.position.set(0,2,13);
+const fit=()=>{const w=cv3.clientWidth,h=cv3.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit);
+const glow=col=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,col);r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
+const spr=(tex,size)=>{const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.scale.set(size,size,1);return m};
+const pos=[];for(let i=0;i<1800;i++)pos.push((Math.random()-.5)*60,(Math.random()-.5)*60,Math.random()*-90+12);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+const stars=new T.Points(geo,new T.PointsMaterial({size:.22,map:glow('#cbb8ff'),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));sc.add(stars);
+const tx=['#ffb84d','#ff7ab8','#8b6cff'].map(glow),orbs=Array.from({length:45},(_,i)=>{const o=spr(tx[i%3],.3+Math.random()*.9);o.material.opacity=.6;o.position.set((Math.random()-.5)*14,(Math.random()-.5)*20,-Math.random()*14-2);sc.add(o);return o});
+const cake=new T.Group();cake.position.y=-14;sc.add(cake);
+const add=(geom,col,y,x=0,z=0)=>{const m=new T.Mesh(geom,new T.MeshStandardMaterial({color:col,roughness:.45,metalness:.1}));m.position.set(x,y,z);cake.add(m);return m};
+add(new T.CylinderGeometry(3,3,.15,64),'#d9a441',-.1);
+[[2.4,0,'#6b2d3f'],[1.75,1.1,'#f48fb1'],[1.15,2.2,'#fff0d9']].forEach(([r,y,col])=>{add(new T.CylinderGeometry(r,r,1.1,64),col,y+.55);
+add(new T.TorusGeometry(r,.11,12,80),'#fff7ea',y+1.1).rotation.x=Math.PI/2;
+for(let i=0;i<r*16;i++){const a=i/(r*16)*6.283;add(new T.SphereGeometry(.09,10,10),i%2?'#ffd27a':'#ff5f8f',y+.08,Math.cos(a)*r,Math.sin(a)*r);add(new T.SphereGeometry(.09,8,8),'#fff7ea',y+1-Math.random()*.25,Math.cos(a)*r,Math.sin(a)*r).scale.y=2}});
+const fl=glow('#ff9a2e'),flames=[0,1,2,3,4].map(i=>{const a=i/5*6.283,x=Math.cos(a)*.65,z=Math.sin(a)*.65;add(new T.CylinderGeometry(.06,.06,.7,12),i%2?'#8fd8ff':'#ffd27a',3.65,x,z);const f=spr(fl,0);f.position.set(x,4.2,z);cake.add(f);return f});
+const lamp=new T.PointLight('#ffa640',0,14);lamp.position.set(0,4.8,0);cake.add(lamp);
+const key=new T.DirectionalLight('#ffe6c2',.75);key.position.set(4,6,8);sc.add(key,new T.HemisphereLight('#a996ff','#2a1030',.55));
+const B=Array.from({length:16},(_,i)=>{const col=['#ff5f8f','#ffc34d','#8b6cff','#4fd1ff','#ff8a5c'][i%5],b=new T.Group(),m=new T.Mesh(new T.SphereGeometry(.55,24,24),new T.MeshStandardMaterial({color:col,roughness:.2,metalness:.25}));m.scale.y=1.25;const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-.68,0),new T.Vector3(.12,-1.4,0),new T.Vector3(-.05,-2.2,0)]),new T.LineBasicMaterial({color:'#d9d2ff'}));b.add(m,l);b.position.set((i%2?1:-1)*(1.2+Math.random()*3),-14+i*1.5,-3-Math.random()*6);sc.add(b);return b});
+let want=-14,lit=0,speed=.01;
+api.cake=()=>want=-2;api.light=i=>{flames[i].userData.on=1;lit++};api.blow=()=>{flames.forEach(f=>f.userData.on=0);lit=0};api.warp=v=>speed=v;
+let G,gf,ribbon='#e8b64c';api.theme=T0=>{ribbon=T0.gold;sc.background=new T.Color(T0.bg);B.forEach((b,i)=>b.children[0].material.color.set(T0.c[i%T0.c.length]))};
+api.gift=()=>{const t0=performance.now();let t1=0,parts,vel;
+const faces=[0,1,2,3,4,5].map(i=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,64,64);l.addColorStop(0,'#1a1440');l.addColorStop(.5,i%2?'#fff1c4':'#8a6a2a');l.addColorStop(1,'#07061a');g.fillStyle=l;g.fillRect(0,0,64,64);return c});
+const env=new T.CubeTexture(faces);env.needsUpdate=true;
+const black=new T.MeshStandardMaterial({color:'#14131d',metalness:.7,roughness:.22,envMap:env}),gold=new T.MeshStandardMaterial({color:ribbon,metalness:1,roughness:.2,envMap:env,emissive:'#3a2400'});
+const mesh=(w,h,d,m,par,x=0,y=0,z=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
+const edge=o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry),new T.LineBasicMaterial({color:'#ffd27a',transparent:true,opacity:.75})));
+G=new T.Group();G.position.y=-7;sc.add(G);edge(mesh(2.4,1.8,2.4,black,G));
+const sides=[0,1,2,3].map(i=>{const r=new T.Group();r.rotation.y=i*Math.PI/2;G.add(r);const h=new T.Group();h.position.set(0,-.9,1.22);r.add(h);mesh(.34,1.8,.04,gold,h,0,.9);return h});
+const lid=new T.Group();lid.position.set(0,.92,-1.28);G.add(lid);edge(mesh(2.56,.4,2.56,black,lid,0,.18,1.28));
+const top=new T.Group();top.position.set(0,.4,1.28);lid.add(top);mesh(.34,.04,2.6,gold,top);mesh(2.6,.04,.34,gold,top);
+const bow=new T.Group();bow.position.y=.25;top.add(bow);[-1,1].forEach(k=>{const o=new T.Mesh(new T.TorusGeometry(.38,.11,10,32),gold);o.position.x=k*.34;o.rotation.set(.35,0,k*.6);bow.add(o)});
+const inside=spr(glow('#ffc04d'),0);inside.position.y=1.1;G.add(inside);
+const shadow=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:glow('#000'),color:'#000',transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.3;G.add(shadow);
+const beamMat=new T.MeshBasicMaterial({color:'#ffcf70',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+const beam=new T.Mesh(new T.CylinderGeometry(2.6,.7,7,32,1,true),beamMat);beam.position.y=4.2;G.add(beam);
+const light=new T.PointLight('#ffc04d',.4,16);light.position.y=1.4;G.add(light);
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+B.forEach(b=>b.visible=false);orbs.forEach(o=>o.visible=false);stars.material.opacity=0;
+api.open=()=>{t1=performance.now()};
+gf=t=>{const a=t-t0;stars.material.opacity=ease((a-500)/2500);G.position.y=-7+8*ease((a-1200)/2600)+Math.sin(t/900)*.08;G.rotation.x=.32;G.rotation.y=.65+Math.sin(t/1700)*.3;
+if(!t1)return;const e=t-t1;
+sides.forEach((h,i)=>{const k=ease((e-i*120)/900);h.rotation.x=k*1.75;h.position.y=-.9-k*k*1.6;h.visible=k<1});
+const b=ease(e/800);bow.position.y=.25+b*2;bow.rotation.y=b*4;bow.scale.setScalar(Math.max(.001,1-b));top.scale.set(Math.max(.001,1-ease((e-400)/600)),1,Math.max(.001,1-ease((e-400)/600)));
+const o=ease((e-1100)/1100);lid.rotation.x=-2*o;const h=Math.min(5*o,9*o*o);inside.scale.set(h,h,1);light.intensity=.4+o*3;beamMat.opacity=o*.16*(1-ease((e-4200)/1500));
+if(e>1500&&!parts){vel=[];const q=[];for(let i=0;i<450;i++){const an=Math.random()*7,sp=Math.random()*.07;vel.push(Math.cos(an)*sp,.04+Math.random()*.13,Math.sin(an)*sp);q.push(0,1,0)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q,3));parts=new T.Points(g,new T.PointsMaterial({size:.2,map:glow('#ffc04d'),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));G.add(parts)}
+if(parts){const q=parts.geometry.attributes.position.array;for(let i=0;i<q.length;i+=3){q[i]+=vel[i];q[i+1]+=vel[i+1];q[i+2]+=vel[i+2];vel[i+1]-=.0012;vel[i]*=.99;vel[i+2]*=.99}parts.geometry.attributes.position.needsUpdate=true}};};
+api.off=()=>{if(!G)return;sc.remove(G);G.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()});G=gf=null;stars.material.opacity=1;B.forEach(b=>b.visible=true);orbs.forEach(o=>o.visible=true)};
+(function f(t){if(gf)gf(t);cake.position.y+=(want-cake.position.y)*.03;cake.rotation.y=t/4000;
+flames.forEach((m,i)=>{const h=m.userData.on?.55+Math.sin(t/70+i*3)*.05:0;m.scale.set(h,h*1.6,1)});lamp.intensity+=(lit*.45-lamp.intensity)*.05;
+const a=geo.attributes.position.array;for(let i=2;i<a.length;i+=3){a[i]+=speed;if(a[i]>13)a[i]-=100}geo.attributes.position.needsUpdate=true;
+orbs.forEach((o,i)=>{o.position.y+=.006+i%5*.002;if(o.position.y>11)o.position.y=-11});
+B.forEach((b,i)=>{b.position.y+=.022+i%4*.006;b.rotation.z=Math.sin(t/900+i)*.12;if(b.position.y>12)b.position.y=-13});
+cam.position.x=Math.sin(t/3500)*1.2;cam.lookAt(0,.2,0);R.render(sc,cam);requestAnimationFrame(f)})(0)}catch(e){console.error(e)}return api})();
+let ac,out,muted=false;const bgm=new Audio('media/bg.mp3'),song=new Audio('media/happy.mp3'),boom=new Audio('media/boom.mp3');bgm.loop=true;bgm.volume=.45;song.volume=.85;boom.volume=.12;song.onended=()=>bgm.play().catch(()=>{});
+function tone(f,d=2,vol=.12,at=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+let mood=0,timer;const chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]];
+function music(){if(song.paused||song.ended)bgm.play().catch(()=>{})}
+function audio(){ac=new AudioContext;out=ac.createGain();out.gain.value=.7;out.connect(ac.destination);
+for(const a of[song,boom]){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=muted}).catch(()=>{})}music();
+const m=$('#mute');m.hidden=false;m.onclick=()=>{muted=!muted;out.gain.value=muted?0:.7;bgm.muted=song.muted=boom.muted=muted;m.textContent=muted?'Sound off':'Sound on'}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,1.8,.1,i*.12));
+function clip(n,loop){bg.style.display='none';v.style.display='';v.loop=loop;v.src=`media/${n}.mp4`;v.play().catch(()=>{})}
+function place(){v.pause();v.style.display='none';bg.style.display='none'}
+const cv=$('#c'),x=cv.getContext('2d');let P=[],gold=false;
+function size(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}size();onresize=size;
+for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),s:Math.random()*2+1,p:Math.random()*6});
+(function draw(t){x.clearRect(0,0,cv.width,cv.height);for(const p of P){if(gold)p.y=(p.y+p.s/900)%1;x.fillStyle=gold?'#ffd27a':'#b9a8ff';x.globalAlpha=.3+.4*Math.abs(Math.sin(t/900+p.p));x.beginPath();x.arc(p.x*cv.width+Math.sin(t/1200+p.p)*8,p.y*cv.height,p.s,0,7);x.fill()}requestAnimationFrame(draw)})(0);
+function orb(f,t,l,y){const b=document.createElement('button');b.className='orb';b.textContent=t;b.style.cssText=`position:absolute;left:${l}%;top:${y}%;width:76px;height:76px;transition:left 1.2s,top 1.2s,transform .3s;touch-action:manipulation`;f.append(b);return b}
+function game(title,hint,setup){show(`<h2>${title}</h2><p>${hint}</p><div style="position:relative;width:100%;height:300px;flex:none"></div>`);return new Promise(r=>setup(ui.lastElementChild,()=>{chime();r()}))}
+async function reveal(title,msg,n){chime();$('#dots').textContent='◆'.repeat(n)+'◇'.repeat(5-n);await next(`<h2>${title}</h2><p>${esc(msg)}</p>${btn(n<5?'Keep exploring':'Gather the fragments')}`)}
+function sparks(name,party,quick){const max=name.length<3?220:90;const c=$('#w'),g=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,q=document.createElement('canvas').getContext('2d');
+q.canvas.width=W;q.canvas.height=H;q.font='600 90px "Playfair Display",serif';const size=Math.min(max,90*W*.86/q.measureText(name).width);q.font=`600 ${size}px "Playfair Display",serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(name,W/2,H*.3);
+const px=q.getImageData(0,0,W,H).data,T=[];for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if(px[(y*W+x)*4+3]>128)T.push([x,y]);
+const C=TH.c,rnd=()=>C[Math.random()*C.length|0];
+const burst=(x,y,v)=>{const a=Math.random()*7,r=Math.random()*v;return{x,y,vx:Math.cos(a)*r,vy:Math.sin(a)*r}};
+const N=[];for(let i=0,k=Math.max(1,T.length/1200);i<T.length;i+=k){const[tx,ty]=T[i|0];N.push({...burst(W/2,H*.3,16),tx,ty,c:Math.random()<.7?TH.gold:rnd()})}
+let S=[],on=true,frame=0;const start=performance.now();
+(function f(t){if(!on)return;const age=t-start+(quick?1600:0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+if(age<900){const y=H-(H*.7)*Math.sin(age/900*1.57);for(let i=0;i<14;i++){g.globalAlpha=1-i/14;g.fillStyle='#ffd27a';g.fillRect(W/2-2+Math.random()*3,y+i*9,4,6)}}
+else{g.globalAlpha=1;for(const n of N){if(age>1700){n.vx+=(n.tx-n.x)*.012;n.vy+=(n.ty-n.y)*.012}const k=age>1700?.87:.95;n.vx*=k;n.vy*=k;n.x+=n.vx;n.y+=n.vy;g.fillStyle=n.c;const z=Math.random()<.04?4:2.4;g.fillRect(n.x,n.y,z,z)}}
+if(party&&frame++%35==0){const x=W*(.1+Math.random()*.8),y=H*(.06+Math.random()*.45),col=rnd();for(let i=0;i<70;i++)S.push({...burst(x,y,6),c:col,l:1})}
+S=S.filter(p=>p.l>0);for(const p of S){p.vx*=.97;p.vy=p.vy*.97+.05;p.x+=p.vx;p.y+=p.vy;p.l-=.014;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3)}
+g.globalAlpha=1;g.globalCompositeOperation='source-over';
+if(party==2){for(let i=0;i<70;i++){const y=(i*97+age*(.06+i%5*.015))%H,x=(i*53)%W+Math.sin(age/400+i)*18;g.fillStyle=C[i%C.length];g.fillRect(x,y,7*Math.abs(Math.sin(age/200+i))+1,10)}
+for(let i=0;i<6;i++){const x=W*(i<3?.04+i*.07:.82+(i-3)*.07)+Math.sin(age/700+i)*10,y=H+80-((age*(.07+i%3*.02)+i*140)%(H+200));g.fillStyle=C[i%C.length];g.beginPath();g.ellipse(x,y,24,31,0,0,7);g.fill();g.fillStyle='#ffffff88';g.beginPath();g.ellipse(x-8,y-11,5,9,.5,0,7);g.fill();g.strokeStyle='#fff8';g.lineWidth=1;g.beginPath();g.moveTo(x,y+31);g.quadraticCurveTo(x+9,y+55,x,y+80);g.stroke()}}
+requestAnimationFrame(f)})(start);
+return()=>{on=false;g.clearRect(0,0,W,H)}}
+function sing(){bgm.pause();song.currentTime=0;song.play().catch(()=>{})}
+async function opening(name){const say=async(h,ms)=>{show(h);await wait(ms)};
+gold=true;W3.gift();const bg0=ui.style.background;show('');await wait(1800);
+await next(`<p class="big">Someone has prepared something special for you…</p><button data-go="1">UNWRAP YOUR SURPRISE</button>`);
+audio();clearInterval(timer);show('');
+const key=(f,at,v=.1)=>[1,2].forEach(h=>pluck(f*h,at,v/h/h));
+
+swish(.1);swish(.55);W3.open();
+await wait(1500);tone(65,3,.5);[523,659,784,1047,1319,1568].forEach((f,i)=>key(f,i*.09,.18));for(let i=0;i<24;i++)pluck(2000+Math.random()*2500,.3+i*.11,.04);
+const fl=$('#flash');fl.style.background='radial-gradient(circle at 50% 42%,#fff8e0,#ffb830 45%,transparent 75%)';fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+await wait(900);const stop=sparks(name,false,true);music();
+await say(`<h1>${esc(name)}</h1><p class="big">Tonight is yours.</p>`,2800);
+fl.classList.remove('on');fl.style.background='';fl.classList.add('on');stop();W3.off();ui.style.background=bg0}
+function pluck(f,at=0,v=.1){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(out);o.start(t);o.stop(t+1.9)}
+function swish(at){const n=ac.sampleRate*.55|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;src.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(5000,t+.5);g.gain.value=.25;src.connect(f).connect(g).connect(out);src.start(t)}
+const THEMES={gold:{n:'Golden Galaxy',i:'🌌',bg:'#090620',gold:'#ffd27a',c:['#ffd27a','#fff3c4','#8fd8ff','#b79bff']},
+dream:{n:'Magical Dream',i:'🦋',bg:'#1d0b33',gold:'#ff9fd6',c:['#ff9fd6','#c6a4ff','#8ff0ff','#fff0fa']},
+royal:{n:'Royal Celebration',i:'👑',bg:'#1c040c',gold:'#ffc84a',c:['#ffc84a','#e8294f','#fff2cf','#ff7a3d']}};
+let TH=THEMES.gold;
+function apply(k){TH=THEMES[k]||THEMES.gold;document.documentElement.style.setProperty('--gold',TH.gold);document.documentElement.style.setProperty('--night',TH.bg);W3.theme(TH)}
+async function blow(name){bgm.volume=.08;
+show(`<h2>Make a wish, ${esc(name)}</h2><p class="big" id="say">Allow the microphone, then blow on your phone.</p><button class="alt" id="tap" hidden>Tap to blow instead</button>`);
+let done,mic,timerId;const out2=new Promise(r=>done=r),tap=$('#tap'),fallback=()=>{tap.hidden=false};tap.onclick=()=>done();timerId=setTimeout(fallback,6000);let live=true;
+(async()=>{try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});if(!live){mic.getTracks().forEach(t=>t.stop());return}
+await ac.resume();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(mic).connect(an);const buf=new Float32Array(an.fftSize);let floor=0,n=0,hits=0;$('#say').textContent='Get ready…';
+(function f(){if(!live)return;an.getFloatTimeDomainData(buf);const v=Math.sqrt(buf.reduce((a,x)=>a+x*x,0)/buf.length);
+if(n++<30)floor+=v/30;else{if(n==31)$('#say').textContent='Blow now! 🌬️';hits=v>Math.max(.09,floor*3)?hits+1:Math.max(0,hits-1);if(hits>12)return done()}requestAnimationFrame(f)})()}
+catch(e){$('#say').textContent='The microphone is off. Tap the button to blow.';fallback()}})();
+await out2;live=false;clearTimeout(timerId);if(mic)mic.getTracks().forEach(t=>t.stop());bgm.volume=.45}
+async function run(d){const name=d.nick||d.to;await Promise.race([document.fonts.load('700 40px "Playfair Display"'),wait(2000)]);apply(d.theme);await opening(name);
+const say=async(h,ms)=>{show(h);await wait(ms)};
+const words=m=>String(m).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${.3+i*.11}s">${esc(w)}</span>`).join(' ');
+let stop=sparks('♥',true);W3.warp(.25);chime();await say(`<h2>${esc(d.from)} has a wish for you</h2>`,2200);
+W3.warp(.03);chime();await say(`<p class="big">${words(d.wish)}</p>`,Math.min(8000,2600+String(d.wish).length*40));stop();
+W3.cake();show('<h2>Your cake is here</h2>');await wait(900);for(let i=0;i<5;i++){W3.light(i);tone(520+i*90,1.2);await wait(300)}
+await blow(name);
+swish(0);W3.blow();clearInterval(timer);await say('',900);
+const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+clip('fire',true);gold=true;boom.play().catch(()=>{});sing();stop=sparks(name,2);await wait(4200);
+const done=next(`<h1>Happy birthday, ${esc(name)}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p class="big">${esc(d.wish)}</p><h2>With love, ${esc(d.from)}</h2><button id="keep">Keep this wish 💌</button><div class="row"><button class="alt" data-go="r">Watch again</button><button class="alt" data-go="n">Make one</button></div>`);$('#keep').onclick=()=>keep(d,name);const g=await done;
+stop();if(g=='n')location.href=location.pathname;else location.reload()}
+function keep(d,name){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle=TH.bg;x.fillRect(0,0,1080,1350);
+for(let i=0;i<160;i++){x.fillStyle=TH.c[i%4];x.fillRect(Math.random()*1080,Math.random()*1350,5,5)}x.strokeStyle=TH.gold;x.lineWidth=6;x.strokeRect(50,50,980,1250);x.textAlign='center';
+x.fillStyle=TH.gold;x.font='600 70px "Playfair Display",serif';x.fillText('Happy birthday',540,230);x.fillText(name,540,340,900);
+x.fillStyle='#fff';x.font='300 48px Poppins,sans-serif';let line='',y=530;for(const w of String(d.wish).split(' ')){if(x.measureText(line+w).width>860&&line){x.fillText(line,540,y);y+=72;line=''}line+=w+' '}x.fillText(line,540,y,900);
+x.fillStyle=TH.gold;x.fillText('With love, '+d.from,540,1190,900);
+c.toBlob(async b=>{const f=new File([b],'birthday-wish.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()})}
+function create(){$('#dots').textContent='';place();ui.classList.add('make');gold=true;
+let d={from:'',to:'',age:'',wish:'',theme:'gold'};try{Object.assign(d,JSON.parse(localStorage.bu||'{}'))}catch(e){}d={from:d.from,to:d.to,age:d.age,wish:d.wish,theme:d.theme||'gold'};apply(d.theme);
+const save=()=>{try{localStorage.bu=JSON.stringify(d)}catch(e){}};
+const link=async()=>location.origin+location.pathname+'#'+await pack(d);
+const field=(k,t,m)=>`<input data-k="${k}" maxlength="${m}" placeholder="${t}" aria-label="${t}" value="${esc(d[k])}">`;
+function form(){show(`<h1>Birthday Multiverse</h1><p>30 seconds of magic, made by you.</p>${field('to','Birthday person’s name',20)}${field('from','Your name',30)}${field('age','Age (optional)',3)}<textarea data-k="wish" maxlength="160" placeholder="Your wish for them" aria-label="Your wish">${esc(d.wish)}</textarea>${Object.entries(THEMES).map(([k,t])=>`<button class="card${d.theme==k?' sel':''}" data-v="${k}"><b>${t.i}</b><span>${t.n}</span></button>`).join('')}<button id="gen">Create the magic link ✨</button><button class="alt" id="pre">Preview it first</button><p id="note" role="status"></p>`);
+ui.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d[i.dataset.k]=i.value;save()});
+ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{d.theme=b.dataset.v;save();apply(d.theme);ui.querySelectorAll('[data-v]').forEach(o=>o.classList.toggle('sel',o==b))});
+const ok=()=>d.to.trim()&&d.from.trim()&&d.wish.trim()||($('#note').textContent='Add both names and your wish.',false);
+$('#pre').onclick=async()=>{if(ok()){location.href=await link();location.reload()}};
+$('#gen').onclick=async()=>{if(!ok())return;const b=$('#gen');b.disabled=true;b.textContent='Wrapping your gift…';let u=await link();try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:u})});if(r.ok)u=(await r.json()).short||u}catch(e){}ready(u)}}
+function ready(u){const text=`${d.to}, I made something just for you 🎁 Open it with sound on:`;
+show(`<div class="mid"><div class="orb" style="line-height:92px">🎁</div><h2>Your gift is wrapped</h2><input id="link" readonly aria-label="Your link" value="${esc(u)}"><button id="wa">Send on WhatsApp</button><button id="ig">Send on Instagram</button><button class="alt" id="copy">Copy link</button><button class="alt" id="see">Preview link</button><button class="alt" id="back">Edit</button><p id="note" role="status"></p></div>`);
+const copy=async()=>{try{await navigator.clipboard.writeText(u);return true}catch(e){$('#link').select();return false}};
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text+' '+u),'_blank');
+$('#ig').onclick=async()=>{if(navigator.share){try{await navigator.share({text,url:u});return}catch(e){if(e.name=='AbortError')return}}
+$('#note').textContent=await copy()?'Link copied. Paste it in your Instagram chat.':'Copy the link above, then paste it in Instagram.';window.open('https://www.instagram.com/direct/inbox/','_blank')};
+$('#copy').onclick=async()=>{if(await copy())$('#copy').textContent='Copied ✓'};if(!u.includes('/w/'))$('#note').textContent='Short link did not work this time, so this is the long one. Tap Edit, then create again.';
+$('#see').onclick=()=>window.open(u,'_blank');$('#back').onclick=form}
+form()}
+(async()=>{if(!location.hash)return create();try{const d=await unpack(location.hash.slice(1));if(!d.to)throw 0;await run(d)}catch(e){console.error(e);place('brightness(.4)');await next(`<h2>This link is incomplete</h2><p>Ask the sender to share it again.</p>${btn('Create your own')}`);location.href=location.pathname}})();
+</script></body></html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year Wishes ✨ AkhilRise</title>
+<meta name="description" content="Create a personalised New Year surprise for someone special. Choose your style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#D8B66A;--bright:#F5D98A;--dark:#8C6A2E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#050505;color:#fff;font-family:'Montserrat',sans-serif;min-height:100%}
+body{background:radial-gradient(circle at 50% 0,#17120a 0,#050505 62%) fixed;padding:26px 18px 60px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto}
+.back{display:inline-block;color:var(--gold);text-decoration:none;font-size:12px;letter-spacing:.2em;font-weight:500;margin-bottom:24px}
+.gold{background:linear-gradient(180deg,#F5D98A,#D8B66A 55%,#8C6A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.small{font-size:11px;letter-spacing:.35em;color:var(--gold);font-weight:500;text-align:center}
+h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:1.2;text-align:center;margin:16px 0 12px;letter-spacing:.03em}
+.sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(19px,5vw,24px);color:#C5C5C5;text-align:center;line-height:1.5;margin-bottom:30px}
+.cards{display:flex;flex-direction:column;gap:18px}
+.card{display:block;text-decoration:none;color:inherit;position:relative;border-radius:24px;padding:24px 20px;background:linear-gradient(160deg,rgba(216,182,106,.12),rgba(11,11,11,.92));border:1px solid rgba(216,182,106,.32);box-shadow:0 0 50px rgba(216,182,106,.07);transition:transform .25s,box-shadow .25s,border-color .25s;opacity:0;animation:up .9s both}
+.card:hover,.card:active{transform:translateY(-3px);border-color:var(--bright);box-shadow:0 0 50px rgba(216,182,106,.22)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{position:absolute;top:16px;right:16px;font-size:10px;letter-spacing:.2em;font-weight:500;color:#1a1204;background:linear-gradient(135deg,#F5D98A,#D8B66A);padding:5px 11px;border-radius:20px}
+.icon{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px;background:radial-gradient(circle at 35% 30%,#3b2f19,#0b0905);border:1px solid rgba(216,182,106,.5);box-shadow:0 0 24px rgba(216,182,106,.22)}
+.ct{font-family:'Cinzel',serif;font-weight:700;font-size:21px;margin-bottom:8px;letter-spacing:.03em}
+.cd{font-family:'Cormorant Garamond',serif;font-size:19px;color:#d9d2c0;line-height:1.45;margin-bottom:16px}
+.go{display:inline-block;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:.2em;color:#1a1204;padding:12px 24px;border-radius:40px;background:linear-gradient(135deg,#F5D98A,#D8B66A 50%,#8C6A2E);box-shadow:0 0 22px rgba(216,182,106,.35)}
+.foot{text-align:center;font-size:11px;letter-spacing:.18em;color:#6f6f6f;margin-top:34px;line-height:1.9}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <a class="back" href="/">← AKHILRISE</a>
+  <p class="small">NEW YEAR 2027</p>
+  <h1 class="gold">New Year Wishes ✨</h1>
+  <p class="sub">Pick a style, write a wish, and surprise someone special with one beautiful link.</p>
+
+  <div class="cards" id="cards"></div>
+
+  <p class="foot">MORE SURPRISES COMING SOON ✨<br>MADE WITH LOVE BY AKHILRISE</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* TO ADD A NEW PROJECT LATER: copy one line below, change the words and the link. */
+var WISHES=[
+ {icon:'🎂',title:'Birthday Multiverse',text:'A 3D gift, your wish, a cake they blow out themselves, and fireworks with their name.',link:'/birthdayuniverse/',badge:'NEW'},
+ {icon:'❤️',title:'The Promise Room',text:'A private little world for someone special: a golden door, your words and promises, and a New Year wish at the end.',link:'/promise-room/',badge:'NEW'},
+ {icon:'🔐',title:'The Golden Vault',text:'Lock a wish inside a golden vault. They crack the secret code, the door opens, and the wish is revealed with fireworks.',link:'/vault2027/create/',badge:'NEW'},
+ {icon:'✨',title:'Classic Golden Wish',text:'A cinematic black-and-gold reveal with sparkles, fireworks and your personal message.',link:'/newyear2027/',badge:''}
+];
+var box=document.getElementById('cards');
+WISHES.forEach(function(w,i){
+ var a=document.createElement('a');a.className='card';a.href=w.link;a.style.animationDelay=(0.2+i*0.25)+'s';
+ if(w.badge){var b=document.createElement('span');b.className='badge';b.textContent=w.badge;a.appendChild(b)}
+ var ic=document.createElement('div');ic.className='icon';ic.textContent=w.icon;a.appendChild(ic);
+ var t=document.createElement('div');t.className='ct gold';t.textContent=w.title;a.appendChild(t);
+ var d=document.createElement('p');d.className='cd';d.textContent=w.text;a.appendChild(d);
+ var g=document.createElement('span');g.className='go';g.textContent='CREATE MINE ✨';a.appendChild(g);
+ box.appendChild(a)
+});
+/* gold dust */
+var cv=document.getElementById('fx'),cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),d=[];
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',size);size();
+for(var i=0;i<50;i++)d.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.4,s:Math.random()*.3+.1,a:Math.random()*6.28});
+(function loop(){cx.clearRect(0,0,W,H);d.forEach(function(p){p.y-=p.s;p.a+=.02;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.fillStyle='rgba(245,217,138,'+(.2+.2*Math.sin(p.a))+')';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()});requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>
