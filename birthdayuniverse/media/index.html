@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Birthday Universe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Outfit:wght@300;500&display=swap');
+:root{--night:#070a22;--violet:#8b6cff;--gold:#ffd27a;--ink:#f4f1ff}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--night);color:var(--ink);font:300 17px/1.5 Outfit,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;max-width:520px;margin:auto;overflow:hidden}
+video,canvas,#bg,#ui{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}canvas{pointer-events:none}
+#bg{background:url(media/still.jpg) center/cover;transition:filter 1s,transform 6s;display:none}
+#ui{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:14px;padding:24px 24px calc(34px + env(safe-area-inset-bottom));overflow-y:auto;background:linear-gradient(transparent 35%,#070a22e8)}
+#ui>*{animation:in .8s both}@keyframes in{from{opacity:0;filter:blur(8px)}}
+h1,h2{font-family:Cinzel,serif;color:var(--gold);line-height:1.2;text-shadow:0 0 24px #ffb84d88;overflow-wrap:anywhere}h1{font-size:2.4rem}h2{font-size:1.5rem}
+button{font:500 1rem Outfit,sans-serif;color:var(--night);background:var(--gold);border:0;border-radius:40px;padding:14px 26px;box-shadow:0 0 24px #ffd27a66}
+button.alt{background:#1a1f4acc;color:var(--ink);box-shadow:0 0 0 1px var(--violet)}
+.orb{width:92px;height:92px;border-radius:50%;padding:0;font-size:2.2rem;background:radial-gradient(circle,#fff,var(--gold) 30%,var(--violet) 70%,transparent)}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+input,textarea,select{width:100%;font:300 1rem Outfit,sans-serif;background:#141945;color:var(--ink);border:1px solid #3a4180;border-radius:10px;padding:11px}
+label{width:100%;text-align:left}
+#dots{position:absolute;top:18px;left:18px;color:var(--gold);letter-spacing:6px;z-index:2}
+#mute{position:absolute;top:10px;right:12px;z-index:2;padding:8px 14px}
+@media(prefers-reduced-motion:reduce){canvas{display:none}#ui>*{animation:none}}
+</style></head><body><div id="stage"><div id="bg"></div><video id="v" muted playsinline preload="auto" poster="media/still.jpg"></video><canvas id="c"></canvas><div id="dots"></div><button id="mute" class="alt" hidden>Sound on</button><div id="ui"></div></div>
+<script>
+const $=s=>document.querySelector(s),ui=$('#ui'),v=$('#v'),bg=$('#bg');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function show(h){ui.innerHTML=h}
+function next(h){show(h);return new Promise(r=>ui.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>r(b.dataset.go)))}
+const btn=(t,g='1')=>`<button data-go="${g}">${t}</button>`;
+async function pack(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return btoa(String.fromCharCode(...new Uint8Array(await new Response(s).arrayBuffer()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+async function unpack(t){const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json()}
+let ac,out,muted=false;const rain=new Audio('media/rain.mp3'),boom=new Audio('media/boom.mp3');rain.loop=true;rain.volume=.35;boom.volume=.3;
+function tone(f,d=2,vol=.12,at=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+let mood=0,timer;const chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]];
+function music(){let i=0;clearInterval(timer);const play=()=>{const c=chords[i++%4];c.forEach(f=>tone(f,4.5,.035));(mood?[2,4,3,4]:[2]).forEach((m,k)=>tone(c[k%3]*m,1.6,.04,k*.9))};play();timer=setInterval(play,3800)}
+function audio(){ac=new AudioContext;out=ac.createGain();out.connect(ac.destination);
+for(const a of[rain,boom]){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=muted}).catch(()=>{})}music();
+const m=$('#mute');m.hidden=false;m.onclick=()=>{muted=!muted;out.gain.value=muted?0:1;rain.muted=boom.muted=muted;m.textContent=muted?'Sound off':'Sound on'}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,1.8,.1,i*.12));
+function clip(n,loop){bg.style.display='none';v.style.display='';v.loop=loop;v.src=`media/${n}.mp4`;v.play().catch(()=>{})}
+function place(f){v.pause();v.style.display='none';bg.style.display='block';bg.style.filter=f;bg.style.transform=`scale(${1.1+Math.random()*.25})`}
+const cv=$('#c'),x=cv.getContext('2d');let P=[],gold=false;
+function size(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}size();onresize=size;
+for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),s:Math.random()*2+1,p:Math.random()*6});
+(function draw(t){x.clearRect(0,0,cv.width,cv.height);for(const p of P){if(gold)p.y=(p.y+p.s/900)%1;x.fillStyle=gold?'#ffd27a':'#b9a8ff';x.globalAlpha=.3+.4*Math.abs(Math.sin(t/900+p.p));x.beginPath();x.arc(p.x*cv.width+Math.sin(t/1200+p.p)*8,p.y*cv.height,p.s,0,7);x.fill()}requestAnimationFrame(draw)})(0);
+async function reveal(title,msg,n){chime();$('#dots').textContent='◆'.repeat(n)+'◇'.repeat(5-n);await next(`<h2>${title}</h2><p>${esc(msg)}</p>${btn(n<5?'Keep exploring':'Gather the fragments')}`)}
+async function run(d){const name=esc(d.nick||d.to),style=d.style;
+clip('frozen',false);await next(`<p>Something unusual happened today. Time stopped for someone special.</p><h1>${name},</h1><h2>this world has been waiting for you</h2>${btn('Activate the experience')}`).then(audio);
+await next(`<h2>Five fragments are missing</h2><p>${{fun:'Time is stuck. Apparently it refuses to move without the birthday star.',mot:'Only you can restart it. Step forward.',emo:'Each one holds something written only for you.',mix:'Find them, and the world moves again.'}[style]}</p>${btn('Start mission')}`);
+place('hue-rotate(70deg) saturate(1.5)');await next(`<h2>Happiness Garden</h2><p>Tap the glowing flower.</p><div class="row"><button class="orb" data-go="1" aria-label="Glowing flower">🌸</button></div>`);await reveal('A happy thought',d.happy,1);
+place('hue-rotate(-40deg) contrast(1.2)');show(`<h2>Strength Tower</h2><p>Press and hold the crystal.</p><button class="orb" aria-label="Crystal">💎</button>`);
+await new Promise(r=>{const b=ui.querySelector('button');let h;b.onpointerdown=()=>{tone(330,1.4);b.style.transition='transform 1.2s';b.style.transform='scale(1.5)';h=setTimeout(r,1200)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{clearTimeout(h);b.style.transform=''};b.onkeydown=e=>e.key==='Enter'&&r();b.oncontextmenu=e=>e.preventDefault();b.style.touchAction='none'});await reveal('Your strength',d.strong,2);
+place('brightness(.55) saturate(2)');const dr=await next(`<h2>Dream Observatory</h2><p>Choose a dream for your new year.</p><div class="row">${['Adventure','Success','Peace'].map(t=>btn(t,t)).join('')}</div>`);bg.style.filter=`hue-rotate(${{Adventure:120,Success:200,Peace:300}[dr]}deg) saturate(2)`;await reveal(dr,d.dream,3);
+place('sepia(.4) saturate(1.6)');for(let i=1;i<=3;i++){await next(`<h2>Memory Bridge</h2><p>Light lantern ${i} of 3.</p><button class="orb" data-go="1" aria-label="Lantern">🏮</button>`);tone(440+i*110,1.5)}await reveal('A memory',d.memory,4);
+place('brightness(.45) sepia(.7)');for(let tries=0;;){show(`<h2>Secret Sanctuary</h2><p>${esc(d.riddle)}</p><input id="a" aria-label="Your answer" placeholder="Your answer"><button id="ok">Unlock the door</button>${tries>1?'<button class="alt" id="skip">Skip</button>':''}`);
+const ok=await new Promise(r=>{$('#ok').onclick=()=>r($('#a').value.trim().toLowerCase()===d.answer.trim().toLowerCase());if($('#skip'))$('#skip').onclick=()=>r(true)});if(ok)break;tries++;tone(196,.8)}
+await reveal('For you alone',d.secret,5);
+clip('frozen',false);await next(`<div class="orb" style="line-height:92px">✨</div><p>You have discovered everything. One final step remains.</p>${btn('Restart time')}`);
+clip('alive',false);mood=1;music();rain.play().catch(()=>{});show('');await wait(7600);
+clip('fire',true);gold=true;rain.volume=.12;boom.play().catch(()=>{});
+await next(`<h1>Happy birthday, ${name}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p>${esc(d.wish)}</p>${btn('Continue')}`);
+const g=await next(`<p>The world is moving again, but I hope today stays unforgettable for you.</p><h2>${esc(d.from)}</h2>${btn('Replay your day','r')}<button class="alt" data-go="n">Create one for someone else</button>`);
+if(g=='n')location.href=location.pathname;else location.reload()}
+const F=[['from','Your name',30],['to','Birthday person’s name',30],['nick','Nickname (optional)',20],['age','Age (optional)',3],['happy','Happiness message',120],['strong','What makes them strong',120],['dream','Your wish for their dreams',120],['memory','A memory you share',160],['riddle','Riddle or secret question',100],['answer','Its answer',30],['secret','Your most special message',200],['wish','Final birthday wish',200]];
+function create(){$('#dots').textContent='';place('brightness(.5)');let old={};try{old=JSON.parse(localStorage.bu||'{}')}catch(e){}
+ui.style.justifyContent='flex-start';show(`<h2>Create a Birthday Universe</h2>${F.map(([k,l,m])=>`<label>${l}<input id="${k}" maxlength="${m}" value="${esc(old[k])}"></label>`).join('')}<label>Style<select id="style"><option value="mix">A mix</option><option value="emo">Emotional</option><option value="fun">Funny</option><option value="mot">Motivational</option></select></label><button class="alt" id="pre">Preview</button><button id="gen">Create link</button><p id="note" role="status"></p><input id="link" readonly hidden aria-label="Your link">`);
+const make=async()=>{const d={style:$('#style').value};F.forEach(([k])=>d[k]=$('#'+k).value.trim());try{localStorage.bu=JSON.stringify(d)}catch(e){}
+const miss=F.find(([k])=>!['nick','age'].includes(k)&&!d[k]);if(miss){$('#note').textContent='Please fill in: '+miss[1];return}return location.origin+location.pathname+'#'+await pack(d)};
+$('#pre').onclick=async()=>{const u=await make();if(u){location.href=u;location.reload()}};
+$('#gen').onclick=async()=>{const u=await make();if(!u)return;const l=$('#link');l.hidden=false;l.value=u;l.select();try{await navigator.clipboard.writeText(u);$('#note').textContent='Link copied. Send it on WhatsApp.'}catch(e){$('#note').textContent='Copy the link below.'}}}
+(async()=>{if(!location.hash)return create();try{const d=await unpack(location.hash.slice(1));if(!d.to||!d.answer)throw 0;await run(d)}catch(e){console.error(e);place('brightness(.4)');await next(`<h2>This link is incomplete</h2><p>Ask the sender to share it again.</p>${btn('Create your own')}`);location.href=location.pathname}})();
+</script></body></html>
