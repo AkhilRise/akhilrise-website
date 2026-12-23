@@ -22,6 +22,10 @@ label{width:100%;text-align:left}
 .clock{font:600 3.4rem Cinzel,serif;color:var(--gold);text-shadow:0 0 30px #ffb84d;font-variant-numeric:tabular-nums}
 .pulse{animation:pu 1.4s infinite!important;width:120px;height:120px;font-size:3rem}@keyframes pu{50%{transform:scale(1.12);box-shadow:0 0 70px var(--gold)}}
 .mid{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:18px}
+#ui.make{justify-content:flex-start;background:#05071ccc;padding-top:52px}.make .step{color:var(--gold);letter-spacing:8px}
+.make input,.make textarea{background:#ffffff12;border:1px solid #ffd27a55;border-radius:16px;padding:15px;text-align:center}.make textarea{text-align:left;min-height:66px}
+.card{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#ffffff10;color:var(--ink);border-radius:18px;box-shadow:0 0 0 1px #ffffff30}.card b{font-size:1.8rem}.card.sel{box-shadow:0 0 0 2px var(--gold),0 0 30px #ffd27a66;background:#ffd27a22}
+details{width:100%;text-align:left}summary{color:var(--gold);padding:8px 0}
 </style></head><body><div id="stage"><div id="bg"></div><video id="v" muted playsinline preload="auto" poster="media/still.jpg"></video><canvas id="c"></canvas><canvas id="w"></canvas><div id="flash"></div><div id="dots"></div><button id="mute" class="alt" hidden>Sound on</button><div id="ui"></div></div>
 <script>
 const $=s=>document.querySelector(s),ui=$('#ui'),v=$('#v'),bg=$('#bg');
@@ -92,12 +96,28 @@ clip('fire',true);gold=true;rain.volume=.12;boom.play().catch(()=>{});
 await next(`<h1>Happy birthday, ${name}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p>${esc(d.wish)}</p>${btn('Continue')}`);
 const g=await next(`<p>The world is moving again, but I hope today stays unforgettable for you.</p><h2>${esc(d.from)}</h2>${btn('Replay your day','r')}<button class="alt" data-go="n">Create one for someone else</button>`);
 if(g=='n')location.href=location.pathname;else location.reload()}
-const F=[['from','Your name',30],['to','Birthday person’s name',30],['nick','Nickname (optional)',20],['age','Age (optional)',3],['happy','Happiness message',120],['strong','What makes them strong',120],['dream','Your wish for their dreams',120],['memory','A memory you share',160],['secret','Your most special message',200],['wish','Final birthday wish',200]];
-function create(){$('#dots').textContent='';place('brightness(.5)');let old={};try{old=JSON.parse(localStorage.bu||'{}')}catch(e){}
-ui.style.justifyContent='flex-start';show(`<h2>Create a Birthday Universe</h2>${F.map(([k,l,m])=>`<label>${l}<input id="${k}" maxlength="${m}" value="${esc(old[k])}"></label>`).join('')}<label>Style<select id="style"><option value="mix">A mix</option><option value="emo">Emotional</option><option value="fun">Funny</option><option value="mot">Motivational</option></select></label><button class="alt" id="pre">Preview</button><button id="gen">Create link</button><p id="note" role="status"></p><input id="link" readonly hidden aria-label="Your link">`);
-const make=async()=>{const d={style:$('#style').value};F.forEach(([k])=>d[k]=$('#'+k).value.trim());try{localStorage.bu=JSON.stringify(d)}catch(e){}
-const miss=F.find(([k])=>!['nick','age'].includes(k)&&!d[k]);if(miss){$('#note').textContent='Please fill in: '+miss[1];return}return location.origin+location.pathname+'#'+await pack(d)};
-$('#pre').onclick=async()=>{const u=await make();if(u){location.href=u;location.reload()}};
-$('#gen').onclick=async()=>{const u=await make();if(!u)return;const l=$('#link');l.hidden=false;l.value=u;l.select();try{await navigator.clipboard.writeText(u);$('#note').textContent='Link copied. Send it on WhatsApp.'}catch(e){$('#note').textContent='Copy the link below.'}}}
+const V={emo:['💖','Heartfelt','Soft words that touch the heart',['You make ordinary days feel special just by being in them.','You stay kind, even when life is not.','May this year give you everything you quietly hope for.','Some of my favourite moments have you in them.','I am really grateful that you are in my life.','Happy birthday. You are loved more than you know.']],
+fun:['😂','Funny','Make them laugh out loud',['Scientists confirm: the party starts only when you arrive.','You survive Mondays and group chats. Legendary strength.','May your salary grow faster than your age.','Remember all those times you said “5 minutes” and took an hour?','Secret: you are my favourite. Deny it if anyone asks.','Happy birthday! One year older, still not one bit serious.']],
+mot:['🔥','Powerful','Fire them up for the new year',['Your energy lifts everyone around you.','You fall, you learn, you rise. Every single time.','This is your year to build what you keep dreaming about.','I have watched you keep going when it was hard.','You are capable of far more than you think.','Happy birthday. Go and make this year yours.']],
+mix:['✨','A bit of everything','Smiles, love and courage',['The world is brighter with your smile in it.','You are stronger than you give yourself credit for.','May your biggest dream come closer this year.','We have collected some stories that nobody else would understand.','Thank you for being exactly who you are.','Happy birthday. Stay happy, stay crazy, stay you.']]};
+const K=[['happy','A happy thought'],['strong','Their strength'],['dream','Your wish for their dreams'],['memory','A memory'],['secret','Special message'],['wish','Birthday wish']];
+function create(){$('#dots').textContent='';place('brightness(.55) saturate(1.4)');ui.classList.add('make');gold=true;
+let d={from:'',to:'',nick:'',age:'',style:''};try{Object.assign(d,JSON.parse(localStorage.bu||'{}'))}catch(e){}
+const save=()=>{try{localStorage.bu=JSON.stringify(d)}catch(e){}},head=n=>`<div class="step">${'●'.repeat(n)+'○'.repeat(3-n)}</div>`;
+const bind=()=>ui.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d[i.dataset.k]=i.value;save();if(i.dataset.k=='to')$('#big').textContent=i.value||'Their name'});
+const field=(k,t,m)=>`<input data-k="${k}" maxlength="${m}" placeholder="${t}" aria-label="${t}" value="${esc(d[k])}">`;
+const link=async()=>location.origin+location.pathname+'#'+await pack(d);
+function one(){show(`${head(1)}<h1 id="big">${esc(d.to)||'Their name'}</h1><p>Who is the birthday star?</p>${field('to','Their name',20)}${field('from','Your name',30)}${field('age','Age (optional)',3)}<button id="go">Next</button><p id="note" role="status"></p>`);bind();
+$('#go').onclick=()=>d.to.trim()&&d.from.trim()?two():$('#note').textContent='Add both names to continue.'}
+function two(){show(`${head(2)}<h2>Choose the feeling</h2><p>We write the messages for you.</p>${Object.entries(V).map(([k,v])=>`<button class="card${d.style==k?' sel':''}" data-v="${k}"><b>${v[0]}</b><span>${v[1]}<br><small>${v[2]}</small></span></button>`).join('')}<button class="alt" id="back">Back</button>`);
+ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(d.style!=b.dataset.v){d.style=b.dataset.v;K.forEach(([k],i)=>d[k]=V[d.style][3][i])}save();three()});$('#back').onclick=one}
+function three(){K.forEach(([k],i)=>d[k]=d[k]||V[d.style][3][i]);
+show(`${head(3)}<h2>${esc(d.to)}’s universe is ready</h2><p>Add one line only you could write.</p><textarea data-k="memory" maxlength="160" aria-label="A memory">${esc(d.memory)}</textarea><details><summary>Edit the other messages</summary>${K.filter(([k])=>k!='memory').map(([k,t])=>`<p>${t}</p><textarea data-k="${k}" maxlength="200" aria-label="${t}">${esc(d[k])}</textarea>`).join('')}</details><button id="gen">Create the magic link</button><button class="alt" id="pre">Preview it first</button><button class="alt" id="back">Back</button>`);bind();
+$('#back').onclick=two;$('#pre').onclick=async()=>{location.href=await link();location.reload()};
+$('#gen').onclick=async()=>{const b=$('#gen');b.disabled=true;b.textContent='Creating…';let u=await link();try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:u})});if(r.ok)u=(await r.json()).short||u}catch(e){}ready(u)}}
+function ready(u){chime();const msg=encodeURIComponent(`${d.to}, I made something just for you 🎁 Open it with sound on: ${u}`);
+show(`<div class="mid"><div class="orb" style="line-height:92px">🎁</div><h2>Your gift is wrapped</h2><input id="link" readonly aria-label="Your link" value="${esc(u)}"><a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener"><button>Send on WhatsApp</button></a><button class="alt" id="copy">Copy link</button><button class="alt" id="back">Edit</button></div>`);
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('#copy').textContent='Copied'}catch(e){$('#link').select()}};$('#back').onclick=three}
+one()}
 (async()=>{if(!location.hash)return create();try{const d=await unpack(location.hash.slice(1));if(!d.to)throw 0;await run(d)}catch(e){console.error(e);place('brightness(.4)');await next(`<h2>This link is incomplete</h2><p>Ask the sender to share it again.</p>${btn('Create your own')}`);location.href=location.pathname}})();
 </script></body></html>
