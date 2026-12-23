@@ -26,7 +26,8 @@ label{width:100%;text-align:left}
 .make input,.make textarea{background:#ffffff12;border:1px solid #ffd27a55;border-radius:16px;padding:15px;text-align:center}.make textarea{text-align:left;min-height:66px}
 .card{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#ffffff10;color:var(--ink);border-radius:18px;box-shadow:0 0 0 1px #ffffff30}.card b{font-size:1.8rem}.card.sel{box-shadow:0 0 0 2px var(--gold),0 0 30px #ffd27a66;background:#ffd27a22}
 details{width:100%;text-align:left}summary{color:var(--gold);padding:8px 0}
-</style></head><body><div id="stage"><div id="bg"></div><video id="v" muted playsinline preload="auto" poster="media/still.jpg"></video><canvas id="c"></canvas><canvas id="w"></canvas><div id="flash"></div><div id="dots"></div><button id="mute" class="alt" hidden>Sound on</button><div id="ui"></div></div>
+</style></head><body><div id="stage"><canvas id="three"></canvas><div id="bg"></div><video id="v" muted playsinline preload="auto" style="display:none"></video><canvas id="c"></canvas><canvas id="w"></canvas><div id="flash"></div><div id="dots"></div><button id="mute" class="alt" hidden>Sound on</button><div id="ui"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),ui=$('#ui'),v=$('#v'),bg=$('#bg');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -36,6 +37,30 @@ function next(h){show(h);return new Promise(r=>ui.querySelectorAll('[data-go]').
 const btn=(t,g='1')=>`<button data-go="${g}">${t}</button>`;
 async function pack(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return btoa(String.fromCharCode(...new Uint8Array(await new Response(s).arrayBuffer()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
 async function unpack(t){const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json()}
+const W3=(()=>{const api={cake(){},light(){},blow(){},warp(){}};try{const T=THREE,cv3=$('#three'),R=new T.WebGLRenderer({canvas:cv3,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new T.Scene();sc.background=new T.Color('#090620');const cam=new T.PerspectiveCamera(45,1,.1,200);cam.position.set(0,2,13);
+const fit=()=>{const w=cv3.clientWidth,h=cv3.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit);
+const glow=col=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,col);r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
+const spr=(tex,size)=>{const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.scale.set(size,size,1);return m};
+const pos=[];for(let i=0;i<1800;i++)pos.push((Math.random()-.5)*60,(Math.random()-.5)*60,Math.random()*-90+12);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+const stars=new T.Points(geo,new T.PointsMaterial({size:.22,map:glow('#cbb8ff'),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));sc.add(stars);
+const tx=['#ffb84d','#ff7ab8','#8b6cff'].map(glow),orbs=Array.from({length:45},(_,i)=>{const o=spr(tx[i%3],.3+Math.random()*.9);o.material.opacity=.6;o.position.set((Math.random()-.5)*14,(Math.random()-.5)*20,-Math.random()*14-2);sc.add(o);return o});
+const cake=new T.Group();cake.position.y=-14;sc.add(cake);
+const add=(geom,col,y,x=0,z=0)=>{const m=new T.Mesh(geom,new T.MeshStandardMaterial({color:col,roughness:.45,metalness:.1}));m.position.set(x,y,z);cake.add(m);return m};
+add(new T.CylinderGeometry(3,3,.15,64),'#d9a441',-.1);
+[[2.4,0,'#6b2d3f'],[1.75,1.1,'#f48fb1'],[1.15,2.2,'#fff0d9']].forEach(([r,y,col])=>{add(new T.CylinderGeometry(r,r,1.1,64),col,y+.55);
+add(new T.TorusGeometry(r,.11,12,80),'#fff7ea',y+1.1).rotation.x=Math.PI/2;
+for(let i=0;i<r*16;i++){const a=i/(r*16)*6.283;add(new T.SphereGeometry(.09,10,10),i%2?'#ffd27a':'#ff5f8f',y+.08,Math.cos(a)*r,Math.sin(a)*r);add(new T.SphereGeometry(.09,8,8),'#fff7ea',y+1-Math.random()*.25,Math.cos(a)*r,Math.sin(a)*r).scale.y=2}});
+const fl=glow('#ff9a2e'),flames=[0,1,2,3,4].map(i=>{const a=i/5*6.283,x=Math.cos(a)*.65,z=Math.sin(a)*.65;add(new T.CylinderGeometry(.06,.06,.7,12),i%2?'#8fd8ff':'#ffd27a',3.65,x,z);const f=spr(fl,0);f.position.set(x,4.2,z);cake.add(f);return f});
+const lamp=new T.PointLight('#ffa640',0,14);lamp.position.set(0,4.8,0);cake.add(lamp);
+const key=new T.DirectionalLight('#ffe6c2',.75);key.position.set(4,6,8);sc.add(key,new T.HemisphereLight('#a996ff','#2a1030',.55));
+let want=-14,lit=0,speed=.01;
+api.cake=()=>want=-2;api.light=i=>{flames[i].userData.on=1;lit++};api.blow=()=>{flames.forEach(f=>f.userData.on=0);lit=0};api.warp=v=>speed=v;
+(function f(t){cake.position.y+=(want-cake.position.y)*.03;cake.rotation.y=t/4000;
+flames.forEach((m,i)=>{const h=m.userData.on?.55+Math.sin(t/70+i*3)*.05:0;m.scale.set(h,h*1.6,1)});lamp.intensity+=(lit*.45-lamp.intensity)*.05;
+const a=geo.attributes.position.array;for(let i=2;i<a.length;i+=3){a[i]+=speed;if(a[i]>13)a[i]-=100}geo.attributes.position.needsUpdate=true;
+orbs.forEach((o,i)=>{o.position.y+=.006+i%5*.002;if(o.position.y>11)o.position.y=-11});
+cam.position.x=Math.sin(t/3500)*1.2;cam.lookAt(0,.2,0);R.render(sc,cam);requestAnimationFrame(f)})(0)}catch(e){console.error(e)}return api})();
 let ac,out,muted=false;const rain=new Audio('media/rain.mp3'),boom=new Audio('media/boom.mp3');rain.loop=true;rain.volume=.35;boom.volume=.3;
 function tone(f,d=2,vol=.12,at=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
 let mood=0,timer;const chords=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]];
@@ -45,7 +70,7 @@ for(const a of[rain,boom]){a.muted=true;a.play().then(()=>{a.pause();a.currentTi
 const m=$('#mute');m.hidden=false;m.onclick=()=>{muted=!muted;out.gain.value=muted?0:1;rain.muted=boom.muted=muted;m.textContent=muted?'Sound off':'Sound on'}}
 const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,1.8,.1,i*.12));
 function clip(n,loop){bg.style.display='none';v.style.display='';v.loop=loop;v.src=`media/${n}.mp4`;v.play().catch(()=>{})}
-function place(f){v.pause();v.style.display='none';bg.style.display='block';bg.style.filter=f;bg.style.transform=`scale(1.02)`}
+function place(){v.pause();v.style.display='none';bg.style.display='none'}
 const cv=$('#c'),x=cv.getContext('2d');let P=[],gold=false;
 function size(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}size();onresize=size;
 for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),s:Math.random()*2+1,p:Math.random()*6});
@@ -53,12 +78,6 @@ for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),s:Math.random()*2+1
 function orb(f,t,l,y){const b=document.createElement('button');b.className='orb';b.textContent=t;b.style.cssText=`position:absolute;left:${l}%;top:${y}%;width:76px;height:76px;transition:left 1.2s,top 1.2s,transform .3s;touch-action:manipulation`;f.append(b);return b}
 function game(title,hint,setup){show(`<h2>${title}</h2><p>${hint}</p><div style="position:relative;width:100%;height:300px;flex:none"></div>`);return new Promise(r=>setup(ui.lastElementChild,()=>{chime();r()}))}
 async function reveal(title,msg,n){chime();$('#dots').textContent='◆'.repeat(n)+'◇'.repeat(5-n);await next(`<h2>${title}</h2><p>${esc(msg)}</p>${btn(n<5?'Keep exploring':'Gather the fragments')}`)}
-async function intro(name){gold=true;
-const done=next(`<div class="mid"><button class="orb pulse" data-go="1" aria-label="Open your gift">🎁</button><h1>A surprise for you</h1><p>Tap the gift with your sound on.</p></div>`);
-ui.style.background='radial-gradient(circle at 50% 40%,#5a2d9c,#0b0d2e 75%)';await done;audio();chime();
-const fl=$('#flash');fl.classList.add('on');ui.style.background='';clip('frozen',true);show('');boom.play().catch(()=>{});
-const stop=sparks(name);await wait(3400);
-await next(`<h2>Today the whole city stopped, just for you</h2>${btn('See why')}`);stop();boom.pause();boom.currentTime=0}
 function sparks(name,party){const c=$('#w'),g=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,q=document.createElement('canvas').getContext('2d');
 q.canvas.width=W;q.canvas.height=H;q.font='600 90px Cinzel,serif';const size=Math.min(90,90*W*.86/q.measureText(name).width);q.font=`600 ${size}px Cinzel,serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(name,W/2,H*.3);
 const px=q.getImageData(0,0,W,H).data,T=[];for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if(px[(y*W+x)*4+3]>128)T.push([x,y]);
@@ -74,14 +93,17 @@ S=S.filter(p=>p.l>0);for(const p of S){p.vx*=.97;p.vy=p.vy*.97+.05;p.x+=p.vx;p.y
 g.globalAlpha=1;g.globalCompositeOperation='source-over';requestAnimationFrame(f)})(start);
 return()=>{on=false;g.clearRect(0,0,W,H)}}
 function sing(){const G=392,A=440,B=494,C=523,D=587,E=659,F=698,H=784;[[G,.75],[G,.25],[A,1],[G,1],[C,1],[B,2],[G,.75],[G,.25],[A,1],[G,1],[D,1],[C,2],[G,.75],[G,.25],[H,1],[E,1],[C,1],[B,1],[A,2],[F,.75],[F,.25],[E,1],[C,1],[D,1],[C,3]].reduce((t,[f,l])=>{tone(f,l*.55+.4,.13,t);return t+l*.5},0)}
-async function run(d){const name=d.nick||d.to;await intro(name);
-gold=false;const page=(t,...m)=>next(`<h2>${t}</h2>${m.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}${btn('Next')}`).then(chime);
-await page('You are special',d.happy,d.strong);await page('Something to remember',d.memory);await page('A wish from the heart',d.dream,d.secret);
-await next(`<div class="mid"><h2>Ready to restart time?</h2><button class="orb pulse" data-go="1" aria-label="Restart time">⏱️</button></div>`);
-tone(55,3,.5);clip('alive',false);mood=1;music();rain.play().catch(()=>{});show('');await wait(7600);
-clip('fire',true);gold=true;rain.volume=.1;clearInterval(timer);boom.play().catch(()=>{});sing();const stop=sparks(name,true);await wait(4500);
-await next(`<h1>Happy birthday, ${esc(name)}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p>${esc(d.wish)}</p>${btn('Continue')}`);stop();music();
-const g=await next(`<p>I hope today stays unforgettable for you.</p><h2>With love, ${esc(d.from)}</h2>${btn('Replay your day','r')}<button class="alt" data-go="n">Create one for someone else</button>`);
+async function run(d){const name=d.nick||d.to;
+await next(`<div class="mid"><button class="orb pulse" data-go="1" aria-label="Open your gift">🎁</button><h1>${esc(name)}</h1><p>A gift is waiting. Tap once and just watch.</p></div>`);
+audio();chime();W3.warp(.9);const say=async(h,ms)=>{show(h);await wait(ms)};const read=(t,m)=>say(`<h2>${t}</h2><p>${esc(m)}</p>`,2200+String(m).length*50);
+await say('<h2>On a day like this,</h2>',2200);W3.warp(.25);await say('<h2>someone wonderful came into the world.</h2>',3000);W3.warp(.02);
+await read('You should know',d.happy);await read('What we see in you',d.strong);await read('Remember',d.memory);
+W3.cake();await say('<h2>This one is for you</h2>',2500);for(let i=0;i<5;i++){W3.light(i);tone(520+i*90,1.2);await wait(500)}
+await say(`<h2>Make a wish, ${esc(name)}…</h2><p>${esc(d.dream)}</p>`,5000);await read('And one more thing',d.secret);
+W3.blow();tone(120,1.5,.3);clearInterval(timer);await say('',1200);const fx=$('#flash');fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');
+clip('fire',true);gold=true;boom.play().catch(()=>{});mood=1;sing();const stop=sparks(name,true);await wait(5000);
+await say(`<h1>Happy birthday, ${esc(name)}!</h1>${d.age?`<h2>${esc(d.age)} wonderful years</h2>`:''}<p>${esc(d.wish)}</p>`,9000);music();
+const g=await next(`<h1>Happy birthday, ${esc(name)}!</h1><h2>With love, ${esc(d.from)}</h2>${btn('Watch again','r')}<button class="alt" data-go="n">Create one for someone else</button>`);stop();
 if(g=='n')location.href=location.pathname;else location.reload()}
 const V={emo:['💖','Heartfelt','Soft words that touch the heart',['You make ordinary days feel special just by being in them.','You stay kind, even when life is not.','May this year give you everything you quietly hope for.','Some of my favourite moments have you in them.','I am really grateful that you are in my life.','Happy birthday. You are loved more than you know.']],
 fun:['😂','Funny','Make them laugh out loud',['Scientists confirm: the party starts only when you arrive.','You survive Mondays and group chats. Legendary strength.','May your salary grow faster than your age.','Remember all those times you said “5 minutes” and took an hour?','Secret: you are my favourite. Deny it if anyone asks.','Happy birthday! One year older, still not one bit serious.']],
