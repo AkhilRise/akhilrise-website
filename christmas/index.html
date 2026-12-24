@@ -30,6 +30,8 @@ body.fire{background:radial-gradient(circle at 50% 100%,#c2571d,#5a1720 50%,#1c0
 </head>
 <body>
 <main id="app"></main>
+<audio id="song" src="music.mp3" loop preload="auto"></audio>
+<button id="mute" aria-label="Sound on or off" style="position:fixed;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;z-index:5;background:#ffffff26;box-shadow:none">🔊</button>
 <canvas id="c"></canvas>
 <script>
 const app=document.getElementById('app'),cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -45,9 +47,19 @@ function draw(){
   x.globalAlpha=1;requestAnimationFrame(draw)
 }
 draw();
-function burst(px,py,n=40){const c=['#ffd98a','#ff5a6e','#fff','#7ee0a1'][Math.random()*4|0];for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*5;bits.push({x:px,y:py,a:Math.cos(a)*v,b:Math.sin(a)*v,l:50+Math.random()*30,c})}}
+const song=document.getElementById('song'),mute=document.getElementById('mute');
+let ac,muted=false;song.volume=.45;
+function music(){if(!muted&&song.paused)song.play().catch(()=>{})}
+function chime(f,v=.05){if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)}
+function wake(){const C=window.AudioContext||window.webkitAudioContext;if(C){ac=ac||new C();ac.resume()}music()}
+['pointerdown','click','keydown'].forEach(e=>addEventListener(e,wake,true));
+document.addEventListener('visibilitychange',()=>document.hidden?song.pause():ac&&music());
+mute.onclick=()=>{muted=!muted;mute.textContent=muted?'🔇':'🔊';muted?song.pause():music()};
+music();
+let lastPop=0;
+function burst(px,py,n=40){if(n>10&&n!==60&&Date.now()-lastPop>700){lastPop=Date.now();chime(880);setTimeout(()=>chime(1175,.035),90)}const c=['#ffd98a','#ff5a6e','#fff','#7ee0a1'][Math.random()*4|0];for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*5;bits.push({x:px,y:py,a:Math.cos(a)*v,b:Math.sin(a)*v,l:50+Math.random()*30,c})}}
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function show(html){timers.forEach(clearTimeout);timers=[];app.innerHTML='<section>'+html+'</section>';app.scrollTop=0}
+function show(html){chime(660,.03);timers.forEach(clearTimeout);timers=[];app.innerHTML='<section>'+html+'</section>';app.scrollTop=0}
 const $=id=>document.getElementById(id);
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
