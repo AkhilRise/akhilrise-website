@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make a birthday surprise</title>
+<link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -54,6 +55,8 @@ button{font:800 18px "Baloo 2",system-ui;background:#e02b7a;color:#fff;border:0;
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const message=()=>'I made a special wish for you 💛\nOpen it when you have a quiet moment: '+$('link').value;
+let version=0;
 $('create').onclick=async()=>{
   const n=$('n').value.trim();
   if(!n){$('note').textContent='Enter their name first.';return}
@@ -65,22 +68,34 @@ $('create').onclick=async()=>{
   if(theme==='cupid'){for(const k in d)if(!d[k])delete d[k]}
   else{d.c=theme==='golden'?c:'';d.h=theme==='golden'?$('h').value.trim():''}
   url.hash=new URLSearchParams(d);
-  $('link').value=url.href;$('link').hidden=false;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent('A surprise for you 🎁 '+url.href);
-  $('pv').href=url.href;$('share').hidden=false;
-  $('note').textContent='Your link is ready.';
+
+  const mine=++version;
+  $('create').disabled=true;
+  $('note').textContent='Creating your link…';
+  let link=url.href,short=false;
+  try{
+    const res=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url.href})});
+    if(res.ok){const data=await res.json();if(data.short){link=data.short;short=true}}
+  }catch(e){}
+  $('create').disabled=false;
+  if(mine!==version)return;
+
+  $('link').value=link;$('link').hidden=false;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(message());
+  $('pv').href=link;$('share').hidden=false;
+  $('note').textContent=short?'Your link is ready.':'Short link failed, so this is the long link. Tap Create link to try again.';
 };
-const copy=async()=>{try{await navigator.clipboard.writeText($('link').value);return true}catch(e){$('link').select();return false}};
-$('copy').onclick=async()=>{$('note').textContent=await copy()?'Link copied.':'Press and hold the link to copy it.'};
+const copy=async text=>{try{await navigator.clipboard.writeText(text);return true}catch(e){$('link').select();return false}};
+$('copy').onclick=async()=>{$('note').textContent=await copy($('link').value)?'Link copied.':'Press and hold the link to copy it.'};
 $('ig').onclick=async()=>{
-  if(navigator.share){try{await navigator.share({title:'A surprise for you 🎁',url:$('link').value})}catch(e){}return}
-  const ok=await copy();
-  $('note').textContent=ok?'Link copied. Paste it in your Instagram chat.':'Copy the link, then paste it in Instagram.';
+  if(navigator.share){try{await navigator.share({text:message()})}catch(e){}return}
+  const ok=await copy(message());
+  $('note').textContent=ok?'Message copied. Paste it in your Instagram chat.':'Copy the link, then paste it in Instagram.';
   window.open('https://www.instagram.com/direct/inbox/','_blank','noopener');
 };
 const lock=()=>$('lock').hidden=document.querySelector('input[name=t]:checked').value!=='golden';
 document.querySelectorAll('input[name=t]').forEach(r=>r.addEventListener('change',lock));lock();
-document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='link'){$('share').hidden=$('link').hidden=true;$('note').textContent=''}});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='link'){version++;$('share').hidden=$('link').hidden=true;$('note').textContent=''}});
 </script>
 </body>
 </html>
