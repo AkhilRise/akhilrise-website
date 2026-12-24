@@ -115,9 +115,19 @@ function scratch(d){
   k.fillStyle='#5a3a00';k.font='600 20px Poppins,sans-serif';k.textAlign='center';k.fillText('✨ Scratch here ✨',c.width/2,c.height/2);
   k.globalCompositeOperation='destination-out';
   let moves=0,done=false;
-  function open(){if(done)return;done=true;c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none';const r=c.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,90);later(()=>finale(d),3500)}
+  function open(){if(done)return;done=true;c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none';const r=c.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,90);later(()=>wheel(d),3500)}
   const rub=e=>{const r=c.getBoundingClientRect();k.beginPath();k.arc(e.clientX-r.x,e.clientY-r.y,26,0,7);k.fill();if(++moves>45)open()};
   c.onpointerdown=rub;c.onpointermove=rub;later(open,10000)
+}
+function wheel(d){
+  show('<h1>Spin your Christmas fortune 🔮</h1><div style="font-size:30px">🔻</div><div id="wh" style="width:250px;height:250px;margin:0 auto 14px;border-radius:50%;border:6px solid #ffd98a;background:conic-gradient(#d9263e 0 60deg,#1f7a4d 0 120deg,#c99a2e 0 180deg,#d9263e 0 240deg,#1f7a4d 0 300deg,#c99a2e 0);position:relative;transition:transform 3.5s cubic-bezier(.15,.7,.1,1)"></div><p id="p"></p><button id="sp">Spin</button>');
+  const F=[['🎁','A big surprise is coming your way'],['🚀','Your hard work will pay off next year'],['✈️','A memorable trip is waiting for you'],['💰','Good luck with money is heading to you'],['❤️','Someone will make you feel very special'],['🌟','A dream of yours is about to come true']];
+  const w=$('wh');
+  F.forEach((f,i)=>{const e=document.createElement('span');e.textContent=f[0];e.style.cssText=`position:absolute;left:50%;top:50%;font-size:32px;transform:translate(-50%,-50%) rotate(${i*60+30}deg) translateY(-80px)`;w.appendChild(e)});
+  let spun=false;
+  $('sp').onclick=()=>{if(spun)return;spun=true;$('sp').disabled=true;const i=Math.random()*6|0;w.style.transform=`rotate(${1800-(i*60+30)}deg)`;
+    later(()=>{$('p').textContent=d.t+', '+F[i][1].charAt(0).toLowerCase()+F[i][1].slice(1)+' '+F[i][0];burst(W/2,H/2,90);$('sp').textContent='Next 🎆';$('sp').disabled=false;$('sp').onclick=()=>finale(d)},3600)};
+  later(()=>$('sp').onclick(),9000)
 }
 function tree(d){
   show(`<h1>Tap the stars to light the tree</h1><div class="area"><div class="tree" id="tr">🎄</div></div><p id="p"></p>`);
