@@ -111,10 +111,42 @@ const blow=()=>{if(out)return;out=true;stream&&stream.getTracks().forEach(t=>t.s
 s.querySelectorAll('.flame').forEach((f,i)=>wait(i*180,()=>{f.remove();tone(520,.08,0,'sine',.06)}));
 $('#m').remove();$('#tap').remove();wait(1300,cut)};
 $('#tap').onclick=blow;
-$('#m').onclick=async()=>{if(listening)return;listening=true;mu.pause();try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
-if(out){stream.getTracks().forEach(t=>t.stop());return}
-const a=audio(),an=a.createAnalyser(),d=new Uint8Array(an.fftSize);a.createMediaStreamSource(stream).connect(an);let hits=0;$('#m').textContent='Blow now!';
-(function hear(){if(out)return;an.getByteTimeDomainData(d);const v=Math.sqrt(d.reduce((t,x)=>t+(x-128)**2,0)/d.length);hits=v>28?hits+1:0;hits>6?blow():requestAnimationFrame(hear)})()}catch(e){play();$('#p').textContent='Microphone is off. Use "Tap to blow instead".'}};
+$('#m').onclick=async()=>{
+  if(listening)return; listening=true;
+  const a=audio();
+  play();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(out){stream.getTracks().forEach(t=>t.stop());return}
+    await a.resume();
+    play();                 // some phones pause music when the mic opens
+    mu.volume=.2;
+    $('#tap').onclick=()=>{mu.volume=.35;blow()};
+    const low=a.createBiquadFilter(); low.type='lowpass'; low.frequency.value=250;
+    const an=a.createAnalyser(); an.fftSize=2048;
+    const d=new Float32Array(an.fftSize);
+    a.createMediaStreamSource(stream).connect(low).connect(an);
+    $('#m').textContent='Get ready…';
+    const t0=performance.now();
+    let sum=0,frames=0,hits=0;
+    (function hear(){
+      if(out)return;
+      an.getFloatTimeDomainData(d);
+      const v=Math.sqrt(d.reduce((t,x)=>t+x*x,0)/d.length);
+      if(performance.now()-t0<800){sum+=v;frames++}   // learn the background sound
+      else{
+        $('#m').textContent='Blow now!';
+        const need=Math.min(.25,Math.max(.06,sum/(frames||1)*2.5));
+        hits=v>need?hits+1:Math.max(0,hits-1);
+        if(hits>8){mu.volume=.35;blow();return}
+      }
+      requestAnimationFrame(hear);
+    })();
+  }catch(e){
+    listening=false; play();
+    $('#p').textContent='Microphone is off. Use "Tap to blow instead".';
+  }
+};
 function cut(){$('#t').textContent='Ab cake kaato 🎂';$('#p').textContent='Swipe down through the middle';
 s.querySelectorAll('.cd').forEach(c=>c.style.display='none');
 const k=$('#cake');let y=null,done=false;
@@ -122,7 +154,6 @@ k.onpointerdown=e=>{y=e.clientY;k.setPointerCapture(e.pointerId)};
 k.onpointermove=e=>{if(done||y===null||e.clientY-y<60)return;done=true;k.classList.add('cut');const r=k.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,100);
 $('#p').textContent='Dua hai, tumhari har wish poori ho 💫';const b=document.createElement('button');b.textContent='Open your letter';b.onclick=meter;s.append(b)};
 k.onpointerup=()=>y=null}}
-
 function meter(){
 scene('<h2>Letter locked hai 🔒</h2><p></p><button id="hold" aria-label="Press and hold the heart">💗</button><div id="meter"><div id="fill"></div></div><h2 id="pc">0%</h2>');
 $('p').textContent='Dil ko dabaake rakho aur dekho '+(FROM||'koi')+' tumhe kitna pasand karta hai';
