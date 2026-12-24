@@ -76,7 +76,8 @@ cv.onpointermove=rub;cv.onpointerup=check;cv.onpointercancel=check;
 cv.onkeydown=e=>{if(e.key==='Enter')reveal()};
 $('next').onclick=()=>{show('end');$('title').textContent='Happy Birthday, '+name+'!';
  $('letter').textContent=msg+(from?'\n\nWith love,\n'+from:'');rain(120);
- [392,392,440,392,523,494].forEach((f,i)=>note(f,i*.38,.4))};
+ song()};
+function song(){let t=0;[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]].forEach(([f,l])=>{note(f,t,l*.45+.2);t+=l*.45});setTimeout(song,(t+1)*1000)}
 $('again').onclick=()=>location.reload();
 addEventListener('hashchange',()=>location.reload());
 show('lock');
