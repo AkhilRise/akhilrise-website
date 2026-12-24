@@ -34,6 +34,7 @@ h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(30px,9vw,44px);lin
 .card .badge~.icon{margin-top:22px}
 .fr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;letter-spacing:.08em;opacity:0;animation:show 8s infinite}
 .fr b{font-size:48px;font-weight:400;animation:bob 1s ease-in-out infinite alternate}
+.xmas{background:radial-gradient(circle at 50% 30%,#a5162c,#0c1638 75%);color:#ffe29a;border-color:#e9bd68}
 .pink{background:radial-gradient(circle,#fff,#ffc2da);color:#8e2457}
 .promise{background:radial-gradient(ellipse at 50% 38%,#14163a,#06071a 75%);color:#ffe9b8;border-color:#e9bd68}
 .vault{background:radial-gradient(circle at 50% 0,#3a2c12,#050505 70%);color:#F5D98A;border-color:#D8B66A}
@@ -61,6 +62,7 @@ h1{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(30px,9vw,44px);lin
 'use strict';
 /* TO ADD A NEW PROJECT LATER: copy one line below, change the words and the link. */
 var WISHES=[
+ {icon:'🎄',title:'Santa’s Secret Gift',text:'A Christmas surprise: open the gift, decorate the tree, send a wish to the sky and meet Santa.',link:'/christmas/',badge:'CHRISTMAS 2026'},
  {icon:'❤️',title:'The Promise Room',text:'A private little world for someone special: a golden door, your words and promises, and a New Year wish at the end.',link:'/promise-room/',badge:'BEST FOR NEW YEAR'},
  {icon:'🏹',title:'Birthday Sky',text:'A birthday surprise with music: shoot Cupid’s arrow, pop balloons, blow out candles, open a letter and watch fireworks.',link:'/birthdaysky/',badge:'BEST FOR BIRTHDAY'},
  {icon:'🔐',title:'The Golden Vault',text:'Lock a wish inside a golden vault. They crack the secret code, the door opens, and the wish is revealed with fireworks.',link:'/vault2027/create/',badge:'BEST FOR NEW YEAR'},
@@ -68,6 +70,7 @@ var WISHES=[
  {icon:'✨',title:'Classic Golden Wish',text:'A cinematic black-and-gold reveal with sparkles, fireworks and your personal message.',link:'/newyear2027/',badge:''}
 ];
 var SHOW={
+ '/christmas/':['🎁 Open the gift','🎄 Decorate the tree','🏮 Send a wish','🎅 Meet Santa'],
  '/promise-room/':['🚪 A golden door','✍️ Your words','🤝 Your promises','🎆 New Year wish'],
  '/birthdaysky/':['🏹 Shoot the arrow','🎈 Pop the balloons','🎂 Blow the candles','💌 Open the letter'],
  '/vault2027/create/':['🔐 A locked vault','🔢 Crack the code','🚪 The door opens','🎆 Wish revealed'],
@@ -81,7 +84,7 @@ WISHES.forEach(function(w,i){
  var ic=document.createElement('div');ic.className='icon';ic.textContent=w.icon;a.appendChild(ic);
  var t=document.createElement('div');t.className='ct gold';t.textContent=w.title;a.appendChild(t);
  var d=document.createElement('p');d.className='cd';d.textContent=w.text;a.appendChild(d);
- var v=document.createElement('div');v.className='pv'+' '+({'/promise-room/':'promise','/birthdaysky/':'pink','/vault2027/create/':'vault','/birthdayuniverse/':'multi','/newyear2027/':'classic'}[w.link]||'');v.setAttribute('aria-hidden','true');
+ var v=document.createElement('div');v.className='pv'+' '+({'/christmas/':'xmas','/promise-room/':'promise','/birthdaysky/':'pink','/vault2027/create/':'vault','/birthdayuniverse/':'multi','/newyear2027/':'classic'}[w.link]||'');v.setAttribute('aria-hidden','true');
  (SHOW[w.link]||[]).forEach(function(s,n){var f=document.createElement('div');f.className='fr';f.style.animationDelay=(n*2)+'s';var k=s.indexOf(' '),e=document.createElement('b');e.textContent=s.slice(0,k);f.appendChild(e);f.appendChild(document.createTextNode(s.slice(k+1)));v.appendChild(f)});
  if(SHOW[w.link])a.appendChild(v);
  var g=document.createElement('span');g.className='go';g.textContent='CREATE MINE ✨';a.appendChild(g);
