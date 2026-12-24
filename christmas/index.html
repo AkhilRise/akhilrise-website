@@ -156,9 +156,12 @@ const unpart=s=>decodeURIComponent(s.replace(/_/g,'%20'));
 function create(){
 show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Type your message here"></textarea><div id="ch"></div><button id="go">Create link</button><p id="e"></p><div id="out"></div>`);
 WISH.forEach(w=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{$('m').value=w;$('out').innerHTML='';$('e').textContent='';[...$('ch').children].forEach(c=>c.className=c===b?'on':'')};$('ch').append(b)});
-$('go').onclick=()=>{const f=$('f').value.trim().replace(/_/g,' '),t=$('t').value.trim().replace(/_/g,' '),m=$('m').value.trim().replace(/_/g,' ');
+$('go').onclick=async()=>{const f=$('f').value.trim().replace(/_/g,' '),t=$('t').value.trim().replace(/_/g,' '),m=$('m').value.trim().replace(/_/g,' ');
 if(!f||!t){$('e').textContent='Please enter both names.';return}
-const k=WISH.indexOf(m),code=[part(f),part(t)].concat(k>=0?['!'+(k+1)]:m?[part(m)]:[]).join('~'),url=location.origin+location.pathname+'#'+code,text='🎅 Santa has sent you something: ';
+const k=WISH.indexOf(m),code=[part(f),part(t)].concat(k>=0?['!'+(k+1)]:m?[part(m)]:[]).join('~'),long=location.origin+location.pathname+'#'+code,text='🎅 Santa has sent you something: ';
+const btn=$('go');btn.disabled=true;$('e').textContent='Making your short link…';$('out').innerHTML='';
+let url=long;try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:long}),signal:AbortSignal.timeout(6000)});if(r.ok)url=(await r.json()).short||long}catch(e){}
+if(!btn.isConnected)return;btn.disabled=false;
 $('e').textContent='Your link is ready!';
 $('out').innerHTML='<button id="wa">Send on WhatsApp</button><button id="ig">Send on Instagram</button><button class="alt" id="cp">Copy link</button><button class="alt" id="pv">Preview</button>';
 const copy=()=>navigator.clipboard.writeText(url).catch(()=>prompt('Copy this link',url));
