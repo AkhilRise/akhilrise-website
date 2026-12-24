@@ -55,7 +55,7 @@ button{font:800 18px "Baloo 2",system-ui;background:#e02b7a;color:#fff;border:0;
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const message=()=>'I made a special wish for you 💛\nOpen it when you have a quiet moment: '+$('link').value;
+const message=()=>'I made a special wish for you:\n'+$('link').value.replace('https://','');
 let version=0;
 $('create').onclick=async()=>{
   const n=$('n').value.trim();
