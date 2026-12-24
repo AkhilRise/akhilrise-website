@@ -92,8 +92,6 @@ function text(){
 y.fillStyle='#ffd77a';y.textAlign='center';y.font="700 32px 'Cormorant Garamond',serif";
 ['You are','someone\'s','favourite person ❤️'].forEach((s,i)=>y.fillText(s,w/2,h/2-40+i*44))}
 const ice=()=>{x.fillStyle='#cfe4f7';x.fillRect(0,0,w,h);for(let i=0;i<500;i++)dot(x,R()*w,R()*h,R()*3,'#fff9')};ice();
-c.style.background='none';c.parentNode.style.position='relative';
-const under=hide.textContent;hide.remove();
 const cells=new Set();let done=false;
 const wipe=e=>{if(done)return;const[px,py]=at(c,e);x.globalCompositeOperation='destination-out';dot(x,px,py,30,'#000');
 for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=(px+i*20)/w*8|0,b=(py+j*20)/h*8|0;if(a>=0&&a<8&&b>=0&&b<8)cells.add(a+','+b)}
