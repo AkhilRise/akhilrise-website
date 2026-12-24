@@ -19,6 +19,9 @@ button{width:100%;margin-top:10px;padding:15px;border:0;border-radius:99px;backg
 button.alt{background:#ffffff1f;box-shadow:none}
 .area{position:relative;height:340px;touch-action:none;user-select:none;-webkit-user-select:none}
 .tap{position:absolute;width:64px;height:64px;margin:0;padding:0;background:none;box-shadow:none;font-size:40px}
+body.fire{background:radial-gradient(circle at 50% 100%,#c2571d,#5a1720 50%,#1c0710)}
+.pick{display:flex;gap:10px}.pick button{background:#ffffff1f;box-shadow:none;border:2px solid transparent;font-size:15px}.pick button.on{border-color:#ffd98a;background:#ffffff33}
+.row{display:flex;justify-content:center;gap:8px;margin:30px 0}.row button{width:80px;background:none;box-shadow:none;font-size:52px;padding:0}
 .big{font-size:100px;margin:16px 0}
 .tree{font-size:210px;line-height:340px;filter:brightness(.35);transition:.5s}
 .globe{width:280px;height:280px;margin:20px auto;border-radius:50%;border:4px solid #ffffff90;background:radial-gradient(circle at 30% 25%,#ffffff60,#5b8bd933 45%,#ffffff10);box-shadow:0 0 50px #9cc4ff80,0 22px 0 -6px #8a4b22;display:grid;place-items:center;font-size:90px;overflow:hidden;touch-action:none}
@@ -53,9 +56,13 @@ function create(){
   show(`<div class="big">🎅</div><h1>Santa's Secret Gift</h1><p>Send your friend a Christmas surprise</p>
   <input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name">
   <textarea id="m" rows="3" maxlength="150">Merry Christmas! May your life be full of joy and happy surprises ✨</textarea>
+  <input id="s" maxlength="60" placeholder="Secret message for the scratch card (optional)">
+  <p>Choose a theme</p><div class="pick"><button id="t1" class="on">❄️ Snowy Night</button><button id="t2">🔥 Cozy Fireplace</button></div>
   <button id="go">Create link 🎁</button><p id="err"></p><div id="out"></div>`);
+  let h=0;
+  [$('t1'),$('t2')].forEach((b,i,all)=>b.onclick=()=>{h=i;all.forEach(o=>o.className=o===b?'on':'');document.body.className=i?'fire':'';$('out').innerHTML='';$('err').textContent=''});
   $('go').onclick=()=>{
-    const d={f:$('f').value.trim(),t:$('t').value.trim(),m:$('m').value.trim()};
+    const d={h,s:$('s').value.trim(),f:$('f').value.trim(),t:$('t').value.trim(),m:$('m').value.trim()};
     if(!d.f||!d.t){$('err').textContent='Please enter both names 🙂';return}
     $('err').textContent='Your link is ready!';
     const url=location.href.split('#')[0]+'#w='+enc(d);
@@ -69,7 +76,48 @@ function create(){
 function intro(d){
   show(`<div class="big">🎁</div><h1 id="h"></h1><button id="go">Open it ✨</button>`);
   $('h').textContent=d.t+', Santa has sent you something 🎅';
-  $('go').onclick=()=>tree(d)
+  $('go').onclick=()=>santa(d)
+}
+function row(icon,count,each,done){
+  const r=$('r');let n=0;
+  const bs=Array.from({length:count},()=>{const b=document.createElement('button');b.textContent=icon;r.appendChild(b);
+    b.onclick=()=>{if(b.disabled)return;b.disabled=true;each(b,n++);const q=b.getBoundingClientRect();burst(q.x+40,q.y+30,20);if(n==count)later(done,1600)};return b});
+  later(()=>bs.forEach((b,i)=>later(()=>b.click(),i*400)),7000)
+}
+function candles(d){
+  show('<h1>Tap to light the candles</h1><div class="row" id="r"></div><p id="p"></p>');
+  row('🕯️',4,(b,i)=>{b.style.filter='drop-shadow(0 0 18px #ffb347)';b.textContent='🔥';$('p').textContent=['Warmth','Joy','Love','Hope'][i]+' for you ✨'},()=>stockings(d))
+}
+function stockings(d){
+  show('<h1>Open your 3 stockings</h1><div class="row" id="r"></div><p id="p"></p>');
+  row('🧦',3,(b,i)=>{b.textContent=['🍬','⭐','💝'][i];$('p').textContent=['Sweet days are coming','You are a star','You are loved'][i]},()=>present(d))
+}
+function present(d){
+  show('<h1>Tap the gift 5 times to unwrap it</h1><div class="row"><button id="g" style="width:220px;font-size:140px">🎁</button></div><p id="p"></p>');
+  const g=$('g');let n=0;
+  g.onclick=()=>{if(n>=5)return;n++;g.animate([{transform:'rotate(-10deg)'},{transform:'rotate(10deg)'},{transform:`scale(${1+n*.04})`}],300);$('p').textContent=5-n?5-n+' more':'Surprise, '+d.t+'! 🎉';
+    if(n==5){g.textContent='🧸';const q=g.getBoundingClientRect();burst(q.x+110,q.y+80,90);later(()=>letter(d),1800)}};
+  later(function auto(){if(n<5){g.click();later(auto,500)}},9000)
+}
+function santa(d){
+  show('<h1>Catch Santa 3 times!</h1><div class="area" id="a"><button class="tap" id="sa" style="left:40%;top:40%">🎅</button></div><p id="p">0 / 3</p>');
+  const b=$('sa');let n=0,t;
+  function hop(){if(n>=3)return;b.style.left=Math.random()*80+'%';b.style.top=Math.random()*80+'%';clearTimeout(t);t=setTimeout(hop,1100);timers.push(t)}
+  b.onpointerdown=b.onclick=()=>{if(n>=3||b.dataset.w)return;b.dataset.w=1;later(()=>delete b.dataset.w,300);n++;const r=b.getBoundingClientRect();burst(r.x+32,r.y+32,25);$('p').textContent=n+' / 3';
+    if(n==3){$('p').textContent='You caught him! 🎉';later(()=>d.h?candles(d):tree(d),1200)}else hop()};
+  hop();later(function auto(){if(n<3){b.click();later(auto,700)}},12000)
+}
+function scratch(d){
+  show('<h1>Scratch to see your secret 🤫</h1><div style="position:relative;height:190px"><div class="letter" id="sm" style="height:190px;display:grid;place-items:center;text-align:center;font-weight:600;overflow:auto"></div><canvas id="sc" style="position:absolute;inset:0;z-index:1;pointer-events:auto;touch-action:none;border-radius:18px"></canvas></div><p>Rub with your finger 👆</p>');
+  $('sm').textContent=d.s||d.f+' is sending you the biggest Christmas hug 🤗';
+  const c=$('sc'),k=c.getContext('2d');c.width=c.offsetWidth;c.height=c.offsetHeight;
+  const g=k.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#b8862b');g.addColorStop(.5,'#ffe7a3');g.addColorStop(1,'#b8862b');k.fillStyle=g;k.fillRect(0,0,c.width,c.height);
+  k.fillStyle='#5a3a00';k.font='600 20px Poppins,sans-serif';k.textAlign='center';k.fillText('✨ Scratch here ✨',c.width/2,c.height/2);
+  k.globalCompositeOperation='destination-out';
+  let moves=0,done=false;
+  function open(){if(done)return;done=true;c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none';const r=c.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,90);later(()=>finale(d),3500)}
+  const rub=e=>{const r=c.getBoundingClientRect();k.beginPath();k.arc(e.clientX-r.x,e.clientY-r.y,26,0,7);k.fill();if(++moves>45)open()};
+  c.onpointerdown=rub;c.onpointermove=rub;later(open,10000)
 }
 function tree(d){
   show(`<h1>Tap the stars to light the tree</h1><div class="area"><div class="tree" id="tr">🎄</div></div><p id="p"></p>`);
@@ -103,8 +151,8 @@ function globe(d){
 function letter(d){
   show(`<h1>A letter for you 💌</h1><div class="letter" id="l"></div><button id="go">Last surprise 🎆</button>`);
   const text=Array.from(`Dear ${d.t},\n\n${d.m}\n\n- ${d.f}`),l=$('l');let i=0;
-  (function type(){if(i<text.length){l.textContent+=text[i++];later(type,35)}else later(()=>finale(d),5000)})();
-  $('go').onclick=()=>finale(d)
+  (function type(){if(i<text.length){l.textContent+=text[i++];later(type,35)}else later(()=>scratch(d),5000)})();
+  $('go').onclick=()=>scratch(d)
 }
 function finale(d){
   show(`<div class="big">🎄</div><h1 id="h"></h1><p id="p"></p><button id="w">Wish back 🎁</button><button class="alt" id="r">Watch again</button>`);
@@ -114,9 +162,9 @@ function finale(d){
   $('r').onclick=()=>intro(d)
 }
 function route(){
-  bits=[];
+  bits=[];document.body.className='';
   const m=location.hash.match(/^#w=(.+)/);
-  if(m){try{const d=dec(m[1]);if(d.t&&d.f){intro(d);return}}catch(e){}}
+  if(m){try{const d=dec(m[1]);if(d.t&&d.f){document.body.className=d.h?'fire':'';intro(d);return}}catch(e){}}
   create()
 }
 addEventListener('hashchange',route);route();
