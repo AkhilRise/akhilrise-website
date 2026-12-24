@@ -20,19 +20,33 @@ input,textarea{width:min(360px,100%);font:500 16px "Baloo 2",system-ui;padding:1
 #heart.bloom{animation:bloom .9s forwards}
 @keyframes bloom{to{transform:scale(5);opacity:0}}
 .hide{visibility:hidden}
-#gift{background:none;padding:0;position:relative;width:180px;height:180px}
-#gift i{position:absolute;left:10px;width:160px;height:120px;bottom:0;border-radius:8px;background:linear-gradient(90deg,transparent 68px,#fff 68px 92px,transparent 92px),#e83e8c}
-#gift b{position:absolute;left:0;width:180px;height:40px;top:24px;border-radius:8px;background:linear-gradient(90deg,transparent 78px,#fff 78px 102px,transparent 102px),#ff6fae;transition:.6s}
-#gift b:before{content:"🎀";position:absolute;left:58px;top:-48px;font-size:52px}
-#gift.shake{animation:shake .15s infinite}
+#gift{background:none;padding:0;position:relative;width:220px;height:210px;perspective:700px;filter:drop-shadow(0 22px 18px #0008)}
+#gift i,#gift b{position:absolute;display:block}
+#gift i{left:20px;bottom:0;width:180px;height:135px;border-radius:6px 6px 14px 14px;background:linear-gradient(90deg,transparent 76px,#c99a3b 76px,#ffe8a8 90px,#c99a3b 104px,transparent 104px),linear-gradient(90deg,#8e1450,#e8438a 35%,#ff6fae 50%,#d0316f 75%,#7a0f43)}
+#gift b{left:8px;top:52px;width:204px;height:40px;border-radius:8px;z-index:2;background:linear-gradient(90deg,transparent 88px,#c99a3b 88px,#fff0c0 102px,#c99a3b 116px,transparent 116px),linear-gradient(#ff8fc0,#c92b6e);box-shadow:0 8px 10px #0005;transition:transform 1.1s cubic-bezier(.2,.8,.3,1),opacity 1s .3s}
+#gift b:before,#gift b:after{content:"";position:absolute;bottom:36px;width:46px;height:30px;border:11px solid #f0c65c;box-shadow:inset 0 0 8px #8a651c}
+#gift b:before{left:56px;border-radius:50% 50% 10% 50%;transform:rotate(18deg)}
+#gift b:after{right:56px;border-radius:50% 50% 50% 10%;transform:rotate(-18deg)}
+#gift u{position:absolute;left:35px;bottom:120px;width:150px;height:0;background:linear-gradient(transparent,#ffe9a8dd);clip-path:polygon(0 0,100% 0,75% 100%,25% 100%);transition:height 1s .2s}
+#gift.shake{animation:shake .5s ease-in-out infinite}
 #gift.open{animation:none}
-#gift.open b{transform:translate(70px,-140px) rotate(40deg);opacity:0}
-@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#gift.open b{transform:translate(50px,-130px) rotateX(55deg) rotate(28deg);opacity:0}
+#gift.open u{height:220px}
+@keyframes shake{25%{transform:rotate(-3deg) scale(1.03)}75%{transform:rotate(3deg) scale(1.03)}}
+#s0.on{gap:28px}
+.pulse{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+.ring{position:fixed;left:50%;top:50%;width:160px;height:160px;margin:-80px;border:2px solid #ffb3d1;border-radius:50%;pointer-events:none;animation:ring 1s ease-out forwards}
+@keyframes ring{from{transform:scale(.6)}to{transform:scale(2.6);opacity:0}}
 .letter{width:min(440px,100%);min-height:280px;background:#fff0f6;color:#4a0c2b;border-radius:18px;padding:28px 24px;font:20px/32px Kalam,cursive;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 0 40px #ff6fae88}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+
+<section id="s0">
+  <h1>A little surprise, made with love</h1>
+  <button id="start" class="pulse">Tap to open 💗</button>
+</section>
 
 <section id="s1">
   <h1>Someone filled a heart for you</h1>
@@ -42,12 +56,12 @@ input,textarea{width:min(360px,100%);font:500 16px "Baloo 2",system-ui;padding:1
 
 <section id="s2">
   <div style="height:45vh"></div>
-  <button id="toGift" class="hide">What’s that below?</button>
+  <button id="toGift" class="hide pulse">What’s that below? ↓</button>
 </section>
 
 <section id="s3">
   <h1>A gift for you</h1>
-  <button id="gift" aria-label="Open the gift"><i></i><b></b></button>
+  <button id="gift" aria-label="Open the gift"><u></u><i></i><b></b></button>
   <p>Tap to open it</p>
 </section>
 
@@ -89,31 +103,35 @@ function draw(t){
   x.fillStyle='#fff';
   for(const [a,b,r] of stars){x.globalAlpha=.35+.35*Math.sin(t/600+a);x.fillRect(a,b,r,r)}
   x.globalAlpha=1;x.fillStyle='#ffd0e4';
-  for(const p of spelled){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;x.beginPath();x.arc(p.x,p.y,1.8+Math.sin(t/200+p.tx)*.6,0,7);x.fill()}
+  for(const p of spelled){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;const r=2.4+Math.sin(t/220-p.tx/30)*1.2;x.fillStyle=Math.sin(t/400-p.tx/60)>0?'#ff8fc0':'#fff0f6';x.beginPath();x.moveTo(p.x,p.y+r*1.4);x.bezierCurveTo(p.x-r*2.4,p.y-r*.4,p.x-r*.6,p.y-r*2,p.x,p.y-r*.5);x.bezierCurveTo(p.x+r*.6,p.y-r*2,p.x+r*2.4,p.y-r*.4,p.x,p.y+r*1.4);x.fill()}
   sparks=sparks.filter(s=>s.l>0);
   for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.vx*=.98;s.l-=.012;x.globalAlpha=Math.max(s.l,0);x.fillStyle=s.col;x.beginPath();x.arc(s.x,s.y,2.4,0,7);x.fill()}
   x.globalAlpha=1;requestAnimationFrame(draw);
 }
 function show(id){scene=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 let ac;
-function tune(){try{ac=ac||new AudioContext();let t=ac.currentTime;
- [[392,.3],[392,.15],[440,.45],[392,.45],[523,.45],[494,.9]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d})}catch(e){}}
+function note(f,d,t=0,v=.08){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.03);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d+.05)}
+const chime=(a,gap=.14,v=.07)=>a.forEach((f,i)=>note(f,1.4,i*gap,v));
+function beat(){note(110,.18,0,.22);note(92,.22,.2,.16);navigator.vibrate&&navigator.vibrate([45,110,35]);const r=document.createElement('div');r.className='ring';document.body.append(r);setTimeout(()=>r.remove(),1000)}
+function tune(){let t=0;[[392,.35],[392,.2],[440,.5],[392,.5],[523,.5],[494,1],[392,.35],[392,.2],[440,.5],[392,.5],[587,.5],[523,1.2]].forEach(([f,d])=>{note(f,d+.5,t,.09);t+=d})}
+$('start').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}chime([523,659,784,1047,784],.28,.05);show('s1')};
 
 let level=0,holding=false,opened=false;
 const heart=$('heart');
-heart.onpointerdown=()=>holding=true;
+let next=0;
+heart.onpointerdown=()=>{holding=true;ac&&ac.resume()};
 ['pointerup','pointercancel','pointerleave','blur'].forEach(e=>heart.addEventListener(e,()=>holding=false));
 heart.onkeydown=e=>{if(e.key===' '||e.key==='Enter')holding=true};
 heart.onkeyup=()=>holding=false;
 heart.oncontextmenu=e=>e.preventDefault();
-setInterval(()=>{if(opened)return;level=Math.max(0,Math.min(100,level+(holding?2:-2)));
+setInterval(()=>{if(opened)return;if(holding&&Date.now()>next){beat();next=Date.now()+950-level*5}level=Math.max(0,Math.min(100,level+(holding?2:-2)));
   $('fill').setAttribute('y',95-level*.85);heart.style.transform=`scale(${1+level/400})`;
-  if(level===100){opened=true;heart.classList.add('bloom');for(let i=0;i<5;i++)burst(W/2,H/2);
-    setTimeout(async()=>{show('s2');await document.fonts.load('800 100px "Baloo 2"').catch(()=>{});spell();setTimeout(()=>$('toGift').classList.remove('hide'),3500)},900)}},30);
-$('toGift').onclick=()=>{spelled=[];show('s3')};
-$('gift').onclick=()=>{const g=$('gift');g.disabled=true;g.classList.add('shake');
-  setTimeout(()=>{g.classList.add('open');burst(W/2,H/2);
-    setTimeout(()=>{show('s4');tune();for(let i=0;i<8;i++)setTimeout(burst,i*350)},800)},1200)};
+  if(level===100){opened=true;chime([523,659,784,1047,1319]);navigator.vibrate&&navigator.vibrate(200);heart.classList.add('bloom');for(let i=0;i<5;i++)burst(W/2,H/2);
+    setTimeout(async()=>{show('s2');await document.fonts.load('800 100px "Baloo 2"').catch(()=>{});spell();chime([659,784,988,1175,1319,1568],.3,.05);setTimeout(()=>$('toGift').classList.remove('hide'),3500)},900)}},30);
+$('toGift').onclick=()=>{chime([784,988],.12);spelled=[];show('s3')};
+$('gift').onclick=()=>{const g=$('gift');g.disabled=true;g.classList.add('shake');[0,.4,.8].forEach(t=>note(330+t*200,.25,t,.07));navigator.vibrate&&navigator.vibrate([60,200,60,200,60]);
+  setTimeout(()=>{g.classList.add('open');chime([523,659,784,1047,1319,1568],.1);burst(W/2,H/2);
+    setTimeout(()=>{show('s4');tune();for(let i=0;i<8;i++)setTimeout(burst,i*350)},1800)},1500)};
 addEventListener('pointerdown',e=>{if(scene==='s4'&&e.target.tagName!=='BUTTON')burst(e.clientX,e.clientY)});
 $('toLetter').onclick=()=>{show('s5');const full=Array.from(msg+(from?'\n\nWith love,\n'+from:''));let i=0;
   (function type(){$('letter').textContent=full.slice(0,++i).join('');if(i<full.length)setTimeout(type,35);else burst()})()};
@@ -122,7 +140,7 @@ addEventListener('hashchange',()=>location.reload());
 addEventListener('resize',()=>{if(innerWidth!==W)size()});
 
 size();requestAnimationFrame(draw);
-if(name){$('title').textContent='Happy Birthday, '+name+'!';show('s1')}else location.replace('../');
+if(name){$('title').textContent='Happy Birthday, '+name+'!';show('s0')}else location.replace('../');
 </script>
 </body>
 </html>
