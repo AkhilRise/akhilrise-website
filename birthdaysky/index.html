@@ -1,127 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>A birthday surprise</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a birthday surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--night:#ffc2da;--plum:#fff;--rose:#f0408a;--gold:#d81b70;--cream:#6b1a42}
-*{box-sizing:border-box;margin:0;padding:0}
-body{height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 20%,var(--plum),var(--night) 70%);color:var(--cream);font:500 17px Nunito,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
-#s{position:relative;height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;touch-action:none;animation:in .7s}
-@keyframes in{from{opacity:0;transform:scale(.94)}}
-h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-h1{font-size:44px;color:var(--gold)}h2{font-size:28px}
-button{font:800 17px Nunito,sans-serif;background:var(--rose);color:#fff;border:0;border-radius:40px;padding:14px 30px;box-shadow:0 8px 24px #f0408a66}
-input,textarea{width:100%;border:2px solid #ffc2da!important;font:inherit;padding:12px;border-radius:12px;border:0;user-select:text;-webkit-user-select:text}
-canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
-svg{overflow:visible}
-.beat{animation:beat 1s infinite}@keyframes beat{15%{transform:scale(1.12)}}
-.pop{animation:pop .6s cubic-bezier(.2,1.8,.4,1) both}@keyframes pop{from{transform:scale(0)}}
-#balls{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
-.slot{height:190px;display:grid;place-items:center}
-.ball{width:108px;height:132px;padding:0;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 30% 28%,#fff9 0 9%,var(--c) 30%);animation:float 3s ease-in-out infinite alternate;position:relative}
-.ball:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:42px;background:#c2185b80}
-#snd{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:6;padding:8px 14px;font-size:14px}
-@keyframes float{to{transform:translateY(-14px)}}
-.slot p{font:800 20px Fraunces,serif;color:var(--gold)}
-#cake{filter:drop-shadow(0 8px 14px #c2185b55);width:290px;touch-action:none}
-.flame{transform-origin:center bottom;transform-box:fill-box;animation:flick .25s infinite alternate}
-@keyframes flick{to{transform:scale(.85,1.15)}}
-.half{transition:transform .9s}
-.cut .l{transform:translateX(-26px) rotate(-3deg)}.cut .r{transform:translateX(26px) rotate(3deg)}
-.letter{background:#fff;border:2px solid #ffc2da;color:#6b1a42;border-radius:8px;padding:26px 22px;width:100%;max-height:62dvh;overflow:auto;touch-action:pan-y;text-align:left;font:500 19px/1.6 Fraunces,serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 20px 50px #f0408a33}
-</style></head><body>
-<main id="s"></main><canvas id="c"></canvas><button id="snd" hidden>Music off</button><audio id="song" src="song.mp3" loop preload="auto"></audio>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px;background:linear-gradient(#fff,#ffd6e8) fixed;min-height:100vh;color:#6b1a42;font:500 18px "Baloo 2",system-ui,sans-serif}
+main{max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:34px;line-height:1.2}
+input,textarea{font:500 16px "Baloo 2",system-ui;padding:12px;border:2px solid #ffc2da;border-radius:12px;width:100%}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.themes input{position:absolute;opacity:0;width:1px}
+.themes span{display:block;padding:22px 8px;border-radius:18px;text-align:center;font-size:40px;border:4px solid transparent;cursor:pointer;color:#fff}
+.themes small{display:block;font-size:16px;font-weight:800}
+.themes input:checked+span{border-color:#6b1a42}
+.themes input:focus-visible+span{outline:3px solid #d81b70}
+button{font:800 18px "Baloo 2",system-ui;background:#e02b7a;color:#fff;border:0;border-radius:40px;padding:12px;cursor:pointer}
+#share{display:flex;flex-direction:column;gap:10px}
+#share[hidden]{display:none}
+#share a,#share button{display:block;width:100%;text-align:center;text-decoration:none;font:800 18px "Baloo 2",system-ui;color:#fff;border:0;border-radius:40px;padding:12px;cursor:pointer}
+.best{grid-column:1/-1;position:relative}
+.best em{position:absolute;top:10px;right:12px;background:#fff;color:#c2185b;border-radius:20px;padding:2px 12px;font:800 14px "Baloo 2",system-ui}
+#lock{display:flex;flex-direction:column;gap:14px}#lock[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Make a birthday surprise</h1>
+  <input id="n" placeholder="Birthday person’s name" maxlength="20">
+  <input id="f" placeholder="Your name" maxlength="30">
+  <textarea id="m" rows="5" maxlength="500" placeholder="Your message for them"></textarea>
+  <b>Choose a theme</b>
+  <div class="themes">
+    <label class="best"><input type="radio" name="t" value="cupid" checked><span style="background:linear-gradient(#ff9ec4,#d81b70)">🏹<em>⭐ Best</em><small>Cupid’s Arrow</small></span></label>
+    <label><input type="radio" name="t" value="heart-sky"><span style="background:linear-gradient(#ff85b8,#f0408a)">💖<small>Heart Sky</small></span></label>
+    <label><input type="radio" name="t" value="golden"><span style="background:linear-gradient(#f0408a,#c2185b)">🔐<small>Golden Lock</small></span></label>
+  </div>
+  <div id="lock" hidden>
+  <input id="c" inputmode="numeric" maxlength="3" placeholder="3-digit secret code (Golden Lock)">
+  <input id="h" maxlength="60" placeholder="Hint for the code">
+  </div>
+  <button id="create">Create link</button>
+  <input id="link" readonly hidden aria-label="Your surprise link">
+  <div id="share" hidden>
+    <button id="ig" style="background:linear-gradient(90deg,#7b2ff7,#e1306c,#d9480f)">Send on Instagram</button>
+    <a id="wa" target="_blank" rel="noopener" style="background:#128c4a">Send on WhatsApp</a>
+    <button id="copy">Copy link</button>
+    <a id="pv" target="_blank" rel="noopener" style="background:#fff;color:#c2185b;border:2px solid #c2185b">Preview</a>
+  </div>
+  <div id="note" role="status"></div>
+</main>
 <script>
-const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));
-const get=(...k)=>k.map(x=>q.get(x)).find(Boolean)||'';
-const NAME=get('name','n','to'),FROM=get('from','f','sender'),MSG=get('message','msg','m')||'Wishing you the happiest year yet. You deserve every bit of it.';
-const s=document.getElementById('s'),cv=document.getElementById('c'),g=cv.getContext('2d');
-let P=[],ac;
-const resize=()=>{cv.width=innerWidth;cv.height=innerHeight};resize();onresize=resize;
-function burst(x,y,n=60){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*6+1;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:60+Math.random()*30,c:['#f0408a','#ff85b8','#c2185b','#ffb3d1'][i%4]})}}
-(function loop(){g.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.life-->0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.vx*=.98;g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill()}requestAnimationFrame(loop)})();
-function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}
-function tone(f,d=.2,t=0,type='sine',v=.2){const a=audio(),o=a.createOscillator(),n=a.createGain(),at=a.currentTime+t;o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,at);n.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(n).connect(a.destination);o.start(at);o.stop(at+d)}
-const boom=()=>{tone(160,.25,0,'square',.25);tone(900,.12,.02,'triangle')};
-const mu=document.getElementById('song'),sb=document.getElementById('snd');let muted=false;
-function play(){if(!muted)mu.play().then(()=>sb.hidden=false,()=>{})}
-sb.onclick=()=>{muted=!muted;muted?mu.pause():play();sb.textContent=muted?'Music on':'Music off'};
-function scene(h){s.innerHTML=h;s.style.animation='none';s.offsetWidth;s.style.animation=''}
-const $=x=>s.querySelector(x),wait=(ms,f)=>setTimeout(f,ms);
-const heart='M50 88C20 68 4 50 4 30C4 15 15 6 28 6C38 6 46 12 50 21C54 12 62 6 72 6C85 6 96 15 96 30C96 50 80 68 50 88Z';
-
-function aim(){
-scene(`<svg id="h" class="beat" width="150" viewBox="0 0 100 95" style="transform-origin:center"><path d="${heart}" fill="#f0408a"/></svg>
-<h2 id="who"></h2><p>Pull the arrow down, then let go</p>
-<svg id="bow" width="260" height="250" viewBox="0 0 260 250" fill="none" stroke-linecap="round">
-<path d="M20 120Q50 40 130 55Q210 40 240 120" stroke="#f0408a" stroke-width="9"/>
-<path id="str" stroke="#8e2457" stroke-width="2"/>
-<g id="arw" stroke="#8e2457" stroke-width="5"><path d="M130 130V15"/><path d="M130 0L117 24H143Z" fill="#f0408a" stroke="#f0408a"/><path d="M116 148L130 128L144 148M116 134L130 115L144 134" stroke="#f0408a"/></g></svg>`);
-$('#who').textContent=NAME+', something is waiting for you';
-let start=null,pull=0,done=false;
-const draw=()=>{$('#str').setAttribute('d',`M20 120L130 ${120+pull}L240 120`);$('#arw').setAttribute('transform',`translate(0 ${pull})`)};draw();
-s.onpointerdown=e=>{audio();play();start=e.clientY;s.setPointerCapture(e.pointerId)};
-s.onpointermove=e=>{if(start===null||done)return;pull=Math.max(0,Math.min(100,e.clientY-start));draw()};
-s.onpointerup=s.onpointercancel=()=>{audio();play();if(start===null||done)return;start=null;if(pull<45){pull=0;draw();return}
-done=true;const a=$('#arw'),h=$('#h'),dist=a.getBoundingClientRect().top-h.getBoundingClientRect().top-60;
-$('#str').setAttribute('d','M20 120L240 120');tone(500,.25,0,'sawtooth',.1);
-a.animate([{transform:`translateY(${pull}px)`},{transform:`translateY(${-dist}px)`}],{duration:420,easing:'ease-in',fill:'forwards'});
-wait(400,()=>{const r=h.getBoundingClientRect();burst(r.x+75,r.y+70,160);boom();s.onpointerdown=s.onpointermove=s.onpointerup=s.onpointercancel=null;hello()})}}
-
-function hello(){
-scene(`<svg class="pop" width="90" viewBox="0 0 100 95"><path d="${heart}" fill="#f0408a"/></svg><h1 class="pop">Happy Birthday<br><span></span></h1><button>Pop your balloons</button>`);
-$('span').textContent=NAME;$('button').onclick=balloons}
-
-function balloons(){
-const lines=['You make ordinary days brighter','Your smile is my favourite thing','The world is better with you in it','This year is going to be yours'];
-scene('<h2>Pop all four</h2><div id="balls"></div>');let left=4;
-['#f0408a','#ff85b8','#d81b70','#ffa6c9'].forEach((c,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<button class="ball" aria-label="Balloon ${i+1}" style="--c:${c};animation-delay:-${i*.7}s"></button>`;$('#balls').append(d);
-d.firstChild.onclick=()=>{const r=d.getBoundingClientRect();burst(r.x+r.width/2,r.y+80);boom();d.innerHTML='<p class="pop"></p>';d.firstChild.textContent=lines[i];
-if(!--left)wait(1200,()=>{const b=document.createElement('button');b.textContent='Bring out the cake';b.onclick=cake;s.append(b)})}})}
-
-function cake(){
-const half=(x,c)=>`<g class="half ${c}"><rect x="${x}" y="100" width="100" height="90" rx="6" fill="#ff7a9c"/><rect x="${x}" y="100" width="100" height="24" rx="6" fill="#ffffff"/><rect x="${x}" y="150" width="100" height="10" fill="#ffffff"/></g>`;
-scene(`<h2 id="t">Make a wish</h2><svg id="cake" viewBox="0 0 260 210">${half(30,'l')}${half(130,'r')}
-${[70,110,150,190].map(x=>`<g class="cd"><rect x="${x-4}" y="62" width="8" height="38" fill="#ff7fb3"/><path class="flame" d="M${x} 34Q${x+12} 52 ${x} 60Q${x-12} 52 ${x} 34" fill="#ffc75a"/></g>`).join('')}
-<rect x="10" y="190" width="240" height="8" rx="4" fill="#f0408a"/></svg><p id="p">Blow into your phone to put out the candles</p><button id="m">Start blowing</button><button id="tap" style="background:none;box-shadow:none;text-decoration:underline">Tap to blow instead</button>`);
-let stream,out=false,listening=false;
-const blow=()=>{if(out)return;out=true;stream&&stream.getTracks().forEach(t=>t.stop());play();
-s.querySelectorAll('.flame').forEach((f,i)=>wait(i*180,()=>{f.remove();tone(300-i*30,.15)}));
-$('#m').remove();$('#tap').remove();wait(1300,cut)};
-$('#tap').onclick=blow;
-$('#m').onclick=async()=>{if(listening)return;listening=true;mu.pause();try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
-if(out){stream.getTracks().forEach(t=>t.stop());return}
-const a=audio(),an=a.createAnalyser(),d=new Uint8Array(an.fftSize);a.createMediaStreamSource(stream).connect(an);let hits=0;$('#m').textContent='Blow now!';
-(function hear(){if(out)return;an.getByteTimeDomainData(d);const v=Math.sqrt(d.reduce((t,x)=>t+(x-128)**2,0)/d.length);hits=v>28?hits+1:0;hits>6?blow():requestAnimationFrame(hear)})()}catch(e){play();$('#p').textContent='Microphone is off. Use "Tap to blow instead".'}};
-function cut(){$('#t').textContent='Now cut the cake';$('#p').textContent='Swipe down through the middle';
-s.querySelectorAll('.cd').forEach(c=>c.style.display='none');
-const k=$('#cake');let y=null,done=false;
-k.onpointerdown=e=>{y=e.clientY;k.setPointerCapture(e.pointerId)};
-k.onpointermove=e=>{if(done||y===null||e.clientY-y<60)return;done=true;k.classList.add('cut');const r=k.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,100);
-$('#p').textContent='The first slice is yours';const b=document.createElement('button');b.textContent='Open your letter';b.onclick=letter;s.append(b)};
-k.onpointerup=()=>y=null}}
-
-function letter(){
-scene('<h2>A letter for you</h2><div class="letter pop"></div><button>One last surprise</button>');
-$('.letter').textContent=`Dear ${NAME},\n\n${MSG}`+(FROM?`\n\nWith love,\n${FROM}`:'');$('button').onclick=finale}
-
-function finale(){
-scene('<h1 class="pop">Happy Birthday<br><span></span></h1><button>Watch again</button>');$('span').textContent=NAME;
-let n=0;const fire=()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.4),70);boom()};fire();
-const t=setInterval(()=>{fire();if(++n>7)clearInterval(t)},450);
-$('button').onclick=()=>{clearInterval(t);aim()}}
-
-function maker(){
-scene('<h2>Make a surprise link</h2><input id="n" placeholder="Birthday person’s name" maxlength="30"><input id="f" placeholder="Your name" maxlength="30"><textarea id="m" rows="4" placeholder="Your message" maxlength="500"></textarea><button>Create link</button><p></p>');
-s.style.touchAction='auto';
-$('button').onclick=()=>{const n=$('#n').value.trim();if(!n){$('p').textContent='Add their name first.';return}
-const url=location.href.split(/[?#]/)[0]+'#'+new URLSearchParams({name:n,from:$('#f').value,message:$('#m').value});
-$('p').innerHTML='';const i=document.createElement('input');i.readOnly=true;i.value=url;$('p').append(i);i.select();navigator.clipboard?.writeText(url).then(()=>$('button').textContent='Link copied',()=>{})}}
-
-function welcome(){
-scene('<h1></h1><p>A birthday surprise is waiting for you</p><button class="beat">Tap to open \u{1F381}</button>');
-$('h1').textContent=NAME;$('button').onclick=()=>{audio();play();aim()}}
-mu.volume=.35;
-if(NAME){welcome();const first=s.firstElementChild;mu.play().then(()=>{sb.hidden=false;if(first.isConnected)aim()},()=>{})}else maker();
-</script></body></html>
+const $=id=>document.getElementById(id);
+$('create').onclick=async()=>{
+  const n=$('n').value.trim();
+  if(!n){$('note').textContent='Enter their name first.';return}
+  const theme=document.querySelector('input[name=t]:checked').value;
+  const c=$('c').value.trim();
+  if(theme==='golden'&&c&&!/^\d{3}$/.test(c)){$('note').textContent='The code must be 3 digits.';return}
+  const url=new URL('themes/'+theme,location.href);
+  const d={n,f:$('f').value.trim(),m:$('m').value.trim()};
+  if(theme==='cupid'){for(const k in d)if(!d[k])delete d[k]}
+  else{d.c=theme==='golden'?c:'';d.h=theme==='golden'?$('h').value.trim():''}
+  url.hash=new URLSearchParams(d);
+  $('link').value=url.href;$('link').hidden=false;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent('A surprise for you 🎁 '+url.href);
+  $('pv').href=url.href;$('share').hidden=false;
+  $('note').textContent='Your link is ready.';
+};
+const copy=async()=>{try{await navigator.clipboard.writeText($('link').value);return true}catch(e){$('link').select();return false}};
+$('copy').onclick=async()=>{$('note').textContent=await copy()?'Link copied.':'Press and hold the link to copy it.'};
+$('ig').onclick=async()=>{
+  if(navigator.share){try{await navigator.share({title:'A surprise for you 🎁',url:$('link').value})}catch(e){}return}
+  const ok=await copy();
+  $('note').textContent=ok?'Link copied. Paste it in your Instagram chat.':'Copy the link, then paste it in Instagram.';
+  window.open('https://www.instagram.com/direct/inbox/','_blank','noopener');
+};
+const lock=()=>$('lock').hidden=document.querySelector('input[name=t]:checked').value!=='golden';
+document.querySelectorAll('input[name=t]').forEach(r=>r.addEventListener('change',lock));lock();
+document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='link'){$('share').hidden=$('link').hidden=true;$('note').textContent=''}});
+</script>
+</body>
+</html>
