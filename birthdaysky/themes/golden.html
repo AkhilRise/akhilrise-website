@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A locked birthday surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 30%,#0f6b52,#032a20 75%);color:#fff6d8;font:400 17px Poppins,system-ui,sans-serif;text-align:center;overflow-x:hidden}
+section{display:none;min-height:100vh;min-height:100dvh;padding:36px 20px;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+section.on{display:flex;animation:in .9s ease}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.95)}}
+h1{font:700 clamp(32px,9vw,56px)/1.2 "Playfair Display",serif;color:#ffd978;text-shadow:0 0 28px #ffc44d66;overflow-wrap:anywhere}
+button{font:600 17px Poppins,system-ui;background:linear-gradient(#ffe9a6,#e3a92f);color:#2b1d00;border:0;border-radius:40px;padding:13px 32px;cursor:pointer}
+.dials{display:flex;gap:14px;padding:20px;border:3px solid #e3a92f;border-radius:24px;background:#021d16;box-shadow:0 0 50px #e3a92f55}
+.dial{display:flex;flex-direction:column;gap:10px;align-items:center}
+.dial button{padding:4px 18px}
+.dial b{font:700 52px "Playfair Display",serif;width:64px;background:#fff6d8;color:#032a20;border-radius:12px}
+.wrong{animation:no .4s}
+@keyframes no{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.card{position:relative;width:min(340px,100%);aspect-ratio:8/5;border-radius:20px;background:#fff6d8;color:#032a20;display:grid;place-items:center;padding:16px;font:700 26px "Playfair Display",serif;overflow:hidden;box-shadow:0 20px 50px #0009;overflow-wrap:anywhere}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .6s}
+.letter{width:min(440px,100%);background:#fff6d8;color:#14382d;border-radius:6px;border:2px solid #e3a92f;outline:8px solid #fff6d8;padding:26px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.bit{position:fixed;top:-20px;font-size:22px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<section id="lock">
+  <h1 id="hi"></h1>
+  <p id="hint"></p>
+  <div class="dials" id="dials"></div>
+  <button id="open">Unlock</button>
+</section>
+<section id="scratch">
+  <h1>Scratch the gold</h1>
+  <div class="card"><span id="secret"></span><canvas id="foil" width="340" height="213" tabindex="0" aria-label="Scratch card, press Enter to reveal"></canvas></div>
+  <button id="next" hidden>One last surprise</button>
+</section>
+<section id="end">
+  <h1 id="title"></h1>
+  <div class="letter" id="letter"></div>
+  <button id="again">Experience it again</button>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.hash.slice(1));
+const name=q.get('n'),from=q.get('f')||'',msg=q.get('m')||'May this be your brightest year yet.',code=q.get('c')||'';
+if(!name)location.replace('../');
+const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+function rain(k){for(let i=0;i<k;i++){const b=document.createElement('i');b.className='bit';b.textContent=['✨','🎉','💛','⭐'][i%4];b.style.left=Math.random()*95+'vw';b.style.animationDuration=2+Math.random()*3+'s';b.style.animationDelay=Math.random()+'s';document.body.append(b);setTimeout(()=>b.remove(),6500)}}
+let ac;
+function note(f,at=0,d=.25){try{ac=ac||new AudioContext();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+const vals=[0,0,0];
+vals.forEach((_,i)=>{const d=document.createElement('div');d.className='dial';const n=document.createElement('b');n.textContent=0;
+ const mk=(t,s,l)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',l+' digit '+(i+1));b.onclick=()=>{vals[i]=(vals[i]+s+10)%10;n.textContent=vals[i];note(600+vals[i]*40,0,.08)};return b};
+ d.append(mk('▲',1,'Raise'),n,mk('▼',-1,'Lower'));$('dials').append(d)});
+$('hi').textContent=name+', this is locked';
+$('hint').textContent=code?'Hint: '+(q.get('h')||'ask the person who sent this'):'Pick any three lucky numbers';
+$('open').onclick=()=>{
+ if(code&&vals.join('')!==code){const d=$('dials');d.classList.remove('wrong');void d.offsetWidth;d.classList.add('wrong');note(150);return}
+ [523,659,784].forEach((f,i)=>note(f,i*.15));rain(30);show('scratch')};
+
+const cv=$('foil'),x=cv.getContext('2d');
+const g=x.createLinearGradient(0,0,340,213);['#b8860b','#ffe9a6','#c99a22','#fff1bd','#a87708'].forEach((c,i)=>g.addColorStop(i/4,c));
+x.fillStyle=g;x.fillRect(0,0,340,213);x.fillStyle='#5a3f00';x.font='600 20px Poppins,sans-serif';x.textAlign='center';x.fillText('Scratch here',170,112);
+$('secret').textContent=name+', you are one in a million';
+let down=false,done=false;
+function reveal(){if(done)return;done=true;cv.style.opacity=0;$('next').hidden=false;rain(40);note(880,0,.6)}
+function rub(e){if(!down||done)return;const r=cv.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc((e.clientX-r.left)*340/r.width,(e.clientY-r.top)*213/r.height,24,0,7);x.fill()}
+function check(){down=false;const d=x.getImageData(0,0,340,213).data;let n=0,t=0;for(let i=3;i<d.length;i+=160){t++;if(!d[i])n++}if(n/t>.45)reveal()}
+cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);rub(e)};
+cv.onpointermove=rub;cv.onpointerup=check;cv.onpointercancel=check;
+cv.onkeydown=e=>{if(e.key==='Enter')reveal()};
+$('next').onclick=()=>{show('end');$('title').textContent='Happy Birthday, '+name+'!';
+ $('letter').textContent=msg+(from?'\n\nWith love,\n'+from:'');rain(120);
+ [392,392,440,392,523,494].forEach((f,i)=>note(f,i*.38,.4))};
+$('again').onclick=()=>location.reload();
+addEventListener('hashchange',()=>location.reload());
+show('lock');
+</script>
+</body>
+</html>
