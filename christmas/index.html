@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Santa's Secret Gift 🎄</title>
 <meta property="og:title" content="Santa has sent you something 🎅">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:400 16px Poppins,system-ui,sans-serif;color:#fff6e0;background:radial-gradient(circle at 50% 110%,#31508f,#101c46 50%,#040818);height:100dvh;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none}
@@ -30,8 +30,27 @@ input,textarea{background:#0b1433d9}
 .letter{background:linear-gradient(#fffaf0,#f3e3c3);font:600 21px/1.5 'Cormorant Garamond',serif;box-shadow:0 20px 60px #000b}
 #v{position:fixed;inset:0;margin:auto;width:100%;max-width:460px;height:100%;object-fit:cover;display:none}
 #app.film{background:linear-gradient(#0000 55%,#050a1cf2)}#app.film>div{margin-bottom:0}
+h1{font-family:'Playfair Display',serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#app{touch-action:pan-y}#app:has(#wish){touch-action:none}#wish{align-self:center;text-shadow:0 2px 10px #000}
+#gift{background:url(gift.jpg) center/cover}
+#tb{position:relative;height:min(430px,50dvh);aspect-ratio:507/760;margin:6px auto;touch-action:none}
+#tb>img:first-child{width:100%;height:100%;display:block}
+.deco{position:absolute;width:13%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 7px #ffd77a);pointer-events:none;animation:pop .4s}
+.deco.cap{width:34%;filter:drop-shadow(0 4px 6px #0008)}
+@keyframes pop{from{scale:2}}
+#tray{display:flex;gap:6px}#tray button{flex:1;padding:4px;border-radius:14px;background:#0b1433d9;margin:4px 0}#tray button.on{border:3px solid #ffd77a}
+#tray img{width:100%;height:42px;object-fit:contain;display:block}#tray span{font-size:12px}
+#ice{position:relative;border-radius:20px;overflow:hidden;border:2px solid #ffd77a;background:radial-gradient(circle at 50% 0,#1d4a3a,#07162b 75%);box-shadow:0 0 35px #ffd77a55}
+.lights{height:22px;background:radial-gradient(circle,#ffe9a8 0 3px,#ffb347aa 5px,#0000 10px) 0 0/32px 22px}
+.msg{padding:10px 20px 22px;font:600 17px/1.55 'Playfair Display',serif;color:#fff}.msg b,.msg em{display:block;font:40px 'Great Vibes',cursive;color:#ffd77a;margin:4px 0 10px}.msg em{font-size:32px;margin:12px 0 0}
+#pad{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s}
+h1.mc{font:54px/1.2 'Great Vibes',cursive;color:#ffe29a;text-shadow:0 0 24px #ffb347,0 3px 8px #000}
+h2{font:700 34px 'Playfair Display',serif;margin-bottom:12px;text-shadow:0 3px 10px #000;overflow-wrap:anywhere}
+.letter{background:#fffdf7;color:#3b0d16;font:600 18px/1.6 'Playfair Display',serif;text-align:center;max-height:none}.letter p{margin-bottom:12px}.letter em{font:34px 'Great Vibes',cursive;color:#a3152c}
 </style></head><body>
 <video id="v" src="santa.mp4" muted playsinline preload="auto"></video>
+<canvas id="sky"></canvas>
 <main id="app"></main><canvas id="fx"></canvas>
 <button id="mute" aria-label="Sound on or off">🔊</button>
 <audio id="song" src="music.mp3" loop></audio>
@@ -55,7 +74,7 @@ const music=()=>{const C=window.AudioContext||window.webkitAudioContext;ac=ac||n
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';muted?song.pause():music()};
 document.addEventListener('visibilitychange',()=>document.hidden?song.pause():ac&&music());
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function show(h){app.className='';const v=$('v');v.pause();v.style.display='none';v.onended=null;timers.forEach(clearTimeout);timers=[];N=[];app.innerHTML='<div>'+h+'</div>';app.scrollTop=0}
+function show(h){app.className='';app.onpointerdown=app.onpointerup=app.onpointercancel=null;$('sky').style.display='none';const v=$('v');v.pause();v.style.display='none';v.onended=null;timers.forEach(clearTimeout);timers=[];N=[];app.innerHTML='<div>'+h+'</div>';app.scrollTop=0}
 function stage(title,hint){show(`<h1>${title}</h1><p id="p">${hint}</p><canvas id="pad"></canvas><div id="act"></div>`);const c=$('pad'),r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;return[c,c.getContext('2d'),r.width,r.height]}
 const at=(c,e)=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function skip(f){later(()=>{if(!$('act').innerHTML){$('act').innerHTML='<button class="alt">Skip</button>';$('act').firstChild.onclick=f}},20000)}
@@ -71,80 +90,82 @@ if(v>=100){stop();const r=b.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.he
 b.onpointerup=b.onpointercancel=b.onpointerleave=stop;b.oncontextmenu=e=>e.preventDefault();
 }
 function tree(d){
-const[c,x,w,h]=stage('Light up the tree','Drag your finger across the tree');
-const m=w/2,half=y=>(y-25)/(h-75)*Math.min(w*.4,140);
-x.fillStyle='#6b3f1d';x.fillRect(m-16,h-52,32,45);
-for(let i=0;i<3;i++){const top=25+i*(h-75)*.24,bot=25+(h-75)*(.52+i*.24);x.fillStyle=['#2f8a57','#247349','#1b603c'][i];x.beginPath();x.moveTo(m,top);x.lineTo(m+half(bot),bot);x.lineTo(m-half(bot),bot);x.fill()}
-for(let k=0;k<1400;k++){const y=35+R()*(h-90),s=half(y)*(1+R()*.08),px=m+(R()*2-1)*s;x.strokeStyle=['#1f6b42','#2f8a57','#4aa06c','#dbeee6'][R()<.06?3:R()*3|0];x.lineWidth=1.5;x.beginPath();x.moveTo(px,y);x.lineTo(px+(px<m?-1:1)*(3+R()*8),y+3+R()*6);x.stroke()}
-let lights=[],done=false;
-const add=e=>{const[px,py]=at(c,e);if(done||py<40||py>h-55||Math.abs(px-m)>half(py)||lights.some(l=>Math.hypot(l[0]-px,l[1]-py)<20))return;
-lights.push([px,py]);const col=colors[lights.length%5];x.shadowColor=col;x.shadowBlur=16;dot(x,px,py,6,col);x.shadowBlur=0;bell(700+lights.length*40,.04);$('p').textContent=Math.min(lights.length,25)+' / 25 lights';
-if(lights.length>=25){done=true;x.font='44px serif';x.textAlign='center';x.fillText('⭐',m,38);$('p').textContent='Your tree is glowing ✨';next('Next surprise',()=>frost(d))}};
-c.onpointerdown=c.onpointermove=add;skip(()=>frost(d));
+show(`<h1>Decorate your tree</h1><p id="p">Pick an item, then tap the tree</p><div id="tb"><img src="tree.webp" alt="Christmas tree"></div><div id="tray"></div><div id="act"></div>`);
+const tb=$('tb'),left={cap:1,bulb:5,red:5,star:5,blue:5};let sel='bulb',n=0,cap=false,ready=false;
+for(const k in left){const b=document.createElement('button');b.id='k_'+k;b.innerHTML=`<img src="${k}.webp" alt="${k}"><span>${left[k]}</span>`;
+b.onclick=()=>{sel=k;[...$('tray').children].forEach(c=>c.className=c===b?'on':'');$('p').textContent=k=='cap'?'Tap the tree to crown it with the cap':'Now tap the tree'};$('tray').append(b)}
+$('k_bulb').className='on';
+tb.onpointerdown=e=>{const r=tb.getBoundingClientRect();let px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+if(!left[sel]){$('p').textContent='All used. Pick another item';return}
+if(sel!='cap'&&(py<.08||py>.92||Math.abs(px-.5)>py*.52)){$('p').textContent='Tap on the green branches';return}
+const i=document.createElement('img');i.src=sel+'.webp';i.className='deco '+sel;
+if(sel=='cap'){px=.54;py=.04;cap=true}
+i.style.left=px*100+'%';i.style.top=py*100+'%';tb.append(i);left[sel]--;if(sel!='cap')n++;
+$('k_'+sel).querySelector('span').textContent=left[sel];bell(700+n*45,.06);burst(r.left+px*r.width,r.top+py*r.height,12);
+$('p').textContent=!cap?'Don’t forget the cap for the top':n<8?`Beautiful! Add ${8-n} more`:'Looking wonderful ✨';
+if(cap&&n>=8&&!ready){ready=true;next('My tree is ready',()=>frost(d))}};
+skip(()=>frost(d));
 }
 function frost(d){
-const[c,x,w,h]=stage('A secret is frozen','Wipe the frosty window with your finger');
-c.style.borderRadius='18px';
-const u=document.createElement('canvas'),y=u.getContext('2d');u.width=w;u.height=h;
-const bg=y.createRadialGradient(w/2,h/2,0,w/2,h/2,h);bg.addColorStop(0,'#a5462a');bg.addColorStop(1,'#3a1220');y.fillStyle=bg;y.fillRect(0,0,w,h);
-const im=new Image();im.onload=()=>{const k=Math.max(w/im.width,h/im.height);y.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);y.fillStyle='#050a1c88';y.fillRect(0,0,w,h);text();c.style.background=`url(${u.toDataURL()}) center/100% 100%`};im.src='house.jpg';
-function text(){
-y.fillStyle='#ffd77a';y.textAlign='center';y.font="700 32px 'Cormorant Garamond',serif";
-['You are','someone\'s','favourite person ❤️'].forEach((s,i)=>y.fillText(s,w/2,h/2-40+i*44))}
-const ice=()=>{x.fillStyle='#cfe4f7';x.fillRect(0,0,w,h);for(let i=0;i<500;i++)dot(x,R()*w,R()*h,R()*3,'#fff9')};ice();
+show(`<h1>A secret is frozen</h1><p>Wipe the ice with your finger</p><div id="ice"><div class="lights"></div><div class="msg"><b></b><span>You carried more than anyone knows, and still you kept going.<br><br>In 2027, may your heart find peace, your hard work bloom, and your home stay healthy and full of laughter.<br><br>Your best chapter is still ahead. Believe in it.</span><em>Blessings, Santa</em></div><canvas id="pad"></canvas></div><div id="act"></div>`);
+$('ice').querySelector('b').textContent='Dear '+d.t+',';
+const c=$('pad'),x=c.getContext('2d'),w=c.width=c.offsetWidth,h=c.height=c.offsetHeight;
+x.fillStyle='#cfe4f7';x.fillRect(0,0,w,h);for(let i=0;i<700;i++)dot(x,R()*w,R()*h,R()*3,'#fff9');
+x.fillStyle='#31537a';x.textAlign='center';x.font='600 20px Poppins,sans-serif';x.fillText('❄ Rub here ❄',w/2,h/2);
 const cells=new Set();let done=false;
-const wipe=e=>{if(done)return;const[px,py]=at(c,e);x.globalCompositeOperation='destination-out';dot(x,px,py,30,'#000');
-for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=(px+i*20)/w*8|0,b=(py+j*20)/h*8|0;if(a>=0&&a<8&&b>=0&&b<8)cells.add(a+','+b)}
-if(cells.size>38){done=true;x.clearRect(0,0,w,h);next('Make a wish',()=>lantern(d))}};
+const wipe=e=>{if(done)return;const[px,py]=at(c,e);x.globalCompositeOperation='destination-out';dot(x,px,py,34,'#000');
+for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=(px+i*22)/w*8|0,b=(py+j*22)/h*10|0;if(a>=0&&a<8&&b>=0&&b<10)cells.add(a+','+b)}
+if(cells.size>44){done=true;c.style.opacity=0;c.style.pointerEvents='none';next('Make a wish',()=>lantern(d))}};
 c.onpointerdown=c.onpointermove=wipe;skip(()=>lantern(d));
 }
 function lantern(d){
-const[c,x,w,h]=stage('Send a wish to the sky','Close your eyes, make a wish, then swipe up');
-let y=h-70,start=null,fly=false,done=false;
-(function paint(){if(!c.isConnected)return;x.clearRect(0,0,w,h);
-if(fly&&y>-80){y-=1.8;if(R()<.3){const r=c.getBoundingClientRect();P.push({x:r.x+w/2+R()*20-10,y:r.y+y+50,a:0,b:0,l:30,c:'#ffb347'})}}
-const m=w/2+Math.sin(y/35)*14;x.shadowColor='#ffa33a';x.shadowBlur=45;const gr=x.createLinearGradient(0,y-50,0,y+45);gr.addColorStop(0,'#ff7a3d');gr.addColorStop(1,'#ffe08a');x.fillStyle=gr;
-x.beginPath();x.moveTo(m-38,y-45);x.quadraticCurveTo(m,y-70,m+38,y-45);x.lineTo(m+26,y+40);x.lineTo(m-26,y+40);x.fill();x.shadowBlur=0;
-if(fly&&y<=-80&&!done){done=true;$('p').textContent='Your wish reached the stars 🌠';next('Santa is here',()=>santa(d))}
+show(`<div id="wish"><h1>Send a wish to the sky</h1><p id="p">Close your eyes, make a wish,<br>then swipe up</p><div id="act"></div></div>`);
+const c=$('sky'),x=c.getContext('2d');c.style.display='block';c.width=W;c.height=H;
+const k0=Math.max(W/720,H/1270),mx=W/2+217*k0,my=H/2-484*k0;let t=0,fly=0,start=null,done=false;
+(function paint(now){if(!$('wish'))return;x.clearRect(0,0,W,H);
+
+if(fly&&now)t=Math.min(1,(now-fly)/5000);
+let px=W/2,py=H*.8,s=1.2;
+if(t>0){if(t<.65){const k=t/.65;px=W/2+(mx-W/2)*k+Math.sin(k*9)*18*(1-k);py=H*.8+(my-H*.8)*k;s=1.2-k*.6}else{const k=(t-.65)/.35;px=mx+W*.3*k;py=my-(my+90)*k;s=.6-k*.3}
+P.push({x:px+R()*16-8,y:py+40*s,a:0,b:0,l:25,c:'#ffb347'})}
+x.save();x.translate(px,py);x.scale(s,s);x.shadowColor='#ffa33a';x.shadowBlur=50;const g2=x.createLinearGradient(0,-55,0,45);g2.addColorStop(0,'#ff6a2b');g2.addColorStop(1,'#ffe59a');x.fillStyle=g2;
+x.beginPath();x.moveTo(-40,-35);x.quadraticCurveTo(0,-75,40,-35);x.lineTo(26,42);x.lineTo(-26,42);x.fill();x.shadowBlur=0;x.fillStyle='#8a3a12';x.fillRect(-27,40,54,5);x.restore();
+if(t>=1&&!done){done=true;$('p').textContent='Your wish reached the stars 🌠';next('Santa is here',()=>santa(d))}
 requestAnimationFrame(paint)})();
-c.onpointerdown=e=>{start=e.clientY;c.setPointerCapture(e.pointerId)};
-c.onpointerup=e=>{if(!fly&&start!==null&&start-e.clientY>40){fly=true;chord()}};
+app.onpointerdown=e=>start=e.clientY;
+app.onpointerup=app.onpointercancel=e=>{if($('wish')&&!fly&&start!==null&&start-e.clientY>30){fly=performance.now();chord()}};
 skip(()=>santa(d));
 }
 function santa(d){
 show('<h1 id="h"></h1><div id="act"></div>');app.className='film';$('h').textContent=d.t+', this one is for you';
-const v=$('v');v.style.display='block';v.currentTime=0;chord();later(chord,2500);
-const take=()=>{if($('act').innerHTML)return;next('Open the gift',()=>finale(d))};
-v.onended=take;v.onerror=take;v.play().catch(take);later(take,7000);
+const v=$('v');v.style.display='block';v.currentTime=0;v.play().catch(()=>{});chord();
+later(()=>next('Open the gift',()=>finale(d)),1500);
 }
 function finale(d){
-show('<p>Look up ✨</p>');
-const o=document.createElement('canvas'),c=o.getContext('2d');o.width=W;o.height=H;
-const lines=['Merry','Christmas',d.t],max=Math.min(W*.9,520);c.textAlign='center';c.fillStyle='#fff';
-lines.forEach((s,i)=>{let f=Math.min(80,H/8);c.font=`800 ${f}px Poppins,sans-serif`;f*=Math.min(1,max/c.measureText(s).width);c.font=`800 ${f}px Poppins,sans-serif`;c.fillText(s,W/2,H*.32+i*Math.min(95,H/7))});
-const px=c.getImageData(0,0,W,H).data;
-for(let y=0;y<H;y+=5)for(let x=0;x<W;x+=5)if(px[(y*W+x)*4+3]>128)N.push({x:R()*W,y:R()*H,tx:x,ty:y,c:i(y)});
-function i(y){return y>H*.32+Math.min(95,H/7)*1.3?'#ff7a8c':'#ffd77a'}
-chord();let n=0;(function fire(){burst(R()*W,R()*H*.7,50);if(++n<20)later(fire,400)})();
-later(()=>letter(d),7500);
-}
-function letter(d){
-show(`<h1>Your Christmas wish 💌</h1><div class="letter" id="l"></div><button id="r">Play again</button><button class="alt" id="n">Send your own wish</button>`);
-$('l').textContent=`Dear ${d.t},\n\n${d.m}\n\nWith love,\n${d.f}`;burst(W/2,H/4,120);
+show(`<h1 class="mc">Merry Christmas</h1><h2 id="nm"></h2><div class="letter" id="l"><p></p><p>Santa’s blessing for you: may 2027 bring you good health, true friends, brave new beginnings and a reason to smile every single day. 🌟</p><em></em></div><button id="r">Play again</button><button class="alt" id="n">Send your own wish</button>`);
+$('nm').textContent=d.t;$('l').querySelector('p').textContent=d.m;$('l').querySelector('em').textContent='With love, '+d.f;
+chord();let n=0;(function fire(){burst(R()*W,R()*H*.4,45);if(++n<8)later(fire,450)})();
 $('r').onclick=()=>intro(d);$('n').onclick=()=>location.hash='';
 }
-const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const DEF='Merry Christmas! May your year be full of joy ✨';
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const part=s=>encodeURIComponent(s).replace(/~/g,'%7E').replace(/%20/g,'_').replace(/[.!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
+const unpart=s=>decodeURIComponent(s.replace(/_/g,'%20'));
 function create(){
-show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Your message"></textarea><button id="go">Create link </button><p id="e"></p><div id="out"></div>`);
-$('go').onclick=()=>{const d={f:$('f').value.trim(),t:$('t').value.trim(),m:$('m').value.trim()||'Merry Christmas! May your year be full of joy ✨'};
-if(!d.f||!d.t){$('e').textContent='Please enter both names.';return}
-const url=location.href.split('#')[0]+'#w='+enc(d);$('e').textContent='Your link is ready!';
-$('out').innerHTML='<button id="wa">Send on WhatsApp</button><button class="alt" id="cp">Copy link</button><button class="alt" id="pv">Preview</button>';
-$('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('🎅 Santa has sent you something: '+url),'_blank');
-$('cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('cp').textContent='Copied ✅',()=>prompt('Copy this link',url));
-$('pv').onclick=()=>location.hash='w='+enc(d);$('out').scrollIntoView({behavior:'smooth'})};
+show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Your message (leave empty for a shorter link)"></textarea><button id="go">Create link</button><p id="e"></p><div id="out"></div>`);
+$('go').onclick=()=>{const f=$('f').value.trim().replace(/_/g,' '),t=$('t').value.trim().replace(/_/g,' '),m=$('m').value.trim().replace(/_/g,' ');
+if(!f||!t){$('e').textContent='Please enter both names.';return}
+const code=[f,t].concat(m?[m]:[]).map(part).join('~'),url=location.origin+location.pathname+'#'+code,text='🎅 Santa has sent you something: ';
+$('e').textContent='Your link is ready!';
+$('out').innerHTML='<button id="wa">Send on WhatsApp</button><button id="ig">Send on Instagram</button><button class="alt" id="cp">Copy link</button><button class="alt" id="pv">Preview</button>';
+const copy=()=>navigator.clipboard.writeText(url).catch(()=>prompt('Copy this link',url));
+$('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(text+url),'_blank');
+$('ig').onclick=()=>{if(navigator.share)navigator.share({text:text+url}).catch(()=>{});else{copy();$('e').textContent='Link copied. Paste it in your Instagram chat.';open('https://www.instagram.com/direct/inbox/','_blank')}};
+$('cp').onclick=()=>{copy();$('cp').textContent='Copied ✅'};
+$('pv').onclick=()=>location.hash=code;$('out').scrollIntoView({behavior:'smooth'})};
 }
-function route(){P=[];const m=location.hash.match(/^#w=(.+)/);if(m){try{const d=dec(m[1]);if(d.t&&d.f)return intro(d)}catch(e){}}create()}
+function route(){P=[];const s=location.hash.slice(1);let d;
+try{if(s.startsWith('w='))d=dec(s.slice(2));else if(s.includes('~')){const[f,t,m]=s.split('~').map(unpart);d={f,t,m}}}catch(e){}
+if(d&&d.t&&d.f){d.m=d.m||DEF;return intro(d)}create()}
 addEventListener('hashchange',route);route();
 </script></body></html>
