@@ -48,6 +48,8 @@ h1{font-family:'Playfair Display',serif}
 h1.mc{font:54px/1.2 'Great Vibes',cursive;color:#ffe29a;text-shadow:0 0 24px #ffb347,0 3px 8px #000}
 h2{font:700 34px 'Playfair Display',serif;margin-bottom:12px;text-shadow:0 3px 10px #000;overflow-wrap:anywhere}
 .letter{background:#fffdf7;color:#3b0d16;font:600 18px/1.6 'Playfair Display',serif;text-align:center;max-height:none}.letter p{margin-bottom:12px}.letter em{font:34px 'Great Vibes',cursive;color:#a3152c}
+#ch button{padding:8px 12px;margin-top:6px;font:400 13px Poppins,sans-serif;background:#0b1433d9;box-shadow:none}#ch button.on{border:2px solid #ffd77a}
+.letter{font-size:16px;padding:18px}
 </style></head><body>
 <video id="v" src="santa.mp4" muted playsinline preload="auto"></video>
 <canvas id="sky"></canvas>
@@ -107,7 +109,7 @@ if(cap&&n>=8&&!ready){ready=true;next('My tree is ready',()=>frost(d))}};
 skip(()=>frost(d));
 }
 function frost(d){
-show(`<h1>A secret is frozen</h1><p>Wipe the ice with your finger</p><div id="ice"><div class="lights"></div><div class="msg"><b></b><span>You carried more than anyone knows, and still you kept going.<br><br>In 2027, may your heart find peace, your hard work bloom, and your home stay healthy and full of laughter.<br><br>Your best chapter is still ahead. Believe in it.</span><em>Blessings, Santa</em></div><canvas id="pad"></canvas></div><div id="act"></div>`);
+show(`<h1>A secret is frozen</h1><p>Wipe the ice with your finger</p><div id="ice"><div class="lights"></div><div class="msg"><b></b><span>You carried more than anyone knows, and still you kept going.<br><br>In 2027, may your heart find peace, your hard work bloom, and your home stay healthy and full of laughter.</span><em>Blessings, Santa</em></div><canvas id="pad"></canvas></div><div id="act"></div>`);
 $('ice').querySelector('b').textContent='Dear '+d.t+',';
 const c=$('pad'),x=c.getContext('2d'),w=c.width=c.offsetWidth,h=c.height=c.offsetHeight;
 x.fillStyle='#cfe4f7';x.fillRect(0,0,w,h);for(let i=0;i<700;i++)dot(x,R()*w,R()*h,R()*3,'#fff9');
@@ -142,20 +144,21 @@ const v=$('v');v.style.display='block';v.currentTime=0;v.play().catch(()=>{});ch
 later(()=>next('Open the gift',()=>finale(d)),1500);
 }
 function finale(d){
-show(`<h1 class="mc">Merry Christmas</h1><h2 id="nm"></h2><div class="letter" id="l"><p></p><p>Santa’s blessing for you: may 2027 bring you good health, true friends, brave new beginnings and a reason to smile every single day. 🌟</p><em></em></div><button id="r">Play again</button><button class="alt" id="n">Send your own wish</button>`);
-$('nm').textContent=d.t;$('l').querySelector('p').textContent=d.m;$('l').querySelector('em').textContent='With love, '+d.f;
+show(`<h1 class="mc">Merry Christmas</h1><h2 id="nm"></h2><div class="letter" id="l"><p></p><p>Happy Merry Christmas, dear. Stay blessed and keep smiling. ✨</p><em></em></div><button id="r">Play again</button><button class="alt" id="n">Send your own wish</button>`);
+$('nm').textContent=d.t;const mp=$('l').querySelector('p');mp.textContent=d.m;mp.hidden=!d.m;$('l').querySelector('em').textContent='With love, '+d.f;
 chord();let n=0;(function fire(){burst(R()*W,R()*H*.4,45);if(++n<8)later(fire,450)})();
 $('r').onclick=()=>intro(d);$('n').onclick=()=>location.hash='';
 }
-const DEF='Merry Christmas! May your year be full of joy ✨';
+const WISH=['Happy Christmas, my friend! 🎄','You are close to my heart. Merry Christmas ❤️','Wishing you joy, peace and lots of smiles ✨'];
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 const part=s=>encodeURIComponent(s).replace(/~/g,'%7E').replace(/%20/g,'_').replace(/[.!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
 const unpart=s=>decodeURIComponent(s.replace(/_/g,'%20'));
 function create(){
-show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Your message (leave empty for a shorter link)"></textarea><button id="go">Create link</button><p id="e"></p><div id="out"></div>`);
+show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Type your message here"></textarea><div id="ch"></div><button id="go">Create link</button><p id="e"></p><div id="out"></div>`);
+WISH.forEach(w=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{$('m').value=w;$('out').innerHTML='';$('e').textContent='';[...$('ch').children].forEach(c=>c.className=c===b?'on':'')};$('ch').append(b)});
 $('go').onclick=()=>{const f=$('f').value.trim().replace(/_/g,' '),t=$('t').value.trim().replace(/_/g,' '),m=$('m').value.trim().replace(/_/g,' ');
 if(!f||!t){$('e').textContent='Please enter both names.';return}
-const code=[f,t].concat(m?[m]:[]).map(part).join('~'),url=location.origin+location.pathname+'#'+code,text='🎅 Santa has sent you something: ';
+const k=WISH.indexOf(m),code=[part(f),part(t)].concat(k>=0?['!'+(k+1)]:m?[part(m)]:[]).join('~'),url=location.origin+location.pathname+'#'+code,text='🎅 Santa has sent you something: ';
 $('e').textContent='Your link is ready!';
 $('out').innerHTML='<button id="wa">Send on WhatsApp</button><button id="ig">Send on Instagram</button><button class="alt" id="cp">Copy link</button><button class="alt" id="pv">Preview</button>';
 const copy=()=>navigator.clipboard.writeText(url).catch(()=>prompt('Copy this link',url));
@@ -165,7 +168,7 @@ $('cp').onclick=()=>{copy();$('cp').textContent='Copied ✅'};
 $('pv').onclick=()=>location.hash=code;$('out').scrollIntoView({behavior:'smooth'})};
 }
 function route(){P=[];const s=location.hash.slice(1);let d;
-try{if(s.startsWith('w='))d=dec(s.slice(2));else if(s.includes('~')){const[f,t,m]=s.split('~').map(unpart);d={f,t,m}}}catch(e){}
-if(d&&d.t&&d.f){d.m=d.m||DEF;return intro(d)}create()}
+try{if(s.startsWith('w='))d=dec(s.slice(2));else if(s.includes('~')){const[f,t,m='']=s.split('~'),k=/^!([1-3])$/.exec(m);d={f:unpart(f),t:unpart(t),m:k?WISH[k[1]-1]:unpart(m)}}}catch(e){}
+if(d&&d.t&&d.f){d.m=d.m||'';return intro(d)}create()}
 addEventListener('hashchange',route);route();
 </script></body></html>
