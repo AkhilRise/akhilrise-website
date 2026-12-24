@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Santa's Secret Gift 🎄</title>
+<meta property="og:title" content="Santa has sent you something 🎅">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px Poppins,system-ui,sans-serif;color:#fff6e0;background:radial-gradient(circle at 50% 110%,#31508f,#101c46 50%,#040818);height:100dvh;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#app{position:fixed;inset:0;display:flex;overflow:auto;padding:20px}
+#app>div{margin:auto;width:100%;max-width:380px;animation:in .7s}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.96)}}
+h1{font:700 36px/1.15 'Cormorant Garamond',serif;color:#ffd77a;text-shadow:0 0 20px #ffb34766;overflow-wrap:anywhere;margin-bottom:8px}
+p{margin:8px 0;min-height:24px;overflow-wrap:anywhere}
+input,textarea{width:100%;margin:5px 0;padding:13px;border-radius:12px;border:1px solid #ffd77a80;background:#ffffff14;color:#fff;font:inherit;user-select:text;-webkit-user-select:text}
+button{width:100%;margin-top:10px;padding:15px;border:0;border-radius:40px;background:#c81e36;color:#fff;font:600 17px Poppins,sans-serif;box-shadow:0 0 24px #ff4d6666}
+.alt{background:#ffffff1f;box-shadow:none}
+#pad{width:100%;height:min(360px,52dvh);touch-action:none;display:block}
+#gift{font-size:150px;background:none;box-shadow:none;touch-action:none;-webkit-touch-callout:none;line-height:1.3;filter:drop-shadow(0 0 30px #ffd77a99)}
+#bar{height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffd77a}
+.letter{background:#fff6e0;color:#4a1420;border:3px double #c81e36;border-radius:14px;padding:22px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:46dvh;overflow:auto;user-select:text}
+#mute{position:fixed;z-index:3;top:10px;right:10px;width:44px;height:44px;padding:0;margin:0;background:#0007}
+body{background:linear-gradient(#050a1ccc,#050a1c66 40%,#050a1cee),url(village.jpg) center/cover,#050a1c}
+h1{font-size:40px;color:#f6dc9c}
+button{background:linear-gradient(#c92a3c,#86101f);border:1px solid #f6dc9c99;box-shadow:0 10px 30px #0009}
+.alt{background:#0b1433cc}
+input,textarea{background:#0b1433d9}
+#gift{width:min(270px,72vw);aspect-ratio:1;padding:0;border-radius:50%;background:url(gift.jpg) center/cover;border:3px solid #f6dc9c;box-shadow:0 0 50px #ffcf6b88;margin:14px auto 22px;display:block}
+.letter{background:linear-gradient(#fffaf0,#f3e3c3);font:600 21px/1.5 'Cormorant Garamond',serif;box-shadow:0 20px 60px #000b}
+#v{position:fixed;inset:0;margin:auto;width:100%;max-width:460px;height:100%;object-fit:cover;display:none}
+#app.film{background:linear-gradient(#0000 55%,#050a1cf2)}#app.film>div{margin-bottom:0}
+</style></head><body>
+<video id="v" src="santa.mp4" muted playsinline preload="auto"></video>
+<main id="app"></main><canvas id="fx"></canvas>
+<button id="mute" aria-label="Sound on or off">🔊</button>
+<audio id="song" src="music.mp3" loop></audio>
+<script>
+const $=i=>document.getElementById(i),app=$('app'),fx=$('fx'),g=fx.getContext('2d'),R=Math.random;
+let W,H,P=[],N=[],timers=[],muted=false,ac;
+const size=()=>{W=fx.width=innerWidth;H=fx.height=innerHeight};size();addEventListener('resize',size);
+const snow=Array.from({length:70},()=>({x:R()*W,y:R()*H,r:R()*2+.6}));
+const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+(function draw(){
+g.clearRect(0,0,W,H);
+for(const s of snow){s.y+=s.r*.4;s.x+=Math.sin(s.y/40)*.3;if(s.y>H){s.y=0;s.x=R()*W}dot(g,s.x,s.y,s.r,'#fffc')}
+P=P.filter(p=>p.l-->0);for(const p of P){p.x+=p.a;p.y+=p.b;p.b+=.05;g.globalAlpha=Math.min(1,p.l/30);dot(g,p.x,p.y,2.5,p.c)}
+g.globalAlpha=1;for(const n of N){n.x+=(n.tx-n.x)*.05;n.y+=(n.ty-n.y)*.05;dot(g,n.x,n.y,2.2+R(),n.c)}
+requestAnimationFrame(draw)})();
+const colors=['#ffd77a','#ff5a6e','#fff','#7ee0a1','#8fc7ff'];
+function burst(x,y,n=60){const c=colors[R()*5|0];for(let i=0;i<n;i++){const a=R()*7,v=R()*6;P.push({x,y,a:Math.cos(a)*v,b:Math.sin(a)*v,l:50+R()*30,c})}}
+function bell(f,v=.08){if(muted||!ac)return;const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+.6)}
+const chord=()=>[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>bell(f),i*110));
+const music=()=>{const C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();ac.resume();if(!muted)song.play().catch(()=>{})},song=$('song');song.volume=.4;
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';muted?song.pause():music()};
+document.addEventListener('visibilitychange',()=>document.hidden?song.pause():ac&&music());
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function show(h){app.className='';const v=$('v');v.pause();v.style.display='none';v.onended=null;timers.forEach(clearTimeout);timers=[];N=[];app.innerHTML='<div>'+h+'</div>';app.scrollTop=0}
+function stage(title,hint){show(`<h1>${title}</h1><p id="p">${hint}</p><canvas id="pad"></canvas><div id="act"></div>`);const c=$('pad'),r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;return[c,c.getContext('2d'),r.width,r.height]}
+const at=(c,e)=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function skip(f){later(()=>{if(!$('act').innerHTML){$('act').innerHTML='<button class="alt">Skip</button>';$('act').firstChild.onclick=f}},20000)}
+function next(label,f){chord();burst(W/2,H/2,100);$('act').innerHTML=`<button>${label}</button>`;$('act').firstChild.onclick=f}
+
+function intro(d){
+show(`<h1 id="h"></h1><p>Press and hold the gift to untie it</p><button id="gift" aria-label="Hold to open"></button><div id="bar"><i id="fill"></i></div>`);
+$('h').textContent=d.t+', a gift from '+d.f;
+const b=$('gift');let v=0,t;
+const stop=()=>{clearInterval(t);t=0};
+b.onpointerdown=()=>{music();if(t||v>=100)return;t=setInterval(()=>{v+=3;$('fill').style.width=v+'%';b.style.transform=`rotate(${Math.sin(v)*v/12}deg) scale(${1+v/300})`;if(v%15==0)bell(500+v*8,.05);
+if(v>=100){stop();const r=b.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,160);burst(W/2,H/3,100);chord();later(()=>tree(d),1300)}},50)};
+b.onpointerup=b.onpointercancel=b.onpointerleave=stop;b.oncontextmenu=e=>e.preventDefault();
+}
+function tree(d){
+const[c,x,w,h]=stage('Light up the tree','Drag your finger across the tree');
+const m=w/2,half=y=>(y-25)/(h-75)*Math.min(w*.4,140);
+x.fillStyle='#6b3f1d';x.fillRect(m-16,h-52,32,45);
+for(let i=0;i<3;i++){const top=25+i*(h-75)*.24,bot=25+(h-75)*(.52+i*.24);x.fillStyle=['#2f8a57','#247349','#1b603c'][i];x.beginPath();x.moveTo(m,top);x.lineTo(m+half(bot),bot);x.lineTo(m-half(bot),bot);x.fill()}
+for(let k=0;k<1400;k++){const y=35+R()*(h-90),s=half(y)*(1+R()*.08),px=m+(R()*2-1)*s;x.strokeStyle=['#1f6b42','#2f8a57','#4aa06c','#dbeee6'][R()<.06?3:R()*3|0];x.lineWidth=1.5;x.beginPath();x.moveTo(px,y);x.lineTo(px+(px<m?-1:1)*(3+R()*8),y+3+R()*6);x.stroke()}
+let lights=[],done=false;
+const add=e=>{const[px,py]=at(c,e);if(done||py<40||py>h-55||Math.abs(px-m)>half(py)||lights.some(l=>Math.hypot(l[0]-px,l[1]-py)<20))return;
+lights.push([px,py]);const col=colors[lights.length%5];x.shadowColor=col;x.shadowBlur=16;dot(x,px,py,6,col);x.shadowBlur=0;bell(700+lights.length*40,.04);$('p').textContent=Math.min(lights.length,25)+' / 25 lights';
+if(lights.length>=25){done=true;x.font='44px serif';x.textAlign='center';x.fillText('⭐',m,38);$('p').textContent='Your tree is glowing ✨';next('Next surprise',()=>frost(d))}};
+c.onpointerdown=c.onpointermove=add;skip(()=>frost(d));
+}
+function frost(d){
+const[c,x,w,h]=stage('A secret is frozen','Wipe the frosty window with your finger');
+c.style.borderRadius='18px';
+const u=document.createElement('canvas'),y=u.getContext('2d');u.width=w;u.height=h;
+const bg=y.createRadialGradient(w/2,h/2,0,w/2,h/2,h);bg.addColorStop(0,'#a5462a');bg.addColorStop(1,'#3a1220');y.fillStyle=bg;y.fillRect(0,0,w,h);
+const im=new Image();im.onload=()=>{const k=Math.max(w/im.width,h/im.height);y.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);y.fillStyle='#050a1c88';y.fillRect(0,0,w,h);text();c.style.background=`url(${u.toDataURL()}) center/100% 100%`};im.src='house.jpg';
+function text(){
+y.fillStyle='#ffd77a';y.textAlign='center';y.font="700 32px 'Cormorant Garamond',serif";
+['You are','someone\'s','favourite person ❤️'].forEach((s,i)=>y.fillText(s,w/2,h/2-40+i*44))}
+const ice=()=>{x.fillStyle='#cfe4f7';x.fillRect(0,0,w,h);for(let i=0;i<500;i++)dot(x,R()*w,R()*h,R()*3,'#fff9')};ice();
+c.style.background='none';c.parentNode.style.position='relative';
+const under=hide.textContent;hide.remove();
+const cells=new Set();let done=false;
+const wipe=e=>{if(done)return;const[px,py]=at(c,e);x.globalCompositeOperation='destination-out';dot(x,px,py,30,'#000');
+for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=(px+i*20)/w*8|0,b=(py+j*20)/h*8|0;if(a>=0&&a<8&&b>=0&&b<8)cells.add(a+','+b)}
+if(cells.size>38){done=true;x.clearRect(0,0,w,h);next('Make a wish',()=>lantern(d))}};
+c.onpointerdown=c.onpointermove=wipe;skip(()=>lantern(d));
+}
+function lantern(d){
+const[c,x,w,h]=stage('Send a wish to the sky','Close your eyes, make a wish, then swipe up');
+let y=h-70,start=null,fly=false,done=false;
+(function paint(){if(!c.isConnected)return;x.clearRect(0,0,w,h);
+if(fly&&y>-80){y-=1.8;if(R()<.3){const r=c.getBoundingClientRect();P.push({x:r.x+w/2+R()*20-10,y:r.y+y+50,a:0,b:0,l:30,c:'#ffb347'})}}
+const m=w/2+Math.sin(y/35)*14;x.shadowColor='#ffa33a';x.shadowBlur=45;const gr=x.createLinearGradient(0,y-50,0,y+45);gr.addColorStop(0,'#ff7a3d');gr.addColorStop(1,'#ffe08a');x.fillStyle=gr;
+x.beginPath();x.moveTo(m-38,y-45);x.quadraticCurveTo(m,y-70,m+38,y-45);x.lineTo(m+26,y+40);x.lineTo(m-26,y+40);x.fill();x.shadowBlur=0;
+if(fly&&y<=-80&&!done){done=true;$('p').textContent='Your wish reached the stars 🌠';next('Santa is here',()=>santa(d))}
+requestAnimationFrame(paint)})();
+c.onpointerdown=e=>{start=e.clientY;c.setPointerCapture(e.pointerId)};
+c.onpointerup=e=>{if(!fly&&start!==null&&start-e.clientY>40){fly=true;chord()}};
+skip(()=>santa(d));
+}
+function santa(d){
+show('<h1 id="h"></h1><div id="act"></div>');app.className='film';$('h').textContent=d.t+', this one is for you';
+const v=$('v');v.style.display='block';v.currentTime=0;chord();later(chord,2500);
+const take=()=>{if($('act').innerHTML)return;next('Open the gift',()=>finale(d))};
+v.onended=take;v.onerror=take;v.play().catch(take);later(take,7000);
+}
+function finale(d){
+show('<p>Look up ✨</p>');
+const o=document.createElement('canvas'),c=o.getContext('2d');o.width=W;o.height=H;
+const lines=['Merry','Christmas',d.t],max=Math.min(W*.9,520);c.textAlign='center';c.fillStyle='#fff';
+lines.forEach((s,i)=>{let f=Math.min(80,H/8);c.font=`800 ${f}px Poppins,sans-serif`;f*=Math.min(1,max/c.measureText(s).width);c.font=`800 ${f}px Poppins,sans-serif`;c.fillText(s,W/2,H*.32+i*Math.min(95,H/7))});
+const px=c.getImageData(0,0,W,H).data;
+for(let y=0;y<H;y+=5)for(let x=0;x<W;x+=5)if(px[(y*W+x)*4+3]>128)N.push({x:R()*W,y:R()*H,tx:x,ty:y,c:i(y)});
+function i(y){return y>H*.32+Math.min(95,H/7)*1.3?'#ff7a8c':'#ffd77a'}
+chord();let n=0;(function fire(){burst(R()*W,R()*H*.7,50);if(++n<20)later(fire,400)})();
+later(()=>letter(d),7500);
+}
+function letter(d){
+show(`<h1>Your Christmas wish 💌</h1><div class="letter" id="l"></div><button id="r">Play again</button><button class="alt" id="n">Send your own wish</button>`);
+$('l').textContent=`Dear ${d.t},\n\n${d.m}\n\nWith love,\n${d.f}`;burst(W/2,H/4,120);
+$('r').onclick=()=>intro(d);$('n').onclick=()=>location.hash='';
+}
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+function create(){
+show(`<h1>Santa's Secret Gift</h1><p>Make a Christmas surprise for your friend</p><input id="f" maxlength="30" placeholder="Your name"><input id="t" maxlength="30" placeholder="Friend's name"><textarea id="m" rows="3" maxlength="300" placeholder="Your message"></textarea><button id="go">Create link </button><p id="e"></p><div id="out"></div>`);
+$('go').onclick=()=>{const d={f:$('f').value.trim(),t:$('t').value.trim(),m:$('m').value.trim()||'Merry Christmas! May your year be full of joy ✨'};
+if(!d.f||!d.t){$('e').textContent='Please enter both names.';return}
+const url=location.href.split('#')[0]+'#w='+enc(d);$('e').textContent='Your link is ready!';
+$('out').innerHTML='<button id="wa">Send on WhatsApp</button><button class="alt" id="cp">Copy link</button><button class="alt" id="pv">Preview</button>';
+$('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('🎅 Santa has sent you something: '+url),'_blank');
+$('cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('cp').textContent='Copied ✅',()=>prompt('Copy this link',url));
+$('pv').onclick=()=>location.hash='w='+enc(d);$('out').scrollIntoView({behavior:'smooth'})};
+}
+function route(){P=[];const m=location.hash.match(/^#w=(.+)/);if(m){try{const d=dec(m[1]);if(d.t&&d.f)return intro(d)}catch(e){}}create()}
+addEventListener('hashchange',route);route();
+</script></body></html>
