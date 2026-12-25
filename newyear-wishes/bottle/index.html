@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A bottle for you 🍾</title><link rel="icon" href="data:,"><meta property="og:title" content="A new surprise for you 🍾"><meta property="og:description" content="I made a new surprise for you. Tap to open it."><meta name="description" content="I made a new surprise for you. Tap to open it."><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;background:#04081c;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{position:relative;max-width:430px;margin:auto;padding:28px 20px}h1,h2,.paper{font-family:"Playfair Display",Georgia,serif;text-shadow:0 2px 16px #000}h1,h2{line-height:1.25;color:#ffeec2}
+#bottle{position:absolute;left:50%;top:44svh;width:118px;margin-left:-59px;overflow:visible;cursor:pointer;filter:drop-shadow(0 0 18px #7ff3ff) drop-shadow(0 0 45px #ffd36b88);animation:arrive 3s ease-out both,bob 2.6s 3s ease-in-out infinite}
+@keyframes arrive{from{transform:translate(90px,-60px) scale(.15) rotate(70deg);opacity:0}to{transform:rotate(14deg)}}@keyframes bob{0%,100%{transform:rotate(14deg)}50%{transform:translateY(16px) rotate(-10deg)}}
+#cork,#roll{transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .7s;transform-box:fill-box;transform-origin:center}
+#bottle.pop{animation:none;transform:scale(1.15);transition:transform .4s}.pop #cork{transform:translate(70px,-150px) rotate(220deg);opacity:0}.pop.out #roll{transform:translateY(-190px) scale(1.5) rotate(-8deg);opacity:0}
+.paper{margin:14px 0;padding:30px 24px;background:radial-gradient(#fbefcf,#e6cd95);color:#3a2410;text-shadow:none;font-size:20px;font-style:italic;line-height:1.7;border-radius:6px;border-block:10px solid #c9a566;box-shadow:0 0 60px #ffd36b77;white-space:pre-wrap;overflow-wrap:anywhere;transform-origin:top;animation:unroll 1s cubic-bezier(.3,.8,.3,1) both}@keyframes unroll{from{transform:scaleY(.04);opacity:0}}
+.btn{display:inline-block;margin:6px;padding:13px 25px;border:1px solid #ffe7a8;border-radius:40px;background:linear-gradient(135deg,#fff0c2,#c99a45);color:#1d1207;font:600 14px Inter,sans-serif;text-decoration:none;box-shadow:0 0 24px #ffc85a77}
+#hint{margin-top:62svh;text-shadow:0 2px 10px #000}input,textarea{width:100%;margin:5px 0;padding:13px;border-radius:14px;border:1px solid #9ee9ff55;background:#061230e0;color:#fff;font:inherit}
+#mute{position:fixed;top:12px;right:12px;z-index:2;background:#000a;border:1px solid #fff4;border-radius:30px;color:#fff;padding:8px 12px}
+</style></head><body><canvas id="c"></canvas><button id="mute">🔊</button><main>
+<section id="sea" hidden><h2 id="name"></h2><p>A bottle crossed the ocean of 2026 to find you.</p><svg id="bottle" viewBox="0 0 120 300" role="button" tabindex="0" aria-label="Open the bottle"><defs><linearGradient id="gl" x2="1" y2="0"><stop stop-color="#bff8ff" stop-opacity=".75"/><stop offset=".25" stop-color="#3fb8c4" stop-opacity=".3"/><stop offset=".75" stop-color="#1b7f93" stop-opacity=".3"/><stop offset="1" stop-color="#a6f3ff" stop-opacity=".7"/></linearGradient></defs>
+<g id="roll"><rect x="38" y="122" width="44" height="130" rx="10" fill="#f2dfb3"/><rect x="38" y="122" width="10" height="130" rx="5" fill="#d9bd85"/><rect x="36" y="178" width="48" height="12" fill="#a32638"/><circle cx="60" cy="184" r="10" fill="#c23549"/></g>
+<path d="M45 28h30v52c0 22 30 36 30 70v120q0 22-22 22H37q-22 0-22-22V150c0-34 30-48 30-70z" fill="url(#gl)" stroke="#d6fbff" stroke-width="2.5"/><path d="M27 150v112M36 122q4-10 12-16M51 34v42" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65" fill="none"/><rect x="42" y="24" width="36" height="12" rx="5" fill="#bff8ff" opacity=".8"/>
+<g id="cork"><rect x="47" y="4" width="26" height="28" rx="5" fill="#b9854c"/><path d="M50 12h9M62 20h8M52 25h6" stroke="#80552b" stroke-width="2"/></g></svg><p id="hint">Tap the bottle</p></section>
+<section id="letter" hidden><h2>Happy New Year 2027</h2><div class="paper" id="p1"></div><button class="btn" id="more">THERE’S SOMETHING ELSE INSIDE ✨</button></section>
+<section id="gift" hidden><h2 id="says"></h2><div class="paper" id="p2"></div><h2>“Wherever the tides of 2027 take you, may they always bring you home to happiness.”</h2><button class="btn" id="again">REPLAY</button><a class="btn" id="own" href="./">MAKE ONE</a></section>
+<section id="make" hidden><h1>Message in a Bottle 🍾</h1><input id="to" maxlength="30" placeholder="Their name"><input id="from" maxlength="30" placeholder="Your name"><textarea id="wish" rows="3" maxlength="220">May 2027 carry you gently towards everything you have been dreaming of.</textarea><textarea id="extra" rows="3" maxlength="220" placeholder="Your surprise (a secret, a memory, a thank you…)"></textarea><button class="btn" id="create">SEAL MY BOTTLE</button>
+<div id="ready" hidden><input id="url" readonly><p id="status"></p><button class="btn" id="copy">COPY LINK</button><button class="btn" id="wa">WHATSAPP</button><button class="btn" id="ig">INSTAGRAM</button><button class="btn" id="see">PREVIEW</button></div></section></main>
+<script>
+const $=i=>document.getElementById(i),show=i=>document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=i);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_");
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+let ac,quiet=false,data,link;
+function notes(list){if(quiet)return;try{ac=ac||new AudioContext();ac.resume();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
+$("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"🔇":"🔊"};
+const c=$("c"),x=c.getContext("2d");let W,H,S=[],glow=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();onresize=size;
+const stars=Array.from({length:140},()=>[Math.random(),Math.random()*.46,Math.random()*1.4+.3,Math.random()*7]);
+const oval=(a,b,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+(function draw(t){const h=H*.5,g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#030617");g.addColorStop(1,"#1d3a72");x.fillStyle=g;x.fillRect(0,0,W,h);
+for(const[a,b,r,p]of stars){x.globalAlpha=.4+.6*Math.sin(t/600+p)**2;oval(a*W,b*H,r,"#fff")}x.globalAlpha=1;
+const mx=W*.5,my=h-H*.11,m=x.createRadialGradient(mx,my,10,mx,my,150);m.addColorStop(0,"#fff6d6cc");m.addColorStop(1,"#fff6d600");x.fillStyle=m;x.fillRect(mx-150,my-150,300,300);oval(mx,my,34,"#fff5d0");
+const o=x.createLinearGradient(0,h,0,H);o.addColorStop(0,"#17336a");o.addColorStop(1,"#020615");x.fillStyle=o;x.fillRect(0,h,W,H-h);
+for(let i=0;i<34;i++){const k=(i/34)**1.7,y=h+k*(H-h),amp=1+k*13;x.strokeStyle=`rgba(120,190,255,${.1+k*.18})`;x.lineWidth=1+k*1.5;x.beginPath();for(let a=0;a<=W+20;a+=20)x.lineTo(a,y+Math.sin(a/(30+k*90)+t/(700-k*300)+i*2)*amp);x.stroke();
+const w=(16+k*150)*(.55+.45*Math.sin(t/260+i*5));x.fillStyle=`rgba(255,232,170,${.75-k*.45})`;x.fillRect(mx-w/2+Math.sin(t/500+i)*12*k,y,w,1.5+k*3)}
+glow=glow.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;x.globalAlpha=Math.min(1,p.life/40);x.shadowBlur=12;x.shadowColor="#ffd66e";oval(p.x,p.y,p.r,"#ffe9a8");x.shadowBlur=0;x.globalAlpha=1;return p.life>0});
+if(Math.random()<.15)glow.push({x:Math.random()*W,y:h+Math.random()*(H-h),vx:0,vy:-.3,r:1.5,life:120});
+requestAnimationFrame(draw)})(0);
+function burst(n){for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*6+1;glow.push({x:W/2,y:H*.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:Math.random()*2.5+.8,life:50+Math.random()*60})}}
+let sea;
+function waves(){if(sea||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5*(.35+.65*Math.sin(Math.PI*i/d.length*2)**2)}sea=ac.createBufferSource();sea.buffer=n;sea.loop=true;const g=ac.createGain();g.gain.value=.35;sea.connect(g).connect(ac.destination);sea.start()}
+$("mute").addEventListener("click",()=>{if(ac)quiet?ac.suspend():ac.resume()});
+let run=0;
+function start(){run++;$("name").textContent="For "+data.to;$("p1").textContent="Dear "+data.to+",\n\n"+data.wish;$("says").textContent="A surprise from "+data.from;$("p2").textContent=data.extra;$("bottle").setAttribute("class","");$("hint").hidden=false;show("sea")}
+function open(){const b=$("bottle"),me=run;if(b.classList.contains("pop"))return;notes([180,880]);waves();$("hint").hidden=true;b.classList.add("pop");burst(70);
+setTimeout(()=>{b.classList.add("out");notes([523,659,784,1047])},450);setTimeout(()=>{if(me==run){show("letter");burst(120)}},1300)}
+$("bottle").onclick=open;$("bottle").onkeydown=e=>{if(e.key=="Enter")open()};
+$("more").onclick=()=>{show("gift");notes([659,784,988,1319]);burst(220);scrollTo(0,0)};$("again").onclick=start;
+$("create").onclick=async()=>{const o={};for(const k of["to","from","wish","extra"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all four boxes.")}}
+$("create").disabled=true;link=location.href.split("#")[0]+"#d="+enc(o);
+try{const r=await fetch("/api/save",{method:"POST",body:JSON.stringify({url:link})});if(r.ok)link=(await r.json()).short||link}catch(e){}
+$("create").disabled=false;$("url").value=link;$("status").textContent=link.includes("/w/")?"Your short link is ready.":"Short link unavailable right now. This full link works too.";$("ready").hidden=false;$("ready").scrollIntoView()};
+$("wa").onclick=()=>location.href="https://wa.me/?text="+encodeURIComponent("I made a new surprise for you 🍾\nOpen it here: "+link);
+async function copy(){try{await navigator.clipboard.writeText(link);return true}catch(e){$("url").select();return document.execCommand("copy")}}
+$("copy").onclick=async()=>$("status").textContent=await copy()?"Link copied ✓":"Press and hold the link to copy it.";
+$("ig").onclick=async()=>{if(navigator.share){try{await navigator.share({text:"I made a new surprise for you 🍾",url:link});return}catch(e){if(e.name=="AbortError")return}}
+let ok=true;try{await navigator.clipboard.writeText("I made a new surprise for you 🍾\n"+link)}catch(e){ok=await copy()}$("status").textContent=ok?"Link copied. Paste it in your Instagram chat.":"Copy the link above and paste it in Instagram.";window.open("https://www.instagram.com/direct/inbox/","_blank")};
+$("see").onclick=()=>location.href=link;
+onhashchange=()=>location.reload();
+const h=location.hash;
+if(h=="#demo"){data={to:"Priya",from:"Akhil",wish:"May 2027 carry you gently towards everything you have been dreaming of.",extra:"Thank you for being my calm in every storm."};$("own").textContent="CREATE MINE";start()}
+else if(h.startsWith("#d=")){try{data=dec(h.slice(3));start()}catch(e){show("make")}}
+else show("make");
+</script></body></html>
