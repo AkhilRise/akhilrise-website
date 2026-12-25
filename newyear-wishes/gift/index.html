@@ -9,7 +9,7 @@ input,textarea{width:100%;margin:6px 0;padding:14px;border-radius:14px;border:1p
 #mute{position:fixed;top:12px;right:12px;z-index:2;background:#0008;border:1px solid #d4ac5c55;border-radius:30px;color:#fff;padding:8px 12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><canvas id="c"></canvas><button id="mute">🔊</button><main>
 <section id="make" hidden><p class="k">STYLE 01</p><h1>The Gift From You 🎁</h1><input id="to" maxlength="30" placeholder="Their name"><input id="from" maxlength="30" placeholder="Your name"><textarea id="wish" rows="3" maxlength="220">May 2027 bring you calm mornings, big wins and endless reasons to smile.</textarea><textarea id="extra" rows="3" maxlength="220" placeholder="Your surprise message (a secret, a memory, a thank you…)"></textarea><button class="btn" id="create">CREATE MY GIFT</button>
-<div id="ready" hidden><h2>Your gift is wrapped!</h2><button class="btn" id="wa">SEND ON WHATSAPP</button><button class="btn ghost" id="see">PREVIEW</button></div></section>
+<div id="ready" hidden><h2>Your gift is wrapped!</h2><input id="url" readonly aria-label="Your gift link"><p id="status"></p><button class="btn" id="copy">COPY LINK</button><button class="btn" id="wa">SEND ON WHATSAPP</button><button class="btn" id="ig">SEND ON INSTAGRAM</button><button class="btn ghost" id="see">PREVIEW</button></div></section>
 <section id="box" hidden><h2 id="line">Someone has prepared something special for you…</h2><p class="k" id="name"></p><br><br><svg class="gift" viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="v" x2="1" y2="1"><stop stop-color="#8e1f35"/><stop offset="1" stop-color="#2c0711"/></linearGradient><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff0c2"/><stop offset=".5" stop-color="#d4ac5c"/><stop offset="1" stop-color="#8c6a2c"/></linearGradient></defs><ellipse cx="120" cy="222" rx="92" ry="10" fill="#000" opacity=".6"/><g><rect x="48" y="118" width="144" height="102" rx="6" fill="url(#v)"/><rect class="rv" x="108" y="118" width="24" height="102" fill="url(#g)"/></g><g class="lid"><rect x="38" y="88" width="164" height="34" rx="6" fill="url(#v)" stroke="#d4ac5c" stroke-width="1.5"/><rect x="108" y="88" width="24" height="34" fill="url(#g)"/><g class="bow" fill="url(#g)"><path d="M120 88C96 40 52 52 66 76c8 14 34 14 54 12z"/><path d="M120 88c24-48 68-36 54-12-8 14-34 14-54 12z"/><path d="M116 86l-24 30 15-3 5 13 14-37zM124 86l24 30-15-3-5 13-14-37z"/><circle cx="120" cy="84" r="11"/></g></g></svg><br><br><button class="btn" id="open">OPEN YOUR GIFT</button></section>
 <section id="s1" hidden><p class="k">HAPPY NEW YEAR 2027</p><h1 class="who"></h1><div class="paper" id="p1"></div><button class="btn" id="more">ONE MORE SURPRISE ✨</button></section>
 <section id="s2" hidden><h2 id="says"></h2><div class="paper" id="p2"></div><h2>“You deserve all the happiness this world can offer. Happy New Year 2027!”</h2><button class="btn ghost" id="again">REPLAY</button><a class="btn" id="own" href="./">MAKE ONE FOR SOMEONE</a></section></main>
@@ -33,11 +33,15 @@ setTimeout(()=>{gift.classList.add("untie");notes([523,659,784])},1500);
 setTimeout(()=>{gift.classList.add("open");burst();notes([523,659,784,1047,1319])},2700);
 setTimeout(()=>show("s1"),4300)};
 $("more").onclick=()=>{show("s2");burst();notes([659,784,988,1319]);scrollTo(0,0)};$("again").onclick=start;
-$("create").onclick=async()=>{const o={};for(const k of["to","from","wish","extra"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all four boxes.")}}
+$("make").oninput=e=>{if(e.target.id!="url")$("ready").hidden=true};$("create").onclick=async()=>{const o={};for(const k of["to","from","wish","extra"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all four boxes.")}}
 $("create").disabled=true;link=location.href.split("#")[0]+"#d="+enc(o);
 try{const r=await fetch("/api/save",{method:"POST",body:JSON.stringify({url:link})});if(r.ok)link=(await r.json()).short||link}catch(e){}
-$("create").disabled=false;$("ready").hidden=false;$("ready").scrollIntoView()};
+$("create").disabled=false;$("url").value=link;$("status").textContent=link.includes("/w/")?"Your short link is ready.":"Short link unavailable right now. This full link works too.";$("ready").hidden=false;$("ready").scrollIntoView()};
 $("wa").onclick=()=>location.href="https://wa.me/?text="+encodeURIComponent("🎁 I have a New Year gift for you. Open it: "+link);
+async function copy(){try{await navigator.clipboard.writeText(link);return true}catch(e){$("url").select();return document.execCommand("copy")}}
+$("copy").onclick=async()=>$("status").textContent=await copy()?"Link copied ✓":"Press and hold the link to copy it.";
+$("ig").onclick=async()=>{if(navigator.share){try{await navigator.share({text:"🎁 I have a New Year gift for you. Open it:",url:link});return}catch(e){if(e.name=="AbortError")return}}
+const ok=await copy();$("status").textContent=ok?"Link copied. Paste it in your Instagram chat.":"Copy the link above and paste it in Instagram.";window.open("https://www.instagram.com/direct/inbox/","_blank")};
 $("see").onclick=()=>location.href=link;
 onhashchange=()=>location.reload();
 const h=location.hash;
