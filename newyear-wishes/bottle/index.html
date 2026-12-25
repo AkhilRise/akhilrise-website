@@ -1,12 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A bottle for you 🍾</title><link rel="icon" href="data:,"><meta property="og:title" content="A new surprise for you 🍾"><meta property="og:description" content="I made a new surprise for you. Tap to open it."><meta name="description" content="I made a new surprise for you. Tap to open it."><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;background:#04081c;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}body{margin:0;min-height:100svh;background:#04081c;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{position:relative;max-width:430px;margin:auto;padding:28px 20px}h1,h2,.paper{font-family:"Playfair Display",Georgia,serif;text-shadow:0 2px 16px #000}h1,h2{line-height:1.25;color:#ffeec2}
-#bottle{position:absolute;left:50%;top:21svh;width:min(64vw,250px,33svh);aspect-ratio:2/3;margin-left:calc(min(64vw,250px,33svh)/-2);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 22px #ffc14d99)}
-#bottle img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cork{transition:transform .6s cubic-bezier(.3,.8,.3,1),opacity .6s;transform-origin:60% 7%}
-#bottle.far{transform:translateY(5svh) scale(.42)}#bottle.far img{animation:bob 2.2s ease-in-out infinite}@keyframes bob{0%,100%{transform:rotate(-9deg)}50%{transform:translateY(22px) rotate(11deg)}}
-#bottle.shake img{animation:sh .12s linear 4}@keyframes sh{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
-#bottle.out{transform:scale(1.5);opacity:0;transition:.8s;filter:brightness(2.5)}
+#bottle{position:absolute;left:50%;top:21svh;width:min(64vw,250px,33svh);aspect-ratio:2/3;margin-left:calc(min(64vw,250px,33svh)/-2);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);touch-action:manipulation;outline:0}
+#bottle:focus-visible{outline:2px solid #ffe7a8;border-radius:24px}#bottle::before{content:"";position:absolute;inset:0 -14%;background:radial-gradient(closest-side,#ffc14d66,#ffc14d00)}
+#art{position:absolute;inset:0}#art img[src="bottle.webp"]{-webkit-clip-path:inset(5.8% 0 0 0);clip-path:inset(5.8% 0 0 0)}
+#sea{position:fixed;inset:0;max-width:430px;margin:auto;padding:28px 20px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bottle img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cork{transition:transform .6s cubic-bezier(.3,.8,.3,1),opacity .6s,visibility .6s;transform-origin:60% 7%}
+#bottle.far{transform:translateY(5svh) scale(.42)}#bottle.far #art{animation:bob 2.2s ease-in-out infinite}@keyframes bob{0%,100%{transform:rotate(-9deg)}50%{transform:translateY(22px) rotate(11deg)}}
+#bottle.shake #art{animation:sh .12s linear 4}@keyframes sh{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#bottle.out{transform:scale(1.5);opacity:0;transition:.8s}
 #seal{display:none;position:absolute;left:45.5%;top:59.5%;width:86px;height:86px;margin:-43px;border:0;border-radius:50%;background:conic-gradient(#fff6c8 var(--p,0%),#ffffff40 0);-webkit-mask:radial-gradient(transparent 57%,#000 59%);mask:radial-gradient(transparent 57%,#000 59%);touch-action:none;cursor:pointer;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.15)}}#bottle.sealed #seal{display:block}
 #step{position:fixed;left:20px;right:20px;bottom:7svh}#hint{font:600 22px "Playfair Display",serif;color:#ffeec2;text-shadow:0 2px 10px #000;margin:0}#dots{letter-spacing:10px;color:#ffd66e;margin:6px 0}
 .paper{margin:14px 0;padding:30px 24px;background:radial-gradient(#fbefcf,#e6cd95);color:#3a2410;text-shadow:none;font-size:20px;font-style:italic;line-height:1.7;border-radius:6px;border-block:10px solid #c9a566;box-shadow:0 0 60px #ffd36b77;white-space:pre-wrap;overflow-wrap:anywhere;transform-origin:top;animation:unroll 1s cubic-bezier(.3,.8,.3,1) both}@keyframes unroll{from{transform:scaleY(.04);opacity:0}}
@@ -14,7 +17,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{po
 input,textarea{width:100%;margin:5px 0;padding:13px;border-radius:14px;border:1px solid #9ee9ff55;background:#061230e0;color:#fff;font:inherit}
 #mute{position:fixed;top:12px;right:12px;z-index:2;background:#000a;border:1px solid #fff4;border-radius:30px;color:#fff;padding:8px 12px}
 </style></head><body><canvas id="c"></canvas><button id="mute">🔊</button><main>
-<section id="sea" hidden><h2 id="name"></h2><p>A bottle crossed the ocean of 2026 to find you.</p><div id="bottle" role="button" tabindex="0" aria-label="Message bottle"><img src="bottle.webp" alt=""><img id="cork" src="cork.webp" alt=""><button id="seal" aria-label="Press and hold the heart seal"></button></div><div id="step"><p id="hint"></p><p id="dots"></p></div></section>
+<section id="sea" hidden><h2 id="name"></h2><p>A bottle crossed the ocean of 2026 to find you.</p><div id="bottle" role="button" tabindex="0" aria-label="Message bottle"><div id="art"><img src="bottle.webp" alt=""><img id="cork" src="cork.webp" alt=""></div><button id="seal" aria-label="Press and hold the heart seal"></button></div><div id="step"><p id="hint"></p><p id="dots"></p></div></section>
 <section id="letter" hidden><h2>Happy New Year 2027</h2><div class="paper" id="p1"></div><button class="btn" id="more">THERE’S SOMETHING ELSE INSIDE ✨</button></section>
 <section id="gift" hidden><h2 id="says"></h2><div class="paper" id="p2"></div><h2>“Wherever the tides of 2027 take you, may they always bring you home to happiness.”</h2><button class="btn" id="again">REPLAY</button><a class="btn" id="own" href="./">MAKE ONE</a></section>
 <section id="make" hidden><h1>Message in a Bottle 🍾</h1><input id="to" maxlength="30" placeholder="Their name"><input id="from" maxlength="30" placeholder="Your name"><textarea id="wish" rows="3" maxlength="220">May 2027 carry you gently towards everything you have been dreaming of.</textarea><textarea id="extra" rows="3" maxlength="220" placeholder="Your surprise (a secret, a memory, a thank you…)"></textarea><button class="btn" id="create">SEAL MY BOTTLE</button>
@@ -27,16 +30,17 @@ let ac,quiet=false,data,link;
 function notes(list){if(quiet)return;try{ac=ac||new AudioContext();ac.resume();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
 $("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"🔇":"🔊"};
 const c=$("c"),x=c.getContext("2d");let W,H,S=[],glow=[];
-const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();onresize=size;
+const size=()=>{const d=Math.min(devicePixelRatio||1,1.25);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();onresize=size;
 const stars=Array.from({length:140},()=>[Math.random(),Math.random()*.46,Math.random()*1.4+.3,Math.random()*7]);
 const oval=(a,b,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const dot=document.createElement("canvas");dot.width=dot.height=32;{const q=dot.getContext("2d"),g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"#fff3c4");g.addColorStop(.25,"#ffe9a8");g.addColorStop(.45,"#ffd66e66");g.addColorStop(1,"#ffd66e00");q.fillStyle=g;q.fillRect(0,0,32,32)}
 (function draw(t){const h=H*.5,g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#030617");g.addColorStop(1,"#1d3a72");x.fillStyle=g;x.fillRect(0,0,W,h);
 for(const[a,b,r,p]of stars){x.globalAlpha=.4+.6*Math.sin(t/600+p)**2;oval(a*W,b*H,r,"#fff")}x.globalAlpha=1;
 const mx=W*.5,my=h-H*.11,m=x.createRadialGradient(mx,my,10,mx,my,150);m.addColorStop(0,"#fff6d6cc");m.addColorStop(1,"#fff6d600");x.fillStyle=m;x.fillRect(mx-150,my-150,300,300);oval(mx,my,34,"#fff5d0");
 const o=x.createLinearGradient(0,h,0,H);o.addColorStop(0,"#17336a");o.addColorStop(1,"#020615");x.fillStyle=o;x.fillRect(0,h,W,H-h);
 for(let i=0;i<34;i++){const k=(i/34)**1.7,y=h+k*(H-h),amp=1+k*13;x.strokeStyle=`rgba(120,190,255,${.1+k*.18})`;x.lineWidth=1+k*1.5;x.beginPath();for(let a=0;a<=W+20;a+=20)x.lineTo(a,y+Math.sin(a/(30+k*90)+t/(700-k*300)+i*2)*amp);x.stroke();
 const w=(16+k*150)*(.55+.45*Math.sin(t/260+i*5));x.fillStyle=`rgba(255,232,170,${.75-k*.45})`;x.fillRect(mx-w/2+Math.sin(t/500+i)*12*k,y,w,1.5+k*3)}
-glow=glow.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;x.globalAlpha=Math.min(1,p.life/40);x.shadowBlur=12;x.shadowColor="#ffd66e";oval(p.x,p.y,p.r,"#ffe9a8");x.shadowBlur=0;x.globalAlpha=1;return p.life>0});
+glow=glow.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;x.globalAlpha=Math.min(1,p.life/40);x.drawImage(dot,p.x-p.r*4,p.y-p.r*4,p.r*8,p.r*8);x.globalAlpha=1;return p.life>0});
 if(Math.random()<.15)glow.push({x:Math.random()*W,y:h+Math.random()*(H-h),vx:0,vy:-.3,r:1.5,life:120});
 requestAnimationFrame(draw)})(0);
 function burst(n){for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*6+1;glow.push({x:W/2,y:H*.55,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:Math.random()*2.5+.8,life:50+Math.random()*60})}}
@@ -50,7 +54,7 @@ function start(){run++;taps=0;stop();$("name").textContent="For "+data.to;$("p1"
 function tap(){if(stage==0){notes([392,523]);waves();burst(40);b.className="";step(1,"Got it! Tap 3 times to pull the cork")}
 else if(stage==1){taps++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");navigator.vibrate&&navigator.vibrate(40);
 if(taps<3){cork.style.transform=`translate(${taps*3}px,${-taps*9}px)`;notes([220+taps*110]);burst(12*taps);$("hint").textContent=["It’s moving… again!","One more pull!"][taps-1]}
-else{cork.style.transform="translate(90px,-200px) rotate(260deg)";cork.style.opacity=0;notes([150,900,1200]);burst(160);b.classList.add("sealed");step(2,"Press and hold the heart seal")}}}
+else{cork.style.transform="translate(90px,-200px) rotate(260deg)";cork.style.opacity=0;cork.style.visibility="hidden";notes([150,900,1200]);burst(160);b.classList.add("sealed");step(2,"Press and hold the heart seal")}}}
 function stop(){clearTimeout(hold);cancelAnimationFrame(raf);seal.style.setProperty("--p","0%")}
 function press(){if(stage!=2)return;stop();const t0=performance.now(),me=run;const fill=t=>{seal.style.setProperty("--p",Math.min(100,(t-t0)/9)+"%");raf=requestAnimationFrame(fill)};raf=requestAnimationFrame(fill);
 hold=setTimeout(()=>{stop();step(3,"Opening your letter…");notes([523,659,784,1047,1319]);burst(240);navigator.vibrate&&navigator.vibrate([60,40,90]);b.className="out";setTimeout(()=>{if(me==run)show("letter")},850)},900)}
