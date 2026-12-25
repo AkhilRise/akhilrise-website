@@ -21,7 +21,8 @@ input,textarea{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:1p
 <section id="make"><h2>Who is it for?</h2><input id="to" maxlength="40" placeholder="Their name"><input id="from" maxlength="40" placeholder="Your name">
 <h2 id="count"></h2><div class="quick"><p>Short on time? Fill all 12 in one tap. You can still change any letter.</p><button data-fill="0">💛 Heartfelt</button><button data-fill="1">✨ Cheerful</button></div><div id="letters"></div><button id="preview">PREVIEW THEIR EXPERIENCE</button></section>
 <section id="intro"><p>Someone has prepared something special for you…</p><h2 id="for"></h2><div class="env"><button id="seal">A</button></div><p>Press and hold the seal</p></section>
-<section id="vault"><h2 id="hello"></h2><p id="note">Your journey begins here.</p><div id="grid"></div><button data-go="make">← Edit letters</button></section>
+<section id="vault"><h2 id="hello"></h2><p id="note">Your journey begins here.</p><div id="grid"></div><div id="own"><p>Happy with it? Letters can’t be changed after you create the gift.</p><button id="create">CREATE MY 365-DAY GIFT</button><button data-go="make">← Edit letters</button></div></section>
+<section id="done"><div class="env"></div><h2>Your gift is ready!</h2><p>Your 365-day surprise is waiting to be shared.</p><input id="link" readonly><button id="wa">SHARE ON WHATSAPP</button><button id="copy">COPY LINK</button></section>
 <section id="letter"><h2 id="month"></h2><div id="paper"></div><button data-go="vault">BACK TO MY LETTERS</button></section>
 <script>
 const $=id=>document.getElementById(id),M="January February March April May June July August September October November December".split(" ");
@@ -53,11 +54,26 @@ t.rows=4;t.maxLength=1500;t.placeholder="Pick a style above, or write your own";
 document.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>M.forEach((m,i)=>{if(!d.l[i].trim()||W[i].includes(d.l[i]))put(i,W[i][b.dataset.fill])}));
 save();
 $("preview").onclick=()=>{if(!d.to.trim()||!d.from.trim()||d.l.some(x=>!x.trim()))return alert("Please add both names and all 12 letters.");$("for").textContent="Made especially for "+d.to;go("intro")};
-const unlocked=i=>Date.now()>=Date.UTC(2027,i,1)-19800000;
-function vault(){$("hello").textContent="Happy New Year 2027, "+d.to+"!";$("grid").textContent="";
-M.forEach((m,i)=>{const b=document.createElement("button"),o=i==0||unlocked(i);b.textContent=(o?"✉ ":"🔒 ")+m.slice(0,3);if(o)b.className="open";
-b.onclick=()=>{if(!o){const n=Math.ceil((Date.UTC(2027,i,1)-19800000-Date.now())/864e5);$("note").textContent="Something beautiful is waiting. "+m+" 1 opens in "+n+" days.";return}
-$("month").textContent=m;$("paper").textContent="Dear "+d.to+",\n\n"+d.l[i]+"\n\nWith love,\n"+d.from;go("letter")};$("grid").append(b)});go("vault")}
+const API="https://akhilrise-365-api.akhilriseofficial.workers.dev/api/gifts";
+let gift=null,skew=0;
+const opens=i=>Date.UTC(2027,i,1)-19800000;
+function vault(){const g=gift||d,now=Date.now()+skew,first=Math.ceil((opens(0)-now)/864e5);
+$("hello").textContent=(now<opens(0)?"Your 2027 gift, ":"Happy New Year 2027, ")+g.to+"!";$("grid").textContent="";$("own").hidden=!!gift;
+$("note").textContent=!gift?"Preview: this is how your gift will look.":first>0?"Your first letter opens on January 1. "+first+(first>1?" days":" day")+" to go.":"Your journey begins here.";
+M.forEach((m,i)=>{const b=document.createElement("button"),text=gift?gift.letters[i].text:i==0?d.l[0]:null,o=!!text;b.textContent=(o?"✉ ":"🔒 ")+m.slice(0,3);if(o)b.className="open";
+b.onclick=()=>{if(!o){const n=Math.ceil((opens(i)-Date.now()-skew)/864e5);if(n<=0)return location.reload();$("note").textContent="Something beautiful is waiting. "+m+" 1 opens in "+n+(n>1?" days.":" day.");return}
+$("month").textContent=m;$("paper").textContent="Dear "+g.to+",\n\n"+text+"\n\nWith love,\n"+g.from;go("letter")};$("grid").append(b)});go("vault")}
+$("create").onclick=async()=>{const b=$("create");b.disabled=true;b.textContent="Creating…";
+try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:d.to,from:d.from,letters:d.l})}),j=await r.json();if(!r.ok)throw Error(j.error);
+$("link").value=location.origin+location.pathname+"?g="+j.id;go("done")}
+catch(e){alert("Could not create the gift. "+(e.message||"Check your internet and try again."))}
+b.disabled=false;b.textContent="CREATE MY 365-DAY GIFT"};
+$("wa").onclick=()=>location.href="https://wa.me/?text="+encodeURIComponent("I created something special for you this New Year ❤️\nIt’s 12 little surprises waiting for you through 2027.\nOpen your gift: "+$("link").value);
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("link").value);$("copy").textContent="COPIED ✓"}catch(e){$("link").select()}};
+const gid=new URLSearchParams(location.search).get("g");
+if(gid){go("intro");$("for").textContent="Opening your gift…";$("seal").hidden=true;
+fetch(API+"/"+encodeURIComponent(gid)).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);gift=j;skew=j.now-Date.now();$("for").textContent="Made especially for "+j.to;$("seal").hidden=false})
+.catch(e=>{$("for").textContent=e.message.includes("ot found")?"This gift link isn’t valid.":"Couldn’t open the gift. Check your internet and refresh."})}
 let timer;const s=$("seal"),stop=()=>{clearTimeout(timer);s.classList.remove("hold")};
 s.onpointerdown=()=>{s.classList.add("hold");timer=setTimeout(()=>{stop();navigator.vibrate&&navigator.vibrate(60);vault()},1100)};
 s.onpointerup=s.onpointerleave=s.onpointercancel=stop;s.onclick=e=>{if(e.detail==0)vault()};s.oncontextmenu=e=>e.preventDefault();
