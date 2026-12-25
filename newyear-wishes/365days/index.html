@@ -1,25 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>365 Days, 12 Letters | AkhilRise</title><link rel="icon" href="/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=DM+Sans&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600;700&family=Lora:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 10%,#2b2115,#080706 65%);color:#f4ead7;font:16px/1.6 'DM Sans',sans-serif;text-align:center}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 10%,#2b2115,#080706 65%);color:#f4ead7;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
 canvas{position:fixed;inset:0;pointer-events:none}section{display:none;position:relative;max-width:430px;margin:auto;padding:40px 18px;animation:in .8s}section.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(16px)}}@keyframes float{50%{transform:translateY(-12px)}}
-h1,h2{font-family:'Cormorant Garamond',serif;color:#e6cb8f;line-height:1.15}h1{font-size:40px}
+h1,h2{font-family:'Playfair Display',Georgia,serif;color:#e6cb8f;line-height:1.15}h1{font-size:34px}.m{margin:18px 0;padding:14px;border:1px solid #c9a86133;border-radius:16px;text-align:left}.m b{display:block;color:#e6cb8f;font:600 20px 'Playfair Display',serif}.m button,.quick button{padding:8px 16px;margin:8px 8px 2px 0;background:none;border:1px solid #c9a86188;color:#e6cb8f;font-weight:600}.m button.sel{background:#e6cb8f;color:#17110a}
 button{font:inherit;border:0;border-radius:40px;padding:14px 26px;margin:8px;background:linear-gradient(135deg,#f1dca7,#b8924c);color:#17110a;font-weight:700}
 input,textarea{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:1px solid #c9a86155;background:#14110d;color:inherit;font:inherit}
 .env{position:relative;width:180px;height:120px;margin:34px auto;background:linear-gradient(#d9bd80,#9d7a3d);border-radius:8px;box-shadow:0 0 50px #c9a86155;animation:float 4s ease-in-out infinite}
 .env:before{content:"";position:absolute;inset:0;background:#e9d29c;clip-path:polygon(0 0,100% 0,50% 62%)}
-#seal{position:absolute;left:58px;top:42px;width:64px;height:64px;margin:0;padding:0;border-radius:50%;background:radial-gradient(#a8323a,#5c1018);color:#f1dca7;font:700 24px 'Cormorant Garamond';touch-action:none;user-select:none;transition:transform 1.1s}
+#seal{position:absolute;left:58px;top:42px;width:64px;height:64px;margin:0;padding:0;border-radius:50%;background:radial-gradient(#a8323a,#5c1018);color:#f1dca7;font:700 24px 'Playfair Display';touch-action:none;user-select:none;transition:transform 1.1s}
 #seal.hold{transform:scale(1.3) rotate(12deg)}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#grid button{margin:0;padding:22px 4px;border-radius:12px;background:#17130e;color:#a9987a;border:1px solid #c9a86133}
 #grid button.open{color:#17110a;background:linear-gradient(135deg,#f1dca7,#b8924c);box-shadow:0 0 24px #c9a86188}
-#paper{background:#f4ead7;color:#2a2118;padding:26px 20px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:500 21px/1.6 'Cormorant Garamond';text-align:left}
+#paper{background:#f4ead7;color:#2a2118;padding:26px 20px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 18px/1.8 Lora,Georgia,serif;text-align:left}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><canvas id="c"></canvas>
 <section class="on" id="home"><div class="env"></div><h1>365 DAYS.<br>12 LETTERS.<br>ONE SPECIAL PERSON.</h1><p>Some gifts are opened once. Some stay with you throughout the year.</p><button data-go="make">CREATE YOUR GIFT</button></section>
 <section id="make"><h2>Who is it for?</h2><input id="to" maxlength="40" placeholder="Their name"><input id="from" maxlength="40" placeholder="Your name">
-<h2 id="count"></h2><div id="letters"></div><button id="preview">PREVIEW THEIR EXPERIENCE</button></section>
+<h2 id="count"></h2><div class="quick"><p>Short on time? Fill all 12 in one tap. You can still change any letter.</p><button data-fill="0">💛 Heartfelt</button><button data-fill="1">✨ Cheerful</button></div><div id="letters"></div><button id="preview">PREVIEW THEIR EXPERIENCE</button></section>
 <section id="intro"><p>Someone has prepared something special for you…</p><h2 id="for"></h2><div class="env"><button id="seal">A</button></div><p>Press and hold the seal</p></section>
 <section id="vault"><h2 id="hello"></h2><p id="note">Your journey begins here.</p><div id="grid"></div><button data-go="make">← Edit letters</button></section>
 <section id="letter"><h2 id="month"></h2><div id="paper"></div><button data-go="vault">BACK TO MY LETTERS</button></section>
@@ -32,7 +32,25 @@ const save=()=>{try{localStorage.ar365=JSON.stringify(d)}catch(e){}$("count").te
 const go=id=>{document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));scrollTo(0,0)};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 for(const k of["to","from"]){$(k).value=d[k];$(k).oninput=e=>{d[k]=e.target.value;save()}}
-M.forEach((m,i)=>{const t=document.createElement("textarea");t.rows=3;t.maxLength=1500;t.placeholder=m+": "+H[i];t.value=d.l[i];t.oninput=()=>{d.l[i]=t.value;save()};$("letters").append(t)});
+const W=[
+["A new year is here, and I'm so glad you're in my life. I hope 2027 is as gentle and kind to you as you have been to me.","Happy New Year! New goals, new memories and plenty of reasons to laugh. Let's make 2027 your best one yet!"],
+["In case you forgot: you matter more than you know. My days are better simply because you exist.","Reminder: you're one of my favourite humans. No arguments accepted!"],
+["Whatever you're working towards, I believe in you, even on the days when you don't.","Go get it! Your dreams are waiting and I'm your loudest cheerleader."],
+["I wish you quiet mornings, happy surprises and a heart that feels light.","Sending you a month full of good food, good moods and silly smiles."],
+["Some moments with you stay with me forever. Thank you for being part of my favourite memories.","Remember all our random laughs? We clearly need more of them this month."],
+["If things feel heavy, rest, but don't give up. You don't have to carry it alone. I'm here.","Halfway through the year and you're still standing. That's a win. Keep going, champ!"],
+["You have a way of making people feel safe and seen. That is a rare and beautiful gift.","Official announcement: you're amazing, and your smile deserves an award."],
+["I hope every honest effort of yours turns into something you're proud of.","May this month bring you big wins, and may you remember who cheered first!"],
+["Thank you for listening, for staying and for being you. I'm more grateful than I usually say.","Thanks for tolerating my nonsense all these months. You're a true legend."],
+["Look how far you've come. You are stronger than the thoughts that tell you otherwise.","Tough times, meet your boss. You've got this, and you know it!"],
+["People come and go, but what we share feels like home. I never want to take it for granted.","Partners in fun, chaos and late replies. I wouldn't trade you for anyone."],
+["This is the last letter, but not the last time I'll choose you. Thank you for this year. May the next one hold everything your heart hopes for.","12 letters done, and you're still stuck with me! Here's to another year of laughs together."]];
+const boxes=[],mark=i=>boxes[i].b.forEach((b,j)=>b.classList.toggle("sel",d.l[i]===W[i][j]));
+const put=(i,v)=>{d.l[i]=boxes[i].t.value=v;mark(i);save()};
+M.forEach((m,i)=>{const box=document.createElement("div"),n=document.createElement("b"),t=document.createElement("textarea");box.className="m";n.textContent=m;box.append(n,H[i]);
+const btn=["Heartfelt","Cheerful","Write my own"].map((l,j)=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>{if(j<2)put(i,W[i][j]);else{if(W[i].includes(d.l[i]))put(i,"");t.focus()}};box.append(b);return b});
+t.rows=4;t.maxLength=1500;t.placeholder="Pick a style above, or write your own";t.value=d.l[i];t.oninput=()=>{d.l[i]=t.value;mark(i);save()};box.append(t);$("letters").append(box);boxes.push({t,b:btn.slice(0,2)});mark(i)});
+document.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>M.forEach((m,i)=>{if(!d.l[i].trim()||W[i].includes(d.l[i]))put(i,W[i][b.dataset.fill])}));
 save();
 $("preview").onclick=()=>{if(!d.to.trim()||!d.from.trim()||d.l.some(x=>!x.trim()))return alert("Please add both names and all 12 letters.");$("for").textContent="Made especially for "+d.to;go("intro")};
 const unlocked=i=>Date.now()>=Date.UTC(2027,i,1)-19800000;
