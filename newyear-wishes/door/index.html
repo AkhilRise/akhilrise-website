@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A door for you 🚪</title><link rel="icon" href="data:,"><meta property="og:title" content="A new surprise for you 🚪"><meta property="og:description" content="I made a new surprise for you. Tap to open it."><meta name="description" content="I made a new surprise for you. Tap to open it."><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#07050f;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
+#stage{position:relative;width:min(100vw,56.25svh);min-width:min(100vw,340px);height:100svh;margin:auto;overflow:hidden}
+#stage>section,video,#bg,canvas,#gates,#flash{position:absolute;inset:0;width:100%;height:100%}video,#bg{object-fit:cover}canvas,#gates,#flash{pointer-events:none}
+#bg{background:url(world.jpg) center/cover;transition:filter 1s}#bg.walk{animation:walk 5s ease-out both}@keyframes walk{from{transform:scale(1)}to{transform:scale(1.22)}}
+#gates i{position:absolute;top:0;bottom:0;width:50.3%;background:url(gate.jpg) 0 50%/200% 100%;transition:transform 1.1s cubic-bezier(.7,0,.2,1);box-shadow:0 0 60px 12px #ffcf6b}
+#gates i:first-child{left:0;transform:translateX(-112%)}#gates i:last-child{right:0;background-position:100% 50%;transform:translateX(112%)}#gates.shut i{transform:none}
+#flash{background:radial-gradient(circle,#fff,#ffd978 45%,transparent 75%);opacity:0;transition:opacity .7s}
+h1,h2,.say{font-family:"Playfair Display",Georgia,serif;line-height:1.3;text-shadow:0 2px 14px #000,0 0 30px #000}.say{font-size:21px;font-style:italic;overflow-wrap:anywhere}
+.shade{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 22px 7svh;background:linear-gradient(transparent 35%,#05030dee)}
+#world{justify-content:center;background:radial-gradient(circle,#05030d99,#05030d33);animation:rise 1s both}@keyframes rise{from{opacity:0;transform:scale(.6)}}
+#world svg{width:130px;height:130px;fill:none;stroke:#ffe7a8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ffcf5e) drop-shadow(0 0 26px #ffb02e);animation:bob 2.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px) scale(1.06)}}
+#title{font-size:40px;color:#ffe7a8;margin:14px 0}
+.btn{display:inline-block;margin:6px;padding:14px 26px;border:1px solid #ffe7a8;border-radius:40px;background:linear-gradient(135deg,#fff0c2,#c99a45);color:#1d1207;font:600 14px Inter,sans-serif;letter-spacing:1px;text-decoration:none;box-shadow:0 0 26px #ffc85a88}
+#make{overflow:auto;padding:30px 20px;background:linear-gradient(#05030dcc,#05030df2),url(poster.jpg) center/cover}
+input,textarea{width:100%;margin:5px 0;padding:13px;border-radius:14px;border:1px solid #ffe7a855;background:#0b0820dd;color:#fff;font:inherit}
+#mute{position:absolute;top:12px;right:12px;z-index:5;background:#000a;border:1px solid #fff4;border-radius:30px;color:#fff;padding:8px 12px}
+</style></head><body><div id="stage"><div id="bg"></div><video id="v" src="door.mp4" poster="poster.jpg" playsinline preload="auto"></video><canvas id="c"></canvas>
+<section id="intro" class="shade" hidden><h2 id="name"></h2><p class="say">“Behind this door is everything I wish for you in 2027.”</p><button class="btn" id="go">OPEN YOUR 2027</button></section>
+<section id="world" class="shade" hidden><svg id="icon" viewBox="0 0 48 48"></svg><h1 id="title"></h1><p class="say" id="text"></p></section>
+<section id="end" class="shade" hidden><h1 id="who"></h1><p class="say" id="msg"></p><p id="sign"></p><div><button class="btn" id="again">REPLAY</button><a class="btn" id="own" href="./">MAKE ONE</a></div></section>
+<section id="make" hidden><h1>The Door to Your New Year 🚪</h1><input id="to" maxlength="30" placeholder="Their name"><input id="from" maxlength="30" placeholder="Your name"><textarea id="last" rows="3" maxlength="220">I hope every beautiful thing behind this door finds its way into your life.</textarea><button class="btn" id="create">CREATE MY DOOR</button>
+<div id="ready" hidden><input id="url" readonly><p id="status"></p><button class="btn" id="copy">COPY LINK</button><button class="btn" id="wa">WHATSAPP</button><button class="btn" id="ig">INSTAGRAM</button><button class="btn" id="see">PREVIEW</button></div></section>
+<div id="gates"><i></i><i></i></div><div id="flash"></div><button id="mute">🔊</button></div>
+<script>
+const $=i=>document.getElementById(i),show=i=>document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=i);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_");
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+let ac,quiet=false,data,link;
+function notes(list){if(quiet)return;try{ac=ac||new AudioContext();ac.resume();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
+$("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"🔇":"🔊"};
+let run=0,mode="gold",P=[];
+$("mute").addEventListener("click",()=>$("v").muted=quiet);
+const W3=[["Happiness","May your days be full of laughter that comes easily.",'<circle cx="24" cy="24" r="10"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4M20 26q4 4 8 0"/>',"none","gold"],
+["Success","May every door you knock on open for you.",'<path d="M15 8h18v10a9 9 0 0 1-18 0zM15 12H8q0 9 8 10M33 12h7q0 9-8 10M24 27v8M16 42h16M19 35h10v7H19z"/>',"hue-rotate(-20deg) saturate(1.5)","rise"],
+["Good Health","May you feel strong, rested and full of life.",'<path d="M24 43V24M24 30C8 32 6 18 8 10c12 0 18 7 16 20zM24 24C22 10 30 5 42 5c2 12-4 20-18 19z"/>',"hue-rotate(75deg)","leaf"],
+["Love","May you be loved deeply, and always know it.",'<path d="M24 41C10 32 5 25 5 17a10 10 0 0 1 19-5 10 10 0 0 1 19 5c0 8-5 15-19 24z"/>',"hue-rotate(-75deg) saturate(1.4)","heart"],
+["Beautiful Memories","May 2027 give you moments you keep forever.",'<rect x="5" y="14" width="38" height="28" rx="4"/><path d="M16 14l4-7h8l4 7"/><circle cx="24" cy="28" r="8"/><path d="M38 4v6M35 7h6"/>',"hue-rotate(200deg)","orb"]];
+const c=$("c"),x=c.getContext("2d"),v=$("v"),colors={gold:"#ffd66e",rise:"#fff1b0",leaf:"#8dffb0",heart:"#ff7fa6",orb:"#a9c6ff"};
+const size=()=>{c.width=c.clientWidth;c.height=c.clientHeight};size();onresize=size;
+function dust(any){const up=mode=="rise"||mode=="heart";return{x:Math.random()*c.width,y:any?Math.random()*c.height:up?c.height+20:-20,s:Math.random(),p:Math.random()*7}}
+(function draw(t){x.clearRect(0,0,c.width,c.height);x.fillStyle=colors[mode];x.shadowColor=colors[mode];x.shadowBlur=12;const up=mode=="rise"||mode=="heart";
+P.forEach((p,i)=>{p.y+=(up?-1:1)*(.4+p.s*(mode=="rise"?3:1.2));p.x+=Math.sin(t/700+p.p)*.6;if(p.y<-30||p.y>c.height+30)P[i]=p=dust();const r=2+p.s*3;x.globalAlpha=.5+.5*Math.sin(t/300+p.p)**2;
+if(mode=="heart"){x.font=r*4+"px serif";x.fillText("♥",p.x,p.y)}else{x.beginPath();if(mode=="leaf")x.ellipse(p.x,p.y,r*1.8,r*.7,p.p+t/900,0,7);else x.arc(p.x,p.y,mode=="orb"?r*2.6:r,0,7);x.fill()}});x.globalAlpha=1;requestAnimationFrame(draw)})(0);
+const scatter=m=>{mode=m;P=Array.from({length:55},()=>dust(true))};
+const view=id=>{show(id);v.hidden=id!="intro"&&id!=""};
+function reset(){run++;v.pause();v.currentTime=0;$("gates").classList.remove("shut");$("flash").style.opacity=0;scatter("gold");view("intro");$("name").textContent=data.to+",";}
+async function start(){const me=++run,wait=ms=>new Promise((r,j)=>setTimeout(()=>me==run?r():j(),ms));
+try{view("");v.muted=quiet;
+await new Promise(done=>{v.onended=v.onerror=done;Promise.resolve(v.play()).catch(()=>{v.muted=true;Promise.resolve(v.play()).catch(done)});setTimeout(done,10000)});if(me!=run)return;
+$("flash").style.opacity=1;await wait(600);view("none");$("flash").style.opacity=0;
+for(const[i,[title,text,icon,filter,m]]of W3.entries()){
+if(i){$("gates").classList.add("shut");notes([147,196,294]);await wait(1300);view("none")}
+$("bg").style.filter=filter;$("bg").classList.remove("walk");void $("bg").offsetWidth;$("bg").classList.add("walk");scatter(m);
+$("icon").innerHTML=icon;$("title").textContent=title;$("text").textContent=text;view("world");
+if(i){$("gates").classList.remove("shut")}notes([523,659,784,1047]);await wait(3800)}
+$("gates").classList.add("shut");notes([147,196,294]);await wait(1300);
+$("bg").style.filter="none";scatter("gold");$("who").textContent="Happy New Year 2027, "+data.to+"!";$("msg").textContent=data.last;$("sign").textContent="With love, "+data.from;view("end");$("gates").classList.remove("shut");notes([523,659,784,988,1319])}catch(e){if(e)console.error(e)}}
+$("go").onclick=()=>{notes([262]);start()};$("again").onclick=reset;
+$("create").onclick=async()=>{const o={};for(const k of["to","from","last"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all the boxes.")}}
+$("create").disabled=true;link=location.href.split("#")[0]+"#d="+enc(o);
+try{const r=await fetch("/api/save",{method:"POST",body:JSON.stringify({url:link})});if(r.ok)link=(await r.json()).short||link}catch(e){}
+$("create").disabled=false;$("url").value=link;$("status").textContent=link.includes("/w/")?"Your short link is ready.":"Short link unavailable right now. This full link works too.";$("ready").hidden=false;$("ready").scrollIntoView()};
+$("wa").onclick=()=>location.href="https://wa.me/?text="+encodeURIComponent("I made a new surprise for you 🚪\nOpen it here: "+link);
+async function copy(){try{await navigator.clipboard.writeText(link);return true}catch(e){$("url").select();return document.execCommand("copy")}}
+$("copy").onclick=async()=>$("status").textContent=await copy()?"Link copied ✓":"Press and hold the link to copy it.";
+$("ig").onclick=async()=>{if(navigator.share){try{await navigator.share({text:"I made a new surprise for you 🚪",url:link});return}catch(e){if(e.name=="AbortError")return}}
+let ok=true;try{await navigator.clipboard.writeText("I made a new surprise for you 🚪\n"+link)}catch(e){ok=await copy()}$("status").textContent=ok?"Link copied. Paste it in your Instagram chat.":"Copy the link above and paste it in Instagram.";window.open("https://www.instagram.com/direct/inbox/","_blank")};
+$("see").onclick=()=>location.href=link;
+onhashchange=()=>location.reload();
+const h=location.hash,make=()=>{v.hidden=true;show("make")};
+if(h=="#demo"){data={to:"Priya",from:"Akhil",last:"I hope every beautiful thing behind this door finds its way into your life."};$("own").textContent="CREATE MINE";reset()}
+else if(h.startsWith("#d=")){try{data=dec(h.slice(3));reset()}catch(e){make()}}
+else make();
+</script></body></html>
