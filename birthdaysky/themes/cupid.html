@@ -41,6 +41,7 @@ svg{overflow:visible}
 #meter{width:100%;height:22px;background:#fff;border:2px solid #f0408a;border-radius:20px;overflow:hidden}
 #fill{height:100%;width:0;background:linear-gradient(90deg,#ff85b8,#d81b70)}
 #hold{font-size:64px;width:140px;height:140px;border-radius:50%;padding:0;touch-action:none;-webkit-touch-callout:none}
+#balls .slot p{font-size:32px}
 </style></head><body>
 <main id="s"></main><canvas id="c"></canvas><button id="snd" hidden>Music off</button><audio id="song" src="song.mp3" loop preload="auto"></audio>
 <script>
@@ -95,7 +96,7 @@ scene(`<svg class="pop" width="90" viewBox="0 0 100 95"><path d="${heart}" fill=
 spell($('h1'),'Happy Birthday '+NAME+' 💖');hearts();$('button').onclick=balloons}
 
 function balloons(){
-const lines=['Tumhari smile meri favourite cheez hai 😊','Tum ho toh normal din bhi special lagta hai','Promise: har mushkil mein tumhare saath 🤝','Promise: tumhe kabhi akela feel nahi hone denge 💗'];
+const lines=['You','are','so','special 💗'];
 scene('<h2>Pop all four</h2><div id="balls"></div>');let left=4;
 ['#f0408a','#ff85b8','#d81b70','#ffa6c9'].forEach((c,i)=>{const d=document.createElement('div');d.className='slot';d.innerHTML=`<button class="ball" aria-label="Balloon ${i+1}" style="--c:${c};animation-delay:-${i*.7}s"></button>`;$('#balls').append(d);
 d.firstChild.onclick=()=>{const r=d.getBoundingClientRect();burst(r.x+r.width/2,r.y+80);boom();d.innerHTML='<p class="pop"></p>';d.firstChild.textContent=lines[i];
