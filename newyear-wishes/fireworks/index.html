@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fireworks for you 🎆</title><link rel="icon" href="data:,"><meta property="og:title" content="A new surprise for you 🎆"><meta property="og:description" content="I made a new surprise for you. Tap to open it."><meta name="description" content="I made a new surprise for you. Tap to open it."><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;background:#030615 url(sky.jpg) center/cover fixed;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;text-align:center}
+canvas,#flash{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#flash{opacity:0;mix-blend-mode:screen;transition:opacity .7s}
+main{position:relative;max-width:430px;margin:auto;padding:24px 20px}h1,#cap{font-family:"Playfair Display",Georgia,serif;text-shadow:0 2px 18px #000,0 0 30px #000}h1{line-height:1.25}
+#cap{position:fixed;left:20px;right:20px;bottom:17%;margin:auto;max-width:420px;font-size:23px;font-style:italic;opacity:0;transition:opacity 1.2s;overflow-wrap:anywhere}#cap.on{opacity:1}
+.btn{display:inline-block;margin:6px;padding:13px 24px;border:1px solid #e9cf91;border-radius:40px;background:linear-gradient(135deg,#fdebbb,#c89f50);color:#1d1207;font:600 14px Inter,sans-serif;text-decoration:none}
+input,textarea{width:100%;margin:5px 0;padding:13px;border-radius:14px;border:1px solid #ffffff44;background:#040a20cc;color:#fff;font:inherit}
+#intro{padding-top:22svh}#end{position:fixed;left:0;right:0;bottom:4%}#mute{position:fixed;top:12px;right:12px;z-index:2;background:#000a;border:1px solid #fff4;border-radius:30px;color:#fff;padding:8px 12px}
+</style></head><body><div id="flash"></div><canvas id="c"></canvas><button id="mute">🔊</button><p id="cap"></p><main>
+<section id="intro" hidden><h1>Tonight, these fireworks are not for everyone.<br>They’re for someone special.</h1><button class="btn" id="go">TAP TO LIGHT THE SKY</button></section>
+<section id="make" hidden><h1>The Firework That Knows Your Name 🎆</h1><input id="to" maxlength="16" placeholder="Their name"><input id="from" maxlength="30" placeholder="Your name"><textarea id="praise" maxlength="120" rows="2">You light up every room without even trying.</textarea><textarea id="wish" maxlength="140" rows="2">May 2027 give you everything your heart is quietly hoping for.</textarea><textarea id="last" maxlength="160" rows="2" placeholder="Your final emotional message"></textarea><button class="btn" id="create">CREATE MY FIREWORKS</button>
+<div id="ready" hidden><input id="url" readonly><p id="status"></p><button class="btn" id="copy">COPY LINK</button><button class="btn" id="wa">WHATSAPP</button><button class="btn" id="ig">INSTAGRAM</button><button class="btn" id="see">PREVIEW</button></div></section>
+<section id="end" hidden><button class="btn" id="again">REPLAY</button><a class="btn" id="own" href="./">MAKE ONE</a></section></main>
+<script>
+const $=i=>document.getElementById(i),show=i=>document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=i);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_");
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+let data,link,ac,quiet=false,run=0,P=[],R=[];
+const buf={},c=$("c"),x=c.getContext("2d");let W,H;
+const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();onresize=size;
+function audio(){if(!ac){ac=new AudioContext();for(const n of["boom1","boom2","boom3","finale","rumble"])fetch(n+".mp3").then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(a=>buf[n]=a).catch(()=>{})}ac.resume()}
+function play(n,vol=.8){if(quiet||!buf[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[n];s.playbackRate.value=.9+Math.random()*.2;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start()}
+$("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"🔇":"🔊";if(ac)quiet?ac.suspend():ac.resume()};
+const sprites={},HUES=[44,350,205,280,150,18];
+function sprite(h){if(!sprites[h]){const s=document.createElement("canvas");s.width=s.height=24;const g=s.getContext("2d"),r=g.createRadialGradient(12,12,0,12,12,12);r.addColorStop(0,"#fff");r.addColorStop(.22,`hsl(${h} 100% 68%)`);r.addColorStop(1,`hsla(${h},100%,50%,0)`);g.fillStyle=r;g.fillRect(0,0,24,24);sprites[h]=s}return sprites[h]}
+function flash(px,py,h){const f=$("flash");f.style.background=`radial-gradient(circle at ${px}px ${py}px,hsla(${h},100%,60%,.45),transparent 65%)`;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,120)}
+function peony(px,py,h){const k=Math.min(W,500)/100;for(let i=0;i<130;i++){const a=Math.random()*6.283,v=Math.sqrt(1-Math.random()**2)*k*(Math.random()<.15?.5:1);P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:i%9?h:44,t:0,life:65+Math.random()*45,s:9})}}
+function shape(px,py,pts,h,hold){for(const[tx,ty]of pts)P.push({x:px,y:py,px,py,tx,ty,h,t:0,hold,life:hold+90,s:7,vx:(Math.random()-.5),vy:0})}
+function rocket(px,py,fn,h=HUES[Math.random()*6|0],sound=true){R.push({x:px+(Math.random()-.5)*50,y:H,px,py,t:0,h,fn:()=>{fn(px,py,h);flash(px,py,h);if(sound)play("boom"+(1+Math.random()*3|0))}})}
+(function draw(){x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.24)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
+R=R.filter(r=>{const k=++r.t/55,e=1-(1-k)**2,ny=H+(r.py-H)*e;x.drawImage(sprite(44),r.x+(r.px-r.x)*k-5,ny-5,10,10);if(k>=1)r.fn();return k<1});
+P=P.filter(p=>{p.t++;if(p.tx!=null&&p.t<p.hold){const e=1-(1-Math.min(1,p.t/45))**3;p.x=p.px+(p.tx-p.px)*e;p.y=p.py+(p.ty-p.py)*e}else{p.vx*=.96;p.vy=p.vy*.96+.045;p.x+=p.vx;p.y+=p.vy}
+const left=p.life-p.t;x.globalAlpha=Math.max(0,Math.min(1,left/45))*(left<50||p.tx!=null?.55+Math.random()*.45:1);x.drawImage(sprite(p.h),p.x-p.s/2,p.y-p.s/2,p.s,p.s);return left>0});
+x.globalAlpha=1;requestAnimationFrame(draw)})();
+function words(text,cy,size){const o=document.createElement("canvas"),w=Math.round(Math.min(W,620)),h=Math.round(size*1.6);o.width=w;o.height=h;const g=o.getContext("2d",{willReadFrequently:true}),font=s=>`700 ${s}px "Playfair Display",Georgia,serif`;g.font=font(size);size=Math.min(size,size*w*.9/g.measureText(text).width);g.font=font(size);g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(text,w/2,h/2);
+const d=g.getImageData(0,0,w,h).data,step=Math.max(3,Math.round(size/17)),pts=[];for(let y=0;y<h;y+=step)for(let i=0;i<w;i+=step)if(d[(y*w+i)*4+3]>128)pts.push([(W-w)/2+i,cy-h/2+y]);return pts}
+const heart=(r,cy,n)=>Array.from({length:n},(_,i)=>{const t=i/n*6.283;return[W/2+r*16*Math.sin(t)**3,cy-r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
+const cap=t=>{const e=$("cap");e.classList.toggle("on",!!t);if(t)e.textContent=t};
+async function start(){audio();const me=++run;P=[];R=[];cap("");show("");
+const wait=async ms=>{await new Promise(r=>setTimeout(r,ms));if(me!=run)throw 0},volley=async(n,gap=450)=>{for(let i=0;i<n;i++){rocket(W*(.15+Math.random()*.7),H*(.14+Math.random()*.3),peony);await wait(gap)}};
+try{await document.fonts.load('700 60px "Playfair Display"').catch(()=>{});await wait(300);play("rumble",.6);await volley(4);await wait(900);
+rocket(W/2,H*.3,(a,b)=>shape(a,b,words(data.to,H*.3,110),44,230));await wait(5200);
+rocket(W/2,H*.3,(a,b)=>{shape(a,b,words("Happy New Year",H*.25,62),205,220);shape(a,b,words("2027",H*.38,100),44,220)});await wait(5200);
+for(const t of[data.praise,data.wish,data.last]){cap(t);await volley(5,800);await wait(1800);cap("");await wait(1100)}
+play("finale",1);await volley(9,230);await wait(900);const r=Math.min(W,H)/40,y=H*.34;
+rocket(W/2,y,(a,b)=>{shape(a,b,heart(r,y,170),350,420);shape(a,b,heart(r*.82,y,130),335,420)},350);await wait(1900);
+shape(W/2,y,words(data.to,y,58),44,330);cap("Happy New Year 2027 ❤ With love, "+data.from);await volley(6,600);show("end")}catch(e){if(e)console.error(e)}}
+$("go").onclick=$("again").onclick=start;
+$("create").onclick=async()=>{const o={};for(const k of["to","from","praise","wish","last"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all the boxes.")}}
+$("create").disabled=true;link=location.href.split("#")[0]+"#d="+enc(o);
+try{const r=await fetch("/api/save",{method:"POST",body:JSON.stringify({url:link})});if(r.ok)link=(await r.json()).short||link}catch(e){}
+$("create").disabled=false;$("url").value=link;$("status").textContent=link.includes("/w/")?"Your short link is ready.":"Short link unavailable right now. This full link works too.";$("ready").hidden=false;$("ready").scrollIntoView()};
+$("wa").onclick=()=>location.href="https://wa.me/?text="+encodeURIComponent("I made a new surprise for you 🎆\nOpen it here: "+link);
+async function copy(){try{await navigator.clipboard.writeText(link);return true}catch(e){$("url").select();return document.execCommand("copy")}}
+$("copy").onclick=async()=>$("status").textContent=await copy()?"Link copied ✓":"Press and hold the link to copy it.";
+$("ig").onclick=async()=>{if(navigator.share){try{await navigator.share({text:"I made a new surprise for you 🎆",url:link});return}catch(e){if(e.name=="AbortError")return}}
+let ok=true;try{await navigator.clipboard.writeText("I made a new surprise for you 🎆\n"+link)}catch(e){ok=await copy()}$("status").textContent=ok?"Link copied. Paste it in your Instagram chat.":"Copy the link above and paste it in Instagram.";window.open("https://www.instagram.com/direct/inbox/","_blank")};
+$("see").onclick=()=>location.href=link;
+onhashchange=()=>location.reload();
+const h=location.hash;
+if(h=="#demo"){data={to:"Priya",from:"Akhil",praise:"You light up every room without even trying.",wish:"May 2027 give you everything your heart is hoping for.",last:"Whatever the year brings, I’m glad it brings you."};$("own").textContent="CREATE MINE";show("intro")}
+else if(h.startsWith("#d=")){try{data=dec(h.slice(3));show("intro")}catch(e){show("make")}}
+else show("make");
+</script></body></html>
