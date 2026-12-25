@@ -18,34 +18,47 @@ const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
 let data,link,ac,quiet=false,run=0,P=[],R=[];
 const buf={},c=$("c"),x=c.getContext("2d");let W,H;
+const files={};for(const n of["boom1","boom2","boom3","finale","rumble"])files[n]=fetch(n+".mp3").then(r=>r.arrayBuffer()).catch(()=>null);
 const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();onresize=size;
-function audio(){if(!ac){ac=new AudioContext();for(const n of["boom1","boom2","boom3","finale","rumble"])fetch(n+".mp3").then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(a=>buf[n]=a).catch(()=>{})}ac.resume()}
+function audio(){if(!ac){ac=new AudioContext();for(const n in files)files[n].then(b=>b&&ac.decodeAudioData(b)).then(a=>a&&(buf[n]=a)).catch(()=>{})}ac.resume()}
 function play(n,vol=.8){if(quiet||!buf[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[n];s.playbackRate.value=.9+Math.random()*.2;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start()}
 $("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"🔇":"🔊";if(ac)quiet?ac.suspend():ac.resume()};
-const sprites={},HUES=[44,350,205,280,150,18];
-function sprite(h){if(!sprites[h]){const s=document.createElement("canvas");s.width=s.height=24;const g=s.getContext("2d"),r=g.createRadialGradient(12,12,0,12,12,12);r.addColorStop(0,"#fff");r.addColorStop(.22,`hsl(${h} 100% 68%)`);r.addColorStop(1,`hsla(${h},100%,50%,0)`);g.fillStyle=r;g.fillRect(0,0,24,24);sprites[h]=s}return sprites[h]}
-function flash(px,py,h){const f=$("flash");f.style.background=`radial-gradient(circle at ${px}px ${py}px,hsla(${h},100%,60%,.45),transparent 65%)`;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,120)}
-function peony(px,py,h){const k=Math.min(W,500)/100;for(let i=0;i<130;i++){const a=Math.random()*6.283,v=Math.sqrt(1-Math.random()**2)*k*(Math.random()<.15?.5:1);P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:i%9?h:44,t:0,life:65+Math.random()*45,s:9})}}
-function shape(px,py,pts,h,hold){for(const[tx,ty]of pts)P.push({x:px,y:py,px,py,tx,ty,h,t:0,hold,life:hold+90,s:7,vx:(Math.random()-.5),vy:0})}
-function rocket(px,py,fn,h=HUES[Math.random()*6|0],sound=true){R.push({x:px+(Math.random()-.5)*50,y:H,px,py,t:0,h,fn:()=>{fn(px,py,h);flash(px,py,h);if(sound)play("boom"+(1+Math.random()*3|0))}})}
-(function draw(){x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.24)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
-R=R.filter(r=>{const k=++r.t/55,e=1-(1-k)**2,ny=H+(r.py-H)*e;x.drawImage(sprite(44),r.x+(r.px-r.x)*k-5,ny-5,10,10);if(k>=1)r.fn();return k<1});
-P=P.filter(p=>{p.t++;if(p.tx!=null&&p.t<p.hold){const e=1-(1-Math.min(1,p.t/45))**3;p.x=p.px+(p.tx-p.px)*e;p.y=p.py+(p.ty-p.py)*e}else{p.vx*=.96;p.vy=p.vy*.96+.045;p.x+=p.vx;p.y+=p.vy}
-const left=p.life-p.t;x.globalAlpha=Math.max(0,Math.min(1,left/45))*(left<50||p.tx!=null?.55+Math.random()*.45:1);x.drawImage(sprite(p.h),p.x-p.s/2,p.y-p.s/2,p.s,p.s);return left>0});
-x.globalAlpha=1;requestAnimationFrame(draw)})();
-function words(text,cy,size){const o=document.createElement("canvas"),w=Math.round(Math.min(W,620)),h=Math.round(size*1.6);o.width=w;o.height=h;const g=o.getContext("2d",{willReadFrequently:true}),font=s=>`700 ${s}px "Playfair Display",Georgia,serif`;g.font=font(size);size=Math.min(size,size*w*.9/g.measureText(text).width);g.font=font(size);g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(text,w/2,h/2);
-const d=g.getImageData(0,0,w,h).data,step=Math.max(3,Math.round(size/17)),pts=[];for(let y=0;y<h;y+=step)for(let i=0;i<w;i+=step)if(d[(y*w+i)*4+3]>128)pts.push([(W-w)/2+i,cy-h/2+y]);return pts}
-const heart=(r,cy,n)=>Array.from({length:n},(_,i)=>{const t=i/n*6.283;return[W/2+r*16*Math.sin(t)**3,cy-r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
+function flash(px,py,h){const f=$("flash");f.style.transition="none";f.style.background=`radial-gradient(circle at ${px}px ${py}px,hsla(${h},100%,65%,.6),transparent 70%)`;f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition="opacity .5s";f.style.opacity=0})}
+const rnd=(a,b)=>a+Math.random()*(b-a),HUES=[42,350,200,285,140,18];
+function spark(px,py,vx,vy,h,life,l=68,w=2){if(P.length<1500)P.push({x:px,y:py,vx,vy,h,l,w,life,t:0})}
+function peony(px,py,h){const k=Math.min(W,500)/62,h2=HUES[Math.random()*6|0];for(let i=0;i<150;i++){const a=rnd(0,6.283),ring=i<45,v=k*(ring?rnd(.3,.55):Math.sqrt(1-Math.random()**2)*rnd(.85,1.05));spark(px,py,Math.cos(a)*v,Math.sin(a)*v,ring?h2:h,rnd(38,70))}spark(px,py,0,0,h,8,95,26)}
+function rocket(px,py,fn=peony,h=HUES[Math.random()*6|0]){R.push({x:px+rnd(-40,40),y:H,px,py,t:0,h,fn:()=>{fn(px,py,h);flash(px,py,h);play("boom"+(1+Math.random()*3|0))}})}
+let last=0;
+(function draw(now){const dt=Math.min(3,(now-last)/16.7||1);last=now;
+x.globalCompositeOperation="destination-out";x.fillStyle=`rgba(0,0,0,${1-.76**dt})`;x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";x.lineCap="round";
+const line=(a,b,c,d,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
+R=R.filter(r=>{r.t+=dt;const k=Math.min(1,r.t/30),e=1-(1-k)**2,nx=r.x+(r.px-r.x)*k,ny=H+(r.py-H)*e,ox=r.ox??r.x,oy=r.oy??H;line(ox,oy,nx,ny,"#ffd98a",2.5);spark(nx,ny,rnd(-.6,.6),rnd(0,1.5),40,16,70,1.2);r.ox=nx;r.oy=ny;if(k>=1)r.fn();return k<1});
+P=P.filter(p=>{p.t+=dt;const ox=p.x,oy=p.y,f=.945**dt;p.vx*=f;p.vy=p.vy*f+.085*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const left=1-p.t/p.life;if(left<=0)return false;
+if(left>.35||Math.random()>.45)line(ox,oy,p.x+.1,p.y,`hsla(${p.h},100%,${p.t<6?92:p.l}%,${Math.min(1,left*2)})`,p.w);return true});
+requestAnimationFrame(draw)})(0);
+let names=[];
+function clearText(){names.forEach(n=>{clearInterval(n.timer);n.el.remove()});names=[]}
+// Burning-gold lettering with live sparks falling from it
+function words(text,cy,size,ms){const d=Math.min(devicePixelRatio||1,2),w=Math.min(W,620),h=size*2,o=document.createElement("canvas");o.width=w*d;o.height=h*d;const g=o.getContext("2d",{willReadFrequently:true});g.scale(d,d);
+const font=s=>`700 ${s}px "Playfair Display",Georgia,serif`;g.font=font(size);size=Math.min(size,size*w*.86/g.measureText(text).width);g.font=font(size);g.textAlign="center";g.textBaseline="middle";
+const gr=g.createLinearGradient(0,h/2-size/2,0,h/2+size/2);gr.addColorStop(0,"#fffdf0");gr.addColorStop(.5,"#ffd36b");gr.addColorStop(1,"#ff8a2a");g.fillStyle=gr;g.shadowColor="#ff9d2e";for(const b of[40,16,4]){g.shadowBlur=b*d;g.fillText(text,w/2,h/2)}
+const px=g.getImageData(0,0,o.width,o.height).data,pts=[];for(let j=0;j<o.height;j+=4*d)for(let i=0;i<o.width;i+=4*d)if(px[(j*o.width+i)*4+3]>240)pts.push([(W-w)/2+i/d,cy-h/2+j/d]);
+o.style.cssText=`position:fixed;left:${(W-w)/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;pointer-events:none;transition:opacity .5s`;document.body.append(o);
+o.animate?.([{transform:"scale(.2)",opacity:0,filter:"brightness(4)"},{transform:"scale(1.08)",opacity:1,filter:"brightness(2.2)",offset:.6},{transform:"scale(1)",filter:"brightness(1)"}],{duration:550,easing:"ease-out"});
+const any=()=>pts[Math.random()*pts.length|0]||[W/2,cy];
+for(let i=0;i<220;i++){const[a,b]=any();spark(a,b,(a-W/2)/w*14+rnd(-3,3),(b-cy)/size*5+rnd(-4,2),42,rnd(22,50))}
+const n={el:o,timer:setInterval(()=>{for(let i=0;i<7;i++){const[a,b]=any();spark(a,b,rnd(-.7,.7),rnd(-.8,.6),45,rnd(14,34),88,1.6)}},60)};names.push(n);
+if(ms)setTimeout(()=>{clearInterval(n.timer);o.style.opacity=0},ms)}
+function heart(px,py){for(const[s,h]of[[1,348],[.8,330]]){const k=Math.min(W,H)/520*s;for(let i=0;i<130;i++){const t=i/130*6.283;spark(px,py,k*16*Math.sin(t)**3*.62,-k*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.62,h,rnd(105,135),66,3)}}}
 const cap=t=>{const e=$("cap");e.classList.toggle("on",!!t);if(t)e.textContent=t};
-async function start(){audio();const me=++run;P=[];R=[];cap("");show("");
-const wait=async ms=>{await new Promise(r=>setTimeout(r,ms));if(me!=run)throw 0},volley=async(n,gap=450)=>{for(let i=0;i<n;i++){rocket(W*(.15+Math.random()*.7),H*(.14+Math.random()*.3),peony);await wait(gap)}};
-try{await document.fonts.load('700 60px "Playfair Display"').catch(()=>{});await wait(300);play("rumble",.6);await volley(4);await wait(900);
-rocket(W/2,H*.3,(a,b)=>shape(a,b,words(data.to,H*.3,110),44,230));await wait(5200);
-rocket(W/2,H*.3,(a,b)=>{shape(a,b,words("Happy New Year",H*.25,62),205,220);shape(a,b,words("2027",H*.38,100),44,220)});await wait(5200);
-for(const t of[data.praise,data.wish,data.last]){cap(t);await volley(5,800);await wait(1800);cap("");await wait(1100)}
-play("finale",1);await volley(9,230);await wait(900);const r=Math.min(W,H)/40,y=H*.34;
-rocket(W/2,y,(a,b)=>{shape(a,b,heart(r,y,170),350,420);shape(a,b,heart(r*.82,y,130),335,420)},350);await wait(1900);
-shape(W/2,y,words(data.to,y,58),44,330);cap("Happy New Year 2027 ❤ With love, "+data.from);await volley(6,600);show("end")}catch(e){if(e)console.error(e)}}
+async function start(){audio();const me=++run;P=[];R=[];clearText();cap("");show("");
+const wait=async ms=>{await new Promise(r=>setTimeout(r,ms));if(me!=run)throw 0},volley=async(n,gap)=>{for(let i=0;i<n;i++){rocket(W*rnd(.12,.88),H*rnd(.1,.45));await wait(gap)}};
+try{play("rumble",.5);rocket(W/2,H*.3);await wait(550);
+words(data.to,H*.3,120,2600);flash(W/2,H*.3,42);play("boom2",1);await volley(3,500);await wait(1200);
+rocket(W*.3,H*.25);rocket(W*.7,H*.25);await wait(500);words("Happy New Year",H*.24,64,2400);words("2027",H*.37,110,2400);play("boom3",1);await volley(3,500);await wait(1100);
+for(const t of[data.praise,data.wish,data.last]){cap(t);await volley(6,480);await wait(500);cap("")
+;await wait(250)}
+play("finale",1);await volley(12,140);await wait(400);rocket(W/2,H*.32,heart,348);await wait(600);words(data.to,H*.32,60);cap("Happy New Year 2027 ❤ With love, "+data.from);await volley(8,380);show("end")}catch(e){if(e)console.error(e)}}
 $("go").onclick=$("again").onclick=start;
 $("create").onclick=async()=>{const o={};for(const k of["to","from","praise","wish","last"]){o[k]=$(k).value.trim();if(!o[k]){$(k).focus();return alert("Please fill all the boxes.")}}
 $("create").disabled=true;link=location.href.split("#")[0]+"#d="+enc(o);
