@@ -43,9 +43,9 @@ const clear=()=>$('box').replaceChildren();
 let AC,gain,buf={},muted=false,musicGain;
 const names=['music','charge','ignite','power','warp','reveal'];
 let raw={};const fetching=Promise.all(names.map(async n=>{try{raw[n]=await(await fetch('assets/'+n+'.mp3')).arrayBuffer()}catch(e){}}));
-function audio(){AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();gain=AC.createGain();gain.connect(AC.destination);musicGain=AC.createGain();musicGain.gain.value=.55;musicGain.connect(gain);
+function audio(){AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();gain=AC.createGain();gain.connect(AC.destination);musicGain=AC.createGain();musicGain.gain.value=.4;musicGain.connect(gain);
  fetching.then(()=>names.forEach(n=>raw[n]&&AC.decodeAudioData(raw[n].slice(0),b=>{buf[n]=b;if(n=='music')play(n,true)})))}
-function play(n,loop){if(!buf[n])return;const s=AC.createBufferSource();s.buffer=buf[n];s.loop=!!loop;s.connect(n=='music'?musicGain:gain);s.start();return s}
+function play(n,loop){if(!buf[n])return;const s=AC.createBufferSource();s.buffer=buf[n];s.loop=!!loop;const v=AC.createGain();v.gain.value={charge:.45,ignite:.22,power:.3,warp:.3,reveal:.22}[n]||1;s.connect(v);v.connect(n=='music'?musicGain:gain);s.start();return s}
 $('snd').onclick=()=>{muted=!muted;gain.gain.value=muted?0:1;$('snd').textContent=muted?'Sound off':'Sound on'};
 
 let R,scene,cam,sky,world,planet,clouds,air,auroras=[],rings,stars,dust,N=3600,pos,target,neb;
@@ -55,10 +55,10 @@ const add=THREE.AdditiveBlending;
 function glow(){const c=el('canvas',{width:64,height:64}),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#bfeaff');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 function cloudPts(n,r,size,color,map){const a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=(Math.random()-.5)*r;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return new THREE.Points(g,new THREE.PointsMaterial({size,color,map,transparent:true,depthWrite:false,blending:add}))}
 async function init(){
- R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));document.body.prepend(R.domElement);
+ R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(50,1,.1,600);
- const L=new THREE.TextureLoader(),[sk,ro,li,ci,cl,nb]=await Promise.all(['sky','rock','life','cities','clouds','nebula'].map(n=>L.loadAsync('assets/'+n+'.jpg')));
- U.rock.value=ro;U.life.value=li;U.city.value=ci;
+ const L=new THREE.TextureLoader(),[sk,ro,li,ci,cl,nb]=await Promise.all(['sky-hd','rock','life','cities','clouds','nebula'].map(n=>L.loadAsync('assets/'+n+'.jpg')));
+ [sk,ro,li,ci].forEach(t=>t.anisotropy=R.capabilities.getMaxAnisotropy());U.rock.value=ro;U.life.value=li;U.city.value=ci;
  sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,32),new THREE.MeshBasicMaterial({map:sk,side:THREE.BackSide}));scene.add(sky);
  world=new THREE.Group();world.visible=false;scene.add(world);
  const vs='varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=-m.xyz;gl_Position=projectionMatrix*m;}';
@@ -76,8 +76,10 @@ async function init(){
  for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.TorusGeometry(1.15,.05+k*.03,12,120),new THREE.MeshBasicMaterial({color:k?0x8a6bff:0x39ffc8,transparent:true,opacity:0,blending:add,depthWrite:false}));m.rotation.x=Math.PI/2+(k?-.15:.1);m.position.y=k?-1.7:1.7;auroras.push(m)}
  rings=new THREE.Group();for(let i=0;i<5;i++)rings.add(new THREE.Mesh(new THREE.TorusGeometry(2.75+i*.13,.006+(i%2)*.008,6,160),new THREE.MeshBasicMaterial({color:i%2?0xffd27a:0x8fe8ff,transparent:true,opacity:0,blending:add,depthWrite:false})));rings.rotation.set(1.3,.25,0);
  world.add(planet,clouds,air,rings,...auroras);
- const dot=glow();dust=cloudPts(1800,90,.22,0xbfdcff,dot);scene.add(dust);
- neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.35}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
+ const dot=glow(),sp=[];for(let i=0;i<2600;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(250);sp.push(v.x,v.y,v.z)}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+ sky.add(new THREE.Points(sg,new THREE.PointsMaterial({size:1.5*R.getPixelRatio(),sizeAttenuation:false,color:0xeaf4ff,transparent:true,opacity:.85})));dust=cloudPts(1800,90,.22,0xbfdcff,dot);scene.add(dust);
+ neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.18}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
  stars=cloudPts(N,50,.13,0xdff4ff,dot);pos=stars.geometry.attributes.position.array;target=pos.slice();stars.material.opacity=0;scene.add(stars);
  onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();loop()}
 
@@ -126,7 +128,7 @@ async function story(){
  play('warp');G.z=70;G.y=0;G.speed=.5;await say('Out of 8 billion people');await wait(4200);
  world.visible=false;G.speed=.03;G.z=16;G.form=1;say('someone thought of you');write(to);play('reveal');await wait(4800);
  say('');write('2027');flash();
- for(let i=0;i<7;i++){await wait(600);burst((Math.random()-.5)*7,2+Math.random()*4,[0x7ef0ff,0xff7ad9,0xffd27a,0xa98bff][i%4]);play(i%2?'power':'ignite')}
+ for(let i=0;i<7;i++){await wait(600);burst((Math.random()-.5)*7,2+Math.random()*4,[0x7ef0ff,0xff7ad9,0xffd27a,0xa98bff][i%4]);i%3||play('power')}
  await wait(1800);flash();G.form=0;world.visible=true;S.z=30;G.z=10;G.y=1.3;G.spin=.12;
  await say('This universe was\nmade for you');await wait(3500);
  await say('Happy New Year 2027,\n'+to,(msg?'“'+msg+'” ':'May every orbit bring you joy. ')+(from?'With love, '+from:''));
