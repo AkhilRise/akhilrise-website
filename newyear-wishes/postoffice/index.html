@@ -8,7 +8,7 @@
 <meta property="og:image" content="https://akhilrise.online/newyear-wishes/postoffice/assets/cover.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}#env,#env *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#seal:focus:not(:focus-visible){outline:0}
 body{background:#05071a;color:#fff4dc;font:16px Jost,sans-serif;overflow:hidden}
 #stage{position:relative;margin:auto;width:min(100vw,56.25vh);height:100vh;height:100dvh;overflow:hidden;container-type:size}
 @media(max-width:600px){#stage{width:100vw}}
@@ -42,6 +42,11 @@ input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #
 .f{position:absolute;width:15%;left:-20%;animation:fly 7s linear infinite;filter:drop-shadow(0 0 12px #ffc85a)}
 @keyframes fly{from{transform:translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1)}to{transform:translate3d(800%,-60cqh,0) rotate3d(1,1,0,360deg) scale(.25)}}
 @media(prefers-reduced-motion:reduce){.on .bg,#seal img{animation:none}}
+#s4 .ui{top:0;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 40%,#05071ad9 70%)}
+#wish{font-size:clamp(34px,11cqw,54px);background:linear-gradient(#fff7dd,#f0bd55);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;overflow-wrap:anywhere}
+#line{min-height:4.5em;font:italic 500 clamp(19px,5.6cqw,26px)/1.45 'Cormorant Garamond',serif;transition:opacity .6s}
+#clock{display:flex;justify-content:center;gap:10px;margin-bottom:16px}#clock b{min-width:64px;padding:8px 4px;border:1px solid #d9a53f88;border-radius:14px;background:#05071a99;font:600 28px 'Cormorant Garamond',serif}#clock small{display:block;font:12px Jost,sans-serif}
+#panel[hidden],#more[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -64,10 +69,10 @@ input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #
 <section class="s" id="s4">
   <img class="bg" src="assets/sky.jpg" alt="">
   <div id="flock"></div>
-  <div class="ui"><h2 id="wish"></h2><p id="count"></p>
+  <div class="ui"><h2 id="wish"></h2><p id="line"></p><div id="clock"></div><p id="count"></p><button id="more" hidden>Send this magic to a friend</button><div id="panel" hidden>
     <input id="friend" maxlength="24" placeholder="Friend's name">
     <input id="note" maxlength="140" placeholder="A line from you (optional)">
-    <button id="send">Send your friend a letter</button> <button class="alt" id="again">Read again</button></div>
+    <button id="send">Send your friend a letter</button> <button class="alt" id="again">Read again</button></div></div>
 </section>
 <canvas id="fx"></canvas>
 </main>
@@ -77,7 +82,7 @@ to=(q.get('to')||'').slice(0,24), from=(q.get('from')||'').slice(0,24), note=(q.
 let name='', ac, buf={}, mode=0;
 if(to){$('name').value=to;$('sub').textContent=(from||'A friend')+' sent you a letter from December 2027. Turn your sound on.';}
 const music=new Audio('assets/music.mp3');music.loop=true;music.volume=.35;
-const SFX=['door','delivery','stamp','seal','paper','magic'];
+const SFX=['fireworks','door','delivery','stamp','seal','paper','magic'];
 function unlock(){
   if(ac)return; ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();music.play().catch(()=>{});
   SFX.forEach(n=>buf[n]=fetch('assets/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).catch(()=>null));
@@ -109,13 +114,30 @@ let opened;$('env').onclick=async()=>{
 };
 $('go').onclick=()=>{
   $('go').style.display='none';$('letter').classList.remove('in');sfx('magic');show(4);say(3);mode=1;
-  $('wish').textContent='Happy New Year 2027, '+name;tick();
+  $('line').hidden=$('clock').hidden=false;$('wish').textContent='Happy New Year, '+name;tick();finale();
   $('flock').replaceChildren(...Array.from({length:9},(_,i)=>{const m=new Image();m.src='assets/envelope.png';m.className='f';m.style.top=30+Math.random()*45+'%';m.style.animationDelay=-i*.8+'s';return m}));
 };
-$('again').onclick=()=>{show(3);mode=0;$('letter').classList.add('in');$('go').style.display='block'};
+$('again').onclick=()=>{show(3);mode=0;stopShow();$('line').hidden=$('clock').hidden=false;$('letter').classList.add('in');$('go').style.display='block'};
 function tick(){const d=new Date(2027,0,1)-Date.now();
-  $('count').textContent=d>0?`Midnight is ${Math.floor(d/864e5)}d ${Math.floor(d/36e5)%24}h ${Math.floor(d/6e4)%60}m ${Math.floor(d/1e3)%60}s away.`:'May this be the year your letter comes true.';}
+  $('clock').innerHTML=d>0?[['days',d/864e5],['hours',d/36e5%24],['mins',d/6e4%60],['secs',d/1e3%60]].map(([l,v])=>`<b>${Math.floor(v)}<small>${l}</small></b>`).join(''):'';}
 setInterval(()=>mode&&tick(),1000);
+let boom,timers=[],gold=[],born=0;
+async function finale(){
+  stopShow();mode=1;born=performance.now();gold=goldText();$('panel').hidden=true;$('more').hidden=true;music.volume=.18;
+  ['365 new mornings are waiting for you.','May the people you love stay close.','May your quiet dreams get loud this year.','2027 is yours. Make it shine.'].forEach((t,i)=>{
+    timers.push(setTimeout(()=>{$('line').style.opacity=0;timers.push(setTimeout(()=>{$('line').textContent=t;$('line').style.opacity=1},600))},i*3200))});
+  timers.push(setTimeout(()=>$('more').hidden=false,11000));
+  const b=await buf.fireworks;if(!b||mode!==1)return;if(boom)boom.stop();boom=ac.createBufferSource();boom.buffer=b;boom.loop=true;boom.connect(ac.destination);boom.start();
+}
+function stopShow(){timers.forEach(clearTimeout);timers=[];if(boom){boom.stop();boom=null}gold=[];$('line').textContent='';music.volume=.35}
+$('more').onclick=()=>{$('more').hidden=true;$('line').hidden=true;$('clock').hidden=true;$('panel').hidden=false};
+function goldText(){
+  const o=document.createElement('canvas'),g=o.getContext('2d');o.width=W;o.height=H;
+  g.font=`700 ${W*.34}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('2027',W/2,H*.23);
+  const d=g.getImageData(0,0,W,H).data,out=[];
+  for(let y=0;y<H*.4;y+=4)for(let X=0;X<W;X+=4)if(d[(y*W+X)*4+3]>128)out.push({x:Math.random()*W,y:H+Math.random()*200,tx:X,ty:y,s:.025+Math.random()*.04,p:Math.random()*6});
+  return out;
+}
 $('send').onclick=async()=>{
   const f=$('friend').value.trim();if(!f){$('friend').focus();return}
   const u=new URL(location.origin+location.pathname);u.searchParams.set('to',f);u.searchParams.set('from',name);
@@ -135,7 +157,8 @@ function burst(){const cx=W*(.15+Math.random()*.7),cy=H*(.08+Math.random()*.3),h
 (function draw(t=0){
   x.clearRect(0,0,W,H);x.fillStyle='#ffd98a';
   for(const d of dust){d.y=(d.y-d.v+1)%1;x.globalAlpha=.5;x.fillRect(d.x*W,d.y*H,d.r,d.r)}
-  if(mode&&t-last>900&&P.length<240){last=t;burst()}
+  if(mode&&t-last>550&&P.length<400){last=t;burst();if(Math.random()<.4)burst()}
+  for(const g of gold){g.x+=(g.tx-g.x)*g.s;g.y+=(g.ty-g.y)*g.s;x.globalAlpha=.75+.25*Math.sin(t/250+g.p);x.fillStyle=g.p>5?'#fff8e0':'#ffc94d';x.fillRect(g.x,g.y,3,3)}
   P=P.filter(p=>p.l>0);
   for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.985;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=`hsl(${p.h} 100% 68%)`;x.fillRect(p.x,p.y,2.5,2.5)}
   requestAnimationFrame(draw);
