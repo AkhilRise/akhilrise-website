@@ -36,8 +36,8 @@ const $=i=>document.getElementById(i),wait=m=>new Promise(r=>setTimeout(r,m)),Q=
 const low=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.deviceMemory||8)<=2;
 let AC,master,buf={},loops={},raw={};const names='ambience tick lever power dissolve hit portal morph celebrate'.split(' ');
 const got=Promise.all(names.map(async n=>{try{raw[n]=await(await fetch('assets/tm-'+n+'.mp3')).arrayBuffer()}catch(e){}}));
-async function audio(){AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();master=AC.createGain();master.connect(AC.destination);await got;await Promise.all(names.map(n=>raw[n]&&AC.decodeAudioData(raw[n]).then(b=>buf[n]=b).catch(()=>{})))}
-function play(n,vol=.5,loop){if(!buf[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[n];s.loop=!!loop;g.gain.value=vol;s.connect(g);g.connect(master);s.start();if(loop)loops[n]=g;return s}
+async function audio(){AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();master=AC.createGain();const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.003;master.connect(lim);lim.connect(AC.destination);await got;await Promise.all(names.map(n=>raw[n]&&AC.decodeAudioData(raw[n]).then(b=>buf[n]=b).catch(()=>{})))}
+function play(n,vol=.5,loop){if(!buf[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[n];s.loop=!!loop;g.gain.value=loop||n=='celebrate'?vol:vol*3.2;s.connect(g);g.connect(master);s.start();if(loop)loops[n]=g;return s}
 const fade=n=>loops[n]&&loops[n].gain.linearRampToValueAtTime(0,AC.currentTime+1.5);
 let muted=false;$('snd').onclick=()=>{muted=!muted;master.gain.value=muted?0:1;$('snd').textContent=muted?'Sound off':'Sound on'};
 function show(id){for(const e of document.querySelectorAll('#st>video,#st>img'))e.classList.toggle('on',e.id==id)}
@@ -63,7 +63,7 @@ function form(text){const a=points(text);while(P.length<a.length)part(Math.rando
 const scatter=()=>P.forEach(p=>{p.tx=null;p.vx=(Math.random()-.5)*18;p.vy=(Math.random()-.5)*18;p.life=40+Math.random()*60});
 
 async function story(){
- $('snd').hidden=false;play('ambience',.35,true);play('tick',.5);dim(.2);
+ $('snd').hidden=false;play('ambience',.22,true);play('tick',.5);dim(.2);
  await say('Every second has a story.');await wait(2600);
  await say('And every ending creates\na new beginning.');await wait(2800);
  await say('2026 is about to become\na memory.');await wait(2800);
