@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Wish Universe 2027 🌠</title>
+<meta property="og:type" content="website"><meta property="og:title" content="A wish is waiting for you in the universe 🌠"><meta property="og:description" content="Release your wish for 2027 and watch it become a star.">
+<meta property="og:image" content="https://akhilrise.online/newyear-wishes/wish-universe/assets/wu-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#03020c;color:#f4f2ff;font-family:Manrope,system-ui,sans-serif;text-align:center}
+.f{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#bg{animation:z 40s ease-in-out infinite alternate}@keyframes z{to{transform:scale(1.14) rotate(3deg)}}
+#neb{mix-blend-mode:screen;opacity:.3;animation:z 27s ease-in-out infinite alternate-reverse}
+#pl{position:fixed;width:min(62vw,340px);right:-12vw;top:9vh;animation:fl 9s ease-in-out infinite alternate;pointer-events:none}@keyframes fl{to{transform:translateY(18px) rotate(5deg)}}
+#v{opacity:0;transition:opacity 1s;pointer-events:none}
+#c{touch-action:none}
+#ui{position:fixed;left:0;right:0;bottom:0;max-height:100%;overflow:auto;padding:50px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(#0000,#03020cdd 40%);pointer-events:none}
+#ui>*{pointer-events:auto}
+#t{font:500 clamp(22px,6vw,34px)/1.4 Cinzel,serif;white-space:pre-line;text-shadow:0 2px 18px #000;transition:.6s}#t.off{opacity:0;filter:blur(8px);transform:translateY(12px)}
+#s{font-size:14px;line-height:1.6;color:#cbc4ff;max-width:420px;word-break:break-word}
+#box{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;max-width:340px}
+button,input,textarea{font:700 15px Manrope,sans-serif;color:#fff;background:#140f33cc;border:1px solid #a99cff66;border-radius:30px;padding:14px 20px;width:100%}
+input,textarea{font-weight:400;text-align:center;resize:none;border-radius:20px}
+button.p{background:linear-gradient(100deg,#ffe2a0,#ffb45e);color:#2a1500;border:0;box-shadow:0 0 34px #ffb45e66}
+.row{display:flex;justify-content:center;gap:12px}.row button{width:34px;height:34px;padding:0;border-radius:50%;border:3px solid #0000}.row button.on{border-color:#fff}
+#orb{width:120px;height:120px;border-radius:50%;border:0;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(#fff,var(--c) 30%,#0000 70%);transform:scale(var(--k,1));box-shadow:0 0 calc(var(--k,1)*30px) var(--c)}
+#snd{position:fixed;top:12px;right:12px;width:auto;padding:8px 14px;font-size:12px}
+#n{position:fixed;top:18px;left:14px;font-size:12px;color:#ffe2a0;text-shadow:0 1px 6px #000}
+</style></head><body>
+<img class="f" id="bg" src="assets/wu-galaxy.jpg" alt=""><img class="f" id="neb" src="assets/wu-nebula.jpg" alt=""><img id="pl" src="assets/wu-planet.webp" alt="">
+<canvas class="f" id="c"></canvas><video class="f" id="v" src="assets/wu-enter.mp4" muted playsinline preload="auto"></video>
+<div id="n"></div><button id="snd">Sound on</button><div id="ui"><div id="t"></div><div id="s"></div><div id="box"></div></div>
+<script>
+const $=i=>document.getElementById(i),wait=m=>new Promise(r=>setTimeout(r,m)),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').slice(0,20),from=(Q.get('from')||'').slice(0,20),note=(Q.get('m')||'').slice(0,140);
+const COL=['#ffd27a','#6fc3ff','#c39bff','#ff8fc8','#6dffc0','#ffffff'];
+let AC,master,amb,buf={},muted=false,wishes=[],total=0,mine=null,mode='explore';
+const names='ambient whoosh tap charge release arrive reveal celebrate'.split(' '),raw={};
+const got=Promise.all(names.map(async n=>{try{raw[n]=await(await fetch('assets/wu-'+n+'.mp3')).arrayBuffer()}catch(e){}}));
+function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();master=AC.createDynamicsCompressor();const m=AC.createGain();master.connect(m);m.connect(AC.destination);master.out=m;m.gain.value=muted?0:1;
+ got.then(()=>names.forEach(n=>raw[n]&&AC.decodeAudioData(raw[n],b=>{buf[n]=b;if(n=='ambient')amb=play(n,.7,true)})))}
+function play(n,v=1,loop){if(!buf[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[n];s.loop=!!loop;g.gain.value=v;s.connect(g);g.connect(master);s.start();return{s,g}}
+$('snd').onclick=()=>{audio();muted=!muted;master.out.gain.value=muted?0:1;$('snd').textContent=muted?'Sound off':'Sound on'};
+async function say(t,s=''){$('t').classList.add('off');await wait(350);$('t').textContent=t;$('s').textContent=s;$('t').classList.remove('off')}
+const clear=()=>$('box').replaceChildren();
+function add(tag,o){const e=Object.assign(document.createElement(tag),o);$('box').append(e);return e}
+const btn=(t,f,p)=>add('button',{textContent:t,onclick:f,className:p?'p':''});
+const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',body:JSON.stringify(body)}:undefined),d=await r.json();if(!r.ok)throw new Error(d.error);return d};
+
+const c=$('c'),x=c.getContext('2d');let W,H,D,px=0,py=0,tr=[],sel=null;
+const sprites=COL.map(col=>{const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.12,col);r.addColorStop(.45,col+'44');r.addColorStop(1,col+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return s});
+const low=(navigator.deviceMemory||8)<=2;
+const dust=Array.from({length:low?250:800},(_,i)=>({u:Math.random(),v:Math.random(),z:Math.random(),c:i%6,x:0,y:0}));
+function size(){D=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D}size();onresize=size;
+function place(w,i){const a=i*2.39996,r=Math.sqrt((i+.6)/(wishes.length+1));w.u=.5+Math.cos(a)*r*.43;w.v=.34+Math.sin(a)*r*.27}
+let shape=null;
+function make2027(){const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.font=`700 ${Math.min(W*.27,230)}px Cinzel,serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('2027',W/2,H*.36);const d=g.getImageData(0,0,o.width,o.height).data,p=[];for(let j=0;j<o.height;j+=5)for(let i=0;i<o.width;i+=5)if(d[(j*o.width+i)*4+3]>128)p.push([i,j]);return p.sort(()=>Math.random()-.5)}
+function star(o,tx,ty,s,c2,al){o.x+=(tx-o.x)*.045;o.y+=(ty-o.y)*.045;x.globalAlpha=al;x.drawImage(sprites[c2],o.x-s/2,o.y-s/2,s,s)}
+dust.forEach(d=>{d.x=d.u*innerWidth;d.y=d.v*innerHeight});
+(function draw(now=0){requestAnimationFrame(draw);x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+ dust.forEach((d,i)=>{const p=shape&&shape[i%shape.length];star(d,p?p[0]:((d.u*W+now*.004*(d.z+.2))%W)+px*d.z*30,p?p[1]:d.v*H+py*d.z*30,p?7:3+d.z*7,d.c,p?.7:.35+.3*Math.sin(now*.002*d.z+i))});
+ wishes.forEach((w,i)=>{const p=shape&&shape[(i*7)%shape.length],tx=p?p[0]:w.u*W+Math.sin(now*.0007+i)*7+px*22,ty=p?p[1]:w.v*H+Math.cos(now*.0009+i)*7+py*22;if(w.x==null){w.x=W/2;w.y=H*.34}star(w,tx,ty,(w==sel?70:34)+Math.min(w.hearts,20)+Math.sin(now*.003+i)*5,w.color,1)});
+ tr=tr.filter(p=>(p.l-=.016)>0);for(const p of tr){p.x+=p.vx;p.y+=p.vy;x.globalAlpha=p.l;x.drawImage(sprites[p.c],p.x-p.s/2,p.y-p.s/2,p.s,p.s)}x.globalAlpha=1})();
+const spark=(X,Y,col,n,f=3,s=14)=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,v=Math.random()*f;tr.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.4+Math.random()*.8,c:col,s:4+Math.random()*s})}};
+onpointermove=e=>{px=e.clientX/W-.5;py=e.clientY/H-.5;if(Math.random()<.2)spark(e.clientX,e.clientY,2,1,.6)};
+c.onpointerdown=e=>{spark(e.clientX,e.clientY,1,14);if(mode!='explore'||shape)return;let best,bd=34;for(const w of wishes){const d=Math.hypot(w.x-e.clientX,w.y-e.clientY);if(d<bd){bd=d;best=w}}if(best)open_(best)};
+
+async function load(){try{const d=await api('/api/wishes');total=d.total;wishes=d.wishes;wishes.forEach(place);$('n').textContent=total?total.toLocaleString()+(total==1?' wish released':' wishes released'):'';return true}catch(e){return false}}
+function open_(w){sel=w;audio();play('tap');clear();say('“'+w.wish+'”',w.name?'A wish from '+w.name:'A wish from a dreamer');
+ const h=btn('♡ Send a heart '+w.hearts,async()=>{h.disabled=true;try{if((await api('/api/heart',{id:w.id})).ok){const d=await api('/api/wishes?id='+w.id);w.hearts=d.wish.hearts;h.textContent='♥ '+w.hearts;spark(w.x,w.y,3,60)}}catch(e){h.disabled=false}},1);
+ btn('Another wish',()=>open_(wishes[Math.floor(Math.random()*wishes.length)]));btn('Back to the galaxy',home)}
+async function home(){mode='explore';sel=null;shape=null;clear();const ok=await load();
+ await say('What is your wish for 2027?',!ok?'Wishes cannot load right now.':wishes.length?'Tap a bright star to read a wish.':'No wishes are showing yet. Release one.');
+ btn('Release my wish',compose,1);if(wishes.length)btn('Explore a random wish',()=>open_(wishes[Math.floor(Math.random()*wishes.length)]));btn('See us make 2027',together);btn('Send a star to someone',friend)}
+async function together(){mode='show';sel=null;clear();await say('');shape=make2027();['bg','neb','pl'].forEach(i=>{$(i).style.transition='filter 2s';$(i).style.filter='brightness(.3)'});play('reveal',.9);await wait(4200);await say('Different people. Different dreams.\nOne beautiful future.');await wait(4200);await say('Together, we make 2027 shine.','Faint stars are decoration. Bright stars are real wishes.');play('celebrate',.8);for(let i=0;i<8;i++){spark(W*(.15+Math.random()*.7),H*(.1+Math.random()*.35),i%5,90,6,18);await wait(350)}btn('Back to the galaxy',()=>location.reload(),1)}
+async function compose(){mode='write';clear();await say('What is your wish for 2027?','Your wish is saved and shown to everyone after approval. Please add no personal details.');
+ const wish=add('textarea',{rows:3,maxLength:140,placeholder:'Write something beautiful you wish to happen in 2027…'}),name=add('input',{maxLength:20,placeholder:'Display name (optional)'});let col=0;
+ const row=add('div',{className:'row'});COL.forEach((k,i)=>{const b=document.createElement('button');b.style.background=k;b.ariaLabel='Star colour '+(i+1);if(!i)b.className='on';b.onclick=()=>{col=i;[...row.children].forEach(e=>e.className=e==b?'on':'');play('tap')};row.append(b)});
+ btn('Fill it with light',()=>{const t=wish.value.trim();if(t.length<4){$('s').textContent='Write a few words first.';return}charge(t,name.value.trim(),col)},1);btn('Back',home)}
+async function charge(wish,name,color){clear();await say('“'+wish+'”','Press and hold the light');const o=add('button',{id:'orb',ariaLabel:'Press and hold'});o.style.setProperty('--c',COL[color]);
+ let p=0,on=false,snd,full=false,y=null;const t=setInterval(()=>{if(full)return;p=Math.max(0,p+(on?3:-4));o.style.setProperty('--k',1+p/180);if(on)spark(W/2,o.getBoundingClientRect().top+60,color,3,4);if(p>=100){full=true;$('s').textContent='Now swipe up to release it';navigator.vibrate&&navigator.vibrate(60)}},50);
+ const stop=()=>{on=false;if(!full&&snd){snd.s.stop();snd=null}};
+ o.onpointerdown=e=>{o.setPointerCapture(e.pointerId);y=e.clientY;on=true;if(!full)snd=play('charge')};
+ const fly=()=>{clearInterval(t);o.onpointerup=o.onpointermove=o.onkeydown=null;release(wish,name,color)};
+ o.onpointermove=e=>{if(full&&y!=null&&y-e.clientY>60){y=null;fly()}};o.onpointerup=o.onpointercancel=()=>{stop();y=null};o.onkeydown=e=>{if(e.key=='Enter'){full?fly():(p=100,on=true)}};o.oncontextmenu=e=>e.preventDefault()}
+async function release(wish,name,color){clear();say('');let id;
+ try{id=(await api('/api/wishes',{wish,name,color})).id}catch(e){await say('Your wish was not saved',e.message||'Please check your internet and try again.');btn('Try again',compose,1);return}
+ mine={id,wish,name,color};play('release');let X=W/2,Y=H*.8;const tx=W*(.25+Math.random()*.5),ty=H*(.18+Math.random()*.2),t0=performance.now();
+ await new Promise(done=>(function f(t){const k=Math.min(1,(t-t0)/3800),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;X=W/2+(tx-W/2)*e+Math.sin(e*9)*W*.12*(1-e);Y=H*.8+(ty-H*.8)*e;spark(X,Y,color,6,1,20);for(let i=0;i<3;i++)tr.push({x:X,y:Y,vx:0,vy:0,l:.9,c:color,s:70-k*35});k<1?requestAnimationFrame(f):done()})(t0));
+ play('arrive');spark(tx,ty,color,200,7,18);
+ const w={...mine,hearts:0,u:tx/W,v:ty/H,x:tx,y:ty};wishes.push(w);sel=w;
+ await say('Your wish is now\npart of the universe.','May 2027 bring you closer to everything your heart hopes for. Others can see it after approval.');
+ btn('Share my wish',()=>share('I released my wish for 2027 into the universe 🌠 Release yours:',location.origin+location.pathname+'?star='+id),1);btn('Save my certificate',certificate);btn('Explore the galaxy',home)}
+function certificate(){const o=document.createElement('canvas');o.width=1080;o.height=1920;const g=o.getContext('2d');g.drawImage($('bg'),0,0,1080,1920);g.fillStyle='#03020c99';g.fillRect(0,0,1080,1920);g.textAlign='center';g.drawImage(sprites[mine.color],340,330,400,400);g.fillStyle='#ffe2a0';g.font='700 60px Cinzel,serif';g.fillText('I released my wish',540,850);g.fillText('into the 2027 universe',540,930);g.fillStyle='#fff';g.font='400 48px Manrope,sans-serif';
+ let l='',y=1090;for(const ch of mine.wish.split(' ')){if(l&&g.measureText(l+ch).width>880){g.fillText(l,540,y,940);y+=72;l=''}l+=ch+' '}g.fillText(l,540,y,940);if(mine.name)g.fillText('— '+mine.name,540,y+120);g.font='700 34px Manrope,sans-serif';g.fillText('AKHIL RISE · akhilrise.online',540,1830);
+ o.toBlob(b=>Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:'my-2027-wish.jpg'}).click(),'image/jpeg',.92)}
+async function share(text,long){clear();let link=long;try{link=(await api('/api/save',{url:long})).short}catch(e){}await say('Your link is ready',link);
+ const copy=()=>navigator.clipboard.writeText(link).then(()=>$('s').textContent='Copied: '+link,()=>prompt('Copy this link',link));
+ btn('Send on WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(text+' '+link)),1);btn('Instagram and more',()=>navigator.share?navigator.share({text,url:link}).catch(()=>{}):copy());btn('Copy link',copy);btn('Back to the galaxy',home)}
+async function friend(){mode='write';clear();await say('Send a star to someone','Only people with your link see this message.');
+ const a=add('input',{maxLength:20,placeholder:"Friend's name"}),b=add('input',{maxLength:20,placeholder:'Your name (optional)'}),m=add('textarea',{rows:3,maxLength:140,placeholder:'Your New Year message'});
+ btn('Create the link',()=>{if(!a.value.trim()||!m.value.trim()){$('s').textContent="Add your friend's name and a message.";return}share(a.value.trim()+', someone has a special wish for you 🌠',location.origin+location.pathname+'?'+new URLSearchParams({to:a.value.trim(),from:b.value.trim(),m:m.value.trim()}))},1);btn('Back',home)}
+async function enter(){clear();audio();const v=$('v');say('');v.style.opacity=1;play('whoosh');
+ await new Promise(r=>{v.onended=v.onerror=r;v.play().catch(r);setTimeout(r,8500);const k=btn('Skip',r)});v.style.opacity=0;v.pause();clear();
+ if(to){mode='show';const s={x:-50,y:H,color:0,hearts:40,u:.5,v:.34,wish:note};wishes=[s];sel=s;play('release');await say(to+', someone has\na special wish for you.');await wait(3000);play('arrive');spark(s.x,s.y,0,200,7,18);await say(to+',\n“'+note+'”',from?'With love, '+from:'Happy New Year 2027');btn('Enter the universe',()=>{wishes=[];home()},1);return}
+ const id=+Q.get('star');if(id){await load();const w=wishes.find(w=>w.id==id);if(w)return open_(w)}home()}
+say(to?to+', a star\nis looking for you':'The Wish Universe',to?'Turn your sound on.':'Every dream begins with a wish. Here, your wishes become stars.');
+btn(to?'Open my star':'Enter the universe',enter,1);
+</script></body></html>

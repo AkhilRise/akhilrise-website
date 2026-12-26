@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Approve wishes</title>
+<style>body{font:16px system-ui;max-width:500px;margin:auto;padding:20px;background:#0b0a1c;color:#fff}input,button{font:inherit;padding:12px;border-radius:10px;border:0;margin:4px}div{border:1px solid #555;border-radius:14px;padding:12px;margin:10px 0}</style>
+<h2>Approve wishes</h2><input id="k" type="password" placeholder="Password"><button onclick="load()">Open</button><main id="m"></main>
+<script>
+async function load(body){const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{'x-key':k.value},body:body&&JSON.stringify(body)}),d=await r.json();m.textContent=d.error||(d.pending.length?'':'Nothing waiting.');
+for(const w of d.pending||[]){const e=document.createElement('div');e.textContent=w.wish+(w.name?' (by '+w.name+')':'');e.append(document.createElement('br'));for(const[t,yes]of[['✅ Approve',1],['❌ Delete',0]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>load({id:w.id,yes});e.append(b)}m.append(e)}}
+</script>
