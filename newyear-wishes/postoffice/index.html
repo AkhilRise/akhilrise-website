@@ -19,14 +19,14 @@ body{background:#05071a;color:#fff4dc;font:16px Jost,sans-serif;overflow:hidden}
 .on .bg{animation:drift 14s ease-out both}
 @keyframes drift{to{transform:scale(1.09)}}
 canvas{pointer-events:none;z-index:5}
-.ui{position:absolute;left:0;right:0;bottom:0;padding:90px 26px calc(30px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,#05071aee 55%);z-index:6}
+.ui{position:absolute;left:0;right:0;bottom:0;padding:90px 26px calc(30px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,#05071aee 55%);z-index:6;pointer-events:none}.ui>*{pointer-events:auto}.ui h2,.ui p{pointer-events:none}
 h1,h2{font:600 clamp(30px,9cqw,44px)/1.1 'Cormorant Garamond',serif;text-shadow:0 2px 18px #000}
 p{margin:10px 0 18px;line-height:1.5;text-shadow:0 1px 8px #000}
 button{font:500 16px Jost,sans-serif;color:#2a1800;background:linear-gradient(#ffe7a8,#d9a53f);border:0;border-radius:40px;padding:15px 34px;box-shadow:0 0 28px #ffc85a66;cursor:pointer}
 button.alt{background:#05071a99;color:#ffe7a8;border:1px solid #d9a53f;box-shadow:none}
 input{display:block;width:100%;margin:0 0 12px;padding:14px 18px;border-radius:40px;border:1px solid #d9a53f;background:#0a0d26cc;color:#fff;font:16px Jost,sans-serif;text-align:center}
 input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #fff}
-#env{position:absolute;left:8%;width:84%;aspect-ratio:1405/855;top:50%;perspective:900px;transform:translate(1%,-34%) scale(.08);opacity:0;transition:transform 1.8s cubic-bezier(.2,.8,.2,1),opacity .5s}
+#env{z-index:7;position:absolute;left:8%;width:84%;aspect-ratio:1405/855;top:50%;perspective:900px;transform:translate(1%,-34%) scale(.08);opacity:0;transition:transform 1.8s cubic-bezier(.2,.8,.2,1),opacity .5s}
 #env.in{transform:none;opacity:1}
 #env img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 20px #000a)}
 #flap{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 73%);transform-origin:top;transition:transform 1.1s}
@@ -35,10 +35,10 @@ input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #
 #seal img{animation:pulse 1.8s infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
 #env.open #seal{opacity:0;transform:translateY(80px) rotate(35deg) scale(.6);pointer-events:none}
-#letter{position:absolute;left:5%;right:5%;top:4%;bottom:13%;background:url(assets/paper.jpg) center/100% 100%;color:#3b2408;padding:12% 11%;overflow:auto;font:italic 500 clamp(18px,5.4cqw,25px)/1.45 'Cormorant Garamond',serif;transform:perspective(1100px) rotateX(75deg) translateY(60%) scale(.3);opacity:0;pointer-events:none;transition:1.4s cubic-bezier(.2,.8,.2,1);z-index:7;box-shadow:0 30px 60px #000b}
+#letter{position:absolute;left:5%;right:5%;top:4%;bottom:13%;background:url(assets/paper.jpg) center/100% 100%;color:#3b2408;padding:11% 11%;overflow:auto;font:italic 500 clamp(15px,4.1cqw,18px)/1.5 'Cormorant Garamond',serif;transform:perspective(1100px) rotateX(75deg) translateY(60%) scale(.3);opacity:0;pointer-events:none;transition:1.4s cubic-bezier(.2,.8,.2,1);z-index:9;box-shadow:0 30px 60px #000b}
 #letter.in{transform:none;opacity:1;pointer-events:auto}
 #letter p{text-shadow:none;margin:0 0 .7em;overflow-wrap:anywhere}
-#go{position:absolute;bottom:calc(3% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;white-space:nowrap;display:none}
+#go{position:absolute;bottom:calc(3% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10;white-space:nowrap;display:none}
 .f{position:absolute;width:15%;left:-20%;animation:fly 7s linear infinite;filter:drop-shadow(0 0 12px #ffc85a)}
 @keyframes fly{from{transform:translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1)}to{transform:translate3d(800%,-60cqh,0) rotate3d(1,1,0,360deg) scale(.25)}}
 @media(prefers-reduced-motion:reduce){.on .bg,#seal img{animation:none}}
@@ -50,7 +50,7 @@ input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #
   <img class="bg" src="assets/exterior.jpg" alt="A golden post office floating among clouds in space">
   <div class="ui"><h1 id="title">The Cosmic Post Office</h1><p id="sub">A letter from December 2027 has arrived. Turn your sound on.</p><button id="enter">Open the door</button></div>
 </section>
-<section class="s" id="s1"><video id="door" class="bg" src="assets/door.mp4" playsinline muted preload="auto"></video></section>
+<section class="s" id="s1"><video id="door" class="bg" src="assets/door2.mp4" playsinline muted preload="auto"></video></section>
 <section class="s" id="s2">
   <img class="bg" src="assets/interior.jpg" alt="">
   <form class="ui" id="form"><h2>Whose letter are we looking for?</h2><p>Write your name in the register.</p><input id="name" maxlength="24" placeholder="Your name" required autocomplete="off"><button>Find my letter</button></form>
@@ -99,8 +99,8 @@ $('form').onsubmit=async e=>{
   show(3);say(1);await wait(900);sfx('delivery',3);$('env').classList.add('in');await wait(1900);
   sfx('stamp',1.5);$('status').textContent='Found it, '+name;$('hint').textContent='Tap the red seal to open it.';
 };
-$('seal').onclick=async()=>{
-  $('seal').disabled=true;sfx('seal',1.5);$('env').classList.add('open');await wait(900);sfx('paper',2.5);
+let opened;$('env').onclick=async()=>{
+  if(opened||$('hint').textContent.indexOf('Tap')<0)return;opened=1;sfx('seal',1.5);$('env').classList.add('open');await wait(900);sfx('paper',2.5);
   const lines=['Dear '+name+',','I am writing from December 2027. I wish you could see what I can see from here.','The thing you keep worrying about did not stop you. The small effort you almost gave up on grew into something you are proud of.','You laughed more than you expected. Some people stayed close, and they are glad you did too.','So begin gently. Rest when you need to. Say the kind thing early.'];
   if(note)lines.push((from||'Your friend')+' added: “'+note+'”');
   lines.push('With love, from the other side of 2027');
