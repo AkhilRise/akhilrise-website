@@ -13,7 +13,8 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#000;color:#eef4ff;font-family:Sora,system-ui,sans-serif}
-canvas{position:fixed;inset:0;touch-action:none}
+canvas{position:fixed;inset:0;cursor:grab}
+html,body,canvas,#ui{touch-action:none}
 .bar{position:fixed;left:0;right:0;height:5vh;background:#000;z-index:2}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:8vh 22px calc(8vh + env(safe-area-inset-bottom));gap:16px;pointer-events:none;z-index:3;overflow:auto}
 #ui>*{pointer-events:auto}
@@ -50,7 +51,7 @@ $('snd').onclick=()=>{muted=!muted;gain.gain.value=muted?0:1;$('snd').textConten
 
 let R,scene,cam,sky,world,planet,clouds,air,auroras=[],rings,stars,dust,N=3600,pos,target,neb;
 const U={rock:{},life:{},city:{},uL:{value:0},uS:{value:0}};
-const S={z:16,y:0,speed:.02,form:0,spin:.05},G={...S};
+const S={z:16,y:0,speed:.02,form:0,spin:.35},G={...S};
 const add=THREE.AdditiveBlending;
 function glow(){const c=el('canvas',{width:64,height:64}),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#bfeaff');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 function cloudPts(n,r,size,color,map){const a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=(Math.random()-.5)*r;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return new THREE.Points(g,new THREE.PointsMaterial({size,color,map,transparent:true,depthWrite:false,blending:add}))}
@@ -83,15 +84,15 @@ async function init(){
  stars=cloudPts(N,50,.13,0xdff4ff,dot);pos=stars.geometry.attributes.position.array;target=pos.slice();stars.material.opacity=0;scene.add(stars);
  onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();loop()}
 
-let px=0,py=0,drag=null,booms=[],last=0;
-addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);addEventListener('pointerup',()=>drag=null);
-addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;if(drag&&world){world.rotation.y+=(e.clientX-drag[0])*.008;world.rotation.x+=(e.clientY-drag[1])*.004;drag=[e.clientX,e.clientY]}});
+let vel=0,spun=0,px=0,py=0,drag=null,booms=[],last=0;
+addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;if(drag&&planet){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];spun+=Math.abs(dx)+Math.abs(dy);vel=dx*.6;planet.rotation.y+=dx*.012;clouds.rotation.y+=dx*.012;planet.rotation.x=Math.max(-.8,Math.min(.8,planet.rotation.x+dy*.006));clouds.rotation.x=planet.rotation.x;drag=[e.clientX,e.clientY]}});
 function tilt(e){if(e.gamma!=null){px=Math.max(-.5,Math.min(.5,e.gamma/60));py=Math.max(-.5,Math.min(.5,(e.beta-45)/60))}}
 function loop(now=0){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05)||.016;last=now;const k=1-Math.exp(-dt*1.8);
  for(const i in S)S[i]+=(G[i]-S[i])*k;
  const fit=Math.max(1,.75/cam.aspect);
  cam.position.set(px*1.6+Math.sin(now*.0002)*.3,-py*1.2,S.z*fit);cam.lookAt(0,0,0);world.position.y=S.y;
- planet.rotation.y+=dt*S.spin;clouds.rotation.y+=dt*S.spin*1.5;sky.rotation.y+=dt*.008;rings.rotation.z+=dt*.2;
+ if(!drag)vel*=Math.exp(-dt*1.5);const turn=dt*(S.spin+(drag?0:vel));planet.rotation.y+=turn;clouds.rotation.y+=turn*1.25;sky.rotation.y+=dt*.008;rings.rotation.z+=dt*.2;
  auroras.forEach((a,i)=>a.rotation.z+=dt*(i?-.4:.3));
  const d=dust.geometry.attributes.position.array;for(let i=2;i<d.length;i+=3){d[i]+=S.speed*dt*60;if(d[i]>30)d[i]-=70}dust.geometry.attributes.position.needsUpdate=true;
  dust.material.size=.22+Math.min(S.speed,1)*.3;
@@ -124,12 +125,12 @@ async function story(){
  G.speed=.03;world.visible=true;S.z=60;G.z=10;G.y=.5;
  await say('This world has your name','But it is still waiting');await wait(2800);
  await say('Bring it alive','Tap all three');await powers();
- await say(to+"'s world",'Spin it with your finger');await wait(4500);
+ await say(to+"'s world",'Swipe to spin it');spun=0;for(let i=0;i<80&&spun<250;i++)await wait(100);await wait(3500);
  play('warp');G.z=70;G.y=0;G.speed=.5;await say('Out of 8 billion people');await wait(4200);
  world.visible=false;G.speed=.03;G.z=16;G.form=1;say('someone thought of you');write(to);play('reveal');await wait(4800);
  say('');write('2027');flash();
  for(let i=0;i<7;i++){await wait(600);burst((Math.random()-.5)*7,2+Math.random()*4,[0x7ef0ff,0xff7ad9,0xffd27a,0xa98bff][i%4]);i%3||play('power')}
- await wait(1800);flash();G.form=0;world.visible=true;S.z=30;G.z=10;G.y=1.3;G.spin=.12;
+ await wait(1800);flash();G.form=0;world.visible=true;S.z=30;G.z=10;G.y=1.3;G.spin=.35;
  await say('This universe was\nmade for you');await wait(3500);
  await say('Happy New Year 2027,\n'+to,(msg?'“'+msg+'” ':'May every orbit bring you joy. ')+(from?'With love, '+from:''));
  let n=0;const fw=setInterval(()=>{burst((Math.random()-.5)*8,Math.random()*6,[0x7ef0ff,0xff7ad9,0xffd27a][n%3],160);if(++n>8)clearInterval(fw)},800);
