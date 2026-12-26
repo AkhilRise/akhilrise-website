@@ -60,7 +60,7 @@ async function init(){
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(50,1,.1,600);
  const L=new THREE.TextureLoader(),[sk,ro,li,ci,cl,nb]=await Promise.all(['sky-hd','rock','life','cities','clouds','nebula'].map(n=>L.loadAsync('assets/'+n+'.jpg')));
  [sk,ro,li,ci].forEach(t=>t.anisotropy=R.capabilities.getMaxAnisotropy());U.rock.value=ro;U.life.value=li;U.city.value=ci;
- sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,32),new THREE.MeshBasicMaterial({map:sk,side:THREE.BackSide}));scene.add(sky);
+ sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,32),new THREE.MeshBasicMaterial({map:sk,color:0x3d4252,side:THREE.BackSide}));scene.add(sky);
  world=new THREE.Group();world.visible=false;scene.add(world);
  const vs='varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=-m.xyz;gl_Position=projectionMatrix*m;}';
  planet=new THREE.Mesh(new THREE.SphereGeometry(2,96,64),new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:`
@@ -78,9 +78,10 @@ async function init(){
  rings=new THREE.Group();for(let i=0;i<5;i++)rings.add(new THREE.Mesh(new THREE.TorusGeometry(2.75+i*.13,.006+(i%2)*.008,6,160),new THREE.MeshBasicMaterial({color:i%2?0xffd27a:0x8fe8ff,transparent:true,opacity:0,blending:add,depthWrite:false})));rings.rotation.set(1.3,.25,0);
  world.add(planet,clouds,air,rings,...auroras);
  const dot=glow(),sp=[];for(let i=0;i<2600;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(250);sp.push(v.x,v.y,v.z)}
- const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
- sky.add(new THREE.Points(sg,new THREE.PointsMaterial({size:1.5*R.getPixelRatio(),sizeAttenuation:false,color:0xeaf4ff,transparent:true,opacity:.85})));dust=cloudPts(1800,90,.22,0xbfdcff,dot);scene.add(dust);
- neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.18}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
+ const dc=el('canvas',{width:64,height:64}),dx=dc.getContext('2d');dx.fillStyle='#fff';dx.beginPath();dx.arc(32,32,30,0,7);dx.fill();const disc=new THREE.CanvasTexture(dc);
+ const layer=(from,n,size,color,map)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp.slice(from*3,(from+n)*3),3));sky.add(new THREE.Points(g,new THREE.PointsMaterial({size:size*R.getPixelRatio(),sizeAttenuation:false,color,map,transparent:true,depthWrite:false,blending:add})))};
+ layer(0,2000,1.6,0xdfeaff,disc);layer(2000,520,2.8,0xffffff,disc);layer(2520,80,11,0xcfe4ff,dot);
+ neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.07}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
  stars=cloudPts(N,50,.13,0xdff4ff,dot);pos=stars.geometry.attributes.position.array;target=pos.slice();stars.material.opacity=0;scene.add(stars);
  onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();loop()}
 
