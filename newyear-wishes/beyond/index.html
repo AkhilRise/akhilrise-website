@@ -81,6 +81,7 @@ async function init(){
  const dc=el('canvas',{width:64,height:64}),dx=dc.getContext('2d');dx.fillStyle='#fff';dx.beginPath();dx.arc(32,32,30,0,7);dx.fill();const disc=new THREE.CanvasTexture(dc);
  const layer=(from,n,size,color,map)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp.slice(from*3,(from+n)*3),3));sky.add(new THREE.Points(g,new THREE.PointsMaterial({size:size*R.getPixelRatio(),sizeAttenuation:false,color,map,transparent:true,depthWrite:false,blending:add})))};
  layer(0,2000,1.6,0xdfeaff,disc);layer(2000,520,2.8,0xffffff,disc);layer(2520,80,11,0xcfe4ff,dot);
+ dust=cloudPts(1800,90,.22,0xbfdcff,dot);scene.add(dust);
  neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.07}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
  stars=cloudPts(N,50,.13,0xdff4ff,dot);pos=stars.geometry.attributes.position.array;target=pos.slice();stars.material.opacity=0;scene.add(stars);
  onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();loop()}
