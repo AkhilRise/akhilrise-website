@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Someone made a universe for you ✨</title>
+<meta name="description" content="Open your New Year 2027 universe.">
+<meta property="og:type" content="website"><meta property="og:title" content="Someone made a universe for you ✨">
+<meta property="og:description" content="Open it with sound on. Happy New Year 2027.">
+<meta property="og:image" content="https://akhilrise.online/newyear-wishes/beyond/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#000;color:#eef4ff;font-family:Sora,system-ui,sans-serif}
+canvas{position:fixed;inset:0;touch-action:none}
+.bar{position:fixed;left:0;right:0;height:5vh;background:#000;z-index:2}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:8vh 22px calc(8vh + env(safe-area-inset-bottom));gap:16px;pointer-events:none;z-index:3;overflow:auto}
+#ui>*{pointer-events:auto}
+#t{font-weight:200;font-size:clamp(25px,7vw,44px);line-height:1.3;max-width:640px;white-space:pre-line;text-shadow:0 2px 24px #000;transition:opacity .7s,filter .7s}
+#t.off{opacity:0;filter:blur(12px)}
+#s{font-size:14px;color:#a9c4e8;text-shadow:0 1px 8px #000}
+button,input{font:400 15px Sora,sans-serif;border-radius:40px;border:1px solid #8fdcff66;background:#08122acc;color:#eef4ff;padding:14px 24px}
+input{width:100%;max-width:340px;user-select:text;-webkit-user-select:text;text-align:center}
+button.p{background:linear-gradient(100deg,#7ef0ff,#a98bff);color:#050818;font-weight:600;border:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#hold{width:112px;height:112px;border-radius:50%;padding:0;border:0;touch-action:none;background:radial-gradient(#0a1530 56%,transparent 58%),conic-gradient(#7ef0ff calc(var(--p,0)*1%),#ffffff22 0);box-shadow:0 0 50px #4bd8ff66}
+#snd{position:fixed;top:calc(5vh + 10px);right:12px;z-index:4;padding:8px 14px;font-size:12px}
+#flash{position:fixed;inset:0;background:#dff6ff;opacity:0;pointer-events:none;z-index:1}
+</style></head><body>
+<div id="flash"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+<button id="snd" hidden>Sound on</button>
+<div id="ui"><div id="t">Loading your universe</div><div id="s"></div><div id="box" class="row"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),to=(Q.get('to')||'').slice(0,20),from=(Q.get('from')||'').slice(0,20),msg=(Q.get('m')||'').slice(0,90);
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const el=(tag,o={})=>Object.assign(document.createElement(tag),o);
+async function say(t,s=''){$('t').classList.add('off');await wait(450);$('t').textContent=t;$('s').textContent=s;$('t').classList.remove('off')}
+function btn(label,fn,cls=''){const b=el('button',{textContent:label,className:cls,onclick:fn});$('box').append(b);return b}
+const clear=()=>$('box').replaceChildren();
+
+let AC,gain,buf={},muted=false,musicGain;
+const names=['music','charge','ignite','power','warp','reveal'];
+let raw={};const fetching=Promise.all(names.map(async n=>{try{raw[n]=await(await fetch('assets/'+n+'.mp3')).arrayBuffer()}catch(e){}}));
+function audio(){AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();gain=AC.createGain();gain.connect(AC.destination);musicGain=AC.createGain();musicGain.gain.value=.55;musicGain.connect(gain);
+ fetching.then(()=>names.forEach(n=>raw[n]&&AC.decodeAudioData(raw[n].slice(0),b=>{buf[n]=b;if(n=='music')play(n,true)})))}
+function play(n,loop){if(!buf[n])return;const s=AC.createBufferSource();s.buffer=buf[n];s.loop=!!loop;s.connect(n=='music'?musicGain:gain);s.start();return s}
+$('snd').onclick=()=>{muted=!muted;gain.gain.value=muted?0:1;$('snd').textContent=muted?'Sound off':'Sound on'};
+
+let R,scene,cam,sky,world,planet,clouds,air,auroras=[],rings,stars,dust,N=3600,pos,target,neb;
+const U={rock:{},life:{},city:{},uL:{value:0},uS:{value:0}};
+const S={z:16,y:0,speed:.02,form:0,spin:.05},G={...S};
+const add=THREE.AdditiveBlending;
+function glow(){const c=el('canvas',{width:64,height:64}),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#bfeaff');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function cloudPts(n,r,size,color,map){const a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=(Math.random()-.5)*r;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return new THREE.Points(g,new THREE.PointsMaterial({size,color,map,transparent:true,depthWrite:false,blending:add}))}
+async function init(){
+ R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));document.body.prepend(R.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(50,1,.1,600);
+ const L=new THREE.TextureLoader(),[sk,ro,li,ci,cl,nb]=await Promise.all(['sky','rock','life','cities','clouds','nebula'].map(n=>L.loadAsync('assets/'+n+'.jpg')));
+ U.rock.value=ro;U.life.value=li;U.city.value=ci;
+ sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,32),new THREE.MeshBasicMaterial({map:sk,side:THREE.BackSide}));scene.add(sky);
+ world=new THREE.Group();world.visible=false;scene.add(world);
+ const vs='varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=-m.xyz;gl_Position=projectionMatrix*m;}';
+ planet=new THREE.Mesh(new THREE.SphereGeometry(2,96,64),new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:`
+ uniform sampler2D rock,life,city;uniform float uL,uS;varying vec2 v;varying vec3 n,e;
+ void main(){float d=dot(n,normalize(vec3(-.7,.35,.6)));float day=smoothstep(-.25,.6,d);
+ float front=smoothstep(0.,.12,uL*1.15-v.y);
+ vec3 c=mix(texture2D(rock,v).rgb*.8,texture2D(life,v).rgb*1.15,front);
+ c*=.07+day;c+=texture2D(city,v).rgb*uS*(1.5-day*1.1);
+ c+=vec3(.2,.6,1.)*pow(1.-max(dot(n,normalize(e)),0.),3.)*(.25+uL);
+ gl_FragColor=vec4(c,1.);}`}));
+ clouds=new THREE.Mesh(new THREE.SphereGeometry(2.03,64,48),new THREE.MeshLambertMaterial({alphaMap:cl,transparent:true,opacity:0,depthWrite:false}));
+ const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(-4,2,4);scene.add(sun,new THREE.AmbientLight(0x6688aa,.25));
+ air=new THREE.Sprite(new THREE.SpriteMaterial({map:glow(),color:0x2b8cff,blending:add,depthWrite:false,opacity:.3}));air.scale.set(7,7,1);air.position.z=-1;
+ for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.TorusGeometry(1.15,.05+k*.03,12,120),new THREE.MeshBasicMaterial({color:k?0x8a6bff:0x39ffc8,transparent:true,opacity:0,blending:add,depthWrite:false}));m.rotation.x=Math.PI/2+(k?-.15:.1);m.position.y=k?-1.7:1.7;auroras.push(m)}
+ rings=new THREE.Group();for(let i=0;i<5;i++)rings.add(new THREE.Mesh(new THREE.TorusGeometry(2.75+i*.13,.006+(i%2)*.008,6,160),new THREE.MeshBasicMaterial({color:i%2?0xffd27a:0x8fe8ff,transparent:true,opacity:0,blending:add,depthWrite:false})));rings.rotation.set(1.3,.25,0);
+ world.add(planet,clouds,air,rings,...auroras);
+ const dot=glow();dust=cloudPts(1800,90,.22,0xbfdcff,dot);scene.add(dust);
+ neb=new THREE.Group();for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:nb,blending:add,depthWrite:false,opacity:.35}));s.position.set((Math.random()-.5)*60,(Math.random()-.5)*60,-25-Math.random()*40);s.scale.setScalar(20+Math.random()*20);neb.add(s)}scene.add(neb);
+ stars=cloudPts(N,50,.13,0xdff4ff,dot);pos=stars.geometry.attributes.position.array;target=pos.slice();stars.material.opacity=0;scene.add(stars);
+ onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();loop()}
+
+let px=0,py=0,drag=null,booms=[],last=0;
+addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;if(drag&&world){world.rotation.y+=(e.clientX-drag[0])*.008;world.rotation.x+=(e.clientY-drag[1])*.004;drag=[e.clientX,e.clientY]}});
+function tilt(e){if(e.gamma!=null){px=Math.max(-.5,Math.min(.5,e.gamma/60));py=Math.max(-.5,Math.min(.5,(e.beta-45)/60))}}
+function loop(now=0){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05)||.016;last=now;const k=1-Math.exp(-dt*1.8);
+ for(const i in S)S[i]+=(G[i]-S[i])*k;
+ const fit=Math.max(1,.75/cam.aspect);
+ cam.position.set(px*1.6+Math.sin(now*.0002)*.3,-py*1.2,S.z*fit);cam.lookAt(0,0,0);world.position.y=S.y;
+ planet.rotation.y+=dt*S.spin;clouds.rotation.y+=dt*S.spin*1.5;sky.rotation.y+=dt*.008;rings.rotation.z+=dt*.2;
+ auroras.forEach((a,i)=>a.rotation.z+=dt*(i?-.4:.3));
+ const d=dust.geometry.attributes.position.array;for(let i=2;i<d.length;i+=3){d[i]+=S.speed*dt*60;if(d[i]>30)d[i]-=70}dust.geometry.attributes.position.needsUpdate=true;
+ dust.material.size=.22+Math.min(S.speed,1)*.3;
+ if(S.form>.01){for(let i=0;i<N*3;i++)pos[i]+=(target[i]-pos[i])*k*1.6;stars.geometry.attributes.position.needsUpdate=true}
+ stars.material.opacity=S.form;
+ booms=booms.filter(b=>{b.t+=dt;const a=b.p.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i]+=b.v[i]*dt;a[i+1]+=(b.v[i+1]-=dt*1.2)*dt;a[i+2]+=b.v[i+2]*dt}b.p.geometry.attributes.position.needsUpdate=true;b.p.material.opacity=1-b.t/2;if(b.t<2)return true;scene.remove(b.p)});
+ R.render(scene,cam)}
+function burst(x,y,color,n=260){const p=cloudPts(n,0,.2,color,dust.material.map),v=[];for(let i=0;i<n;i++){const a=Math.random()*6.28,z=Math.random()*2-1,r=Math.sqrt(1-z*z),s=3+Math.random()*2;v.push(Math.cos(a)*r*s,Math.sin(a)*r*s,z*s)}p.position.set(x,y,0);scene.add(p);booms.push({p,v,t:0})}
+function flash(){$('flash').animate([{opacity:.9},{opacity:0}],{duration:900,easing:'ease-out'});navigator.vibrate&&navigator.vibrate(80)}
+function write(text){const w=600,h=200,c=el('canvas',{width:w,height:h}),x=c.getContext('2d');let f=150;do{x.font=`600 ${f}px Sora,sans-serif`;f-=4}while(x.measureText(text).width>w-20);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2);
+ const d=x.getImageData(0,0,w,h).data,pts=[];for(let j=0;j<h;j+=3)for(let i=0;i<w;i+=3)if(d[(j*w+i)*4+3]>128)pts.push([i,j]);
+ const vw=2*Math.tan(.436)*16*Math.max(1,.75/cam.aspect)*cam.aspect*.9/w;
+ for(let i=0;i<N;i++){const p=pts[Math.floor(Math.random()*pts.length)]||[0,0];target.set([(p[0]-w/2)*vw+(Math.random()-.5)*.05,(h/2-p[1])*vw+1,(Math.random()-.5)*.4],i*3)}}
+
+function hold(){return new Promise(done=>{const h=el('button',{id:'hold'});h.setAttribute('aria-label','Press and hold');$('box').append(h);let p=0,on=false,src,t=setInterval(()=>{p=Math.max(0,Math.min(100,p+(on?2.5:-4)));h.style.setProperty('--p',p);G.speed=.02+p/250;G.z=16-p/25;if(p>=100){clearInterval(t);src&&src.stop();clear();done()}},50);
+ const stop=()=>{on=false;src&&src.stop();src=null};
+ h.onpointerdown=e=>{e.preventDefault();on=true;src=play('charge')};h.onpointerup=h.onpointercancel=h.onpointerleave=stop;
+ h.onkeydown=e=>{if(!e.repeat)on=true};h.onkeyup=stop;h.oncontextmenu=e=>e.preventDefault()})}
+function powers(){return new Promise(done=>{let left=3;
+ [['Love',0xff6fb5,()=>{tween(U.uL,1);clouds.userData.on=1;tween(clouds.material,.7,'opacity')},'Oceans for every feeling'],
+  ['Success',0xffc75f,()=>tween(U.uS,1),'Your cities are lighting up'],
+  ['Peace',0x5fffd2,()=>{auroras.forEach(a=>tween(a.material,.55,'opacity'));rings.children.forEach(r=>tween(r.material,.7,'opacity'))},'And the sky finds its calm']
+ ].forEach(([n,col,fx,line])=>{const b=btn(n,()=>{b.disabled=true;b.style.opacity=.3;play('power');fx();burst(0,S.y,col);say(line);if(!--left)setTimeout(()=>{clear();done()},2600)})})})}
+function tween(o,to,key='value',ms=2200){const a=o[key],t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/ms));o[key]=a+(to-a)*k;k<1&&requestAnimationFrame(f)})(t0)}
+
+async function story(){
+ $('snd').hidden=false;
+ await say(to+', hold the light','Keep your finger on the circle');await hold();
+ flash();play('ignite');G.speed=1.6;say('');await wait(1500);
+ G.speed=.03;world.visible=true;S.z=60;G.z=10;G.y=.5;
+ await say('This world has your name','But it is still waiting');await wait(2800);
+ await say('Bring it alive','Tap all three');await powers();
+ await say(to+"'s world",'Spin it with your finger');await wait(4500);
+ play('warp');G.z=70;G.y=0;G.speed=.5;await say('Out of 8 billion people');await wait(4200);
+ world.visible=false;G.speed=.03;G.z=16;G.form=1;say('someone thought of you');write(to);play('reveal');await wait(4800);
+ say('');write('2027');flash();
+ for(let i=0;i<7;i++){await wait(600);burst((Math.random()-.5)*7,2+Math.random()*4,[0x7ef0ff,0xff7ad9,0xffd27a,0xa98bff][i%4]);play(i%2?'power':'ignite')}
+ await wait(1800);flash();G.form=0;world.visible=true;S.z=30;G.z=10;G.y=1.3;G.spin=.12;
+ await say('This universe was\nmade for you');await wait(3500);
+ await say('Happy New Year 2027,\n'+to,(msg?'“'+msg+'” ':'May every orbit bring you joy. ')+(from?'With love, '+from:''));
+ let n=0;const fw=setInterval(()=>{burst((Math.random()-.5)*8,Math.random()*6,[0x7ef0ff,0xff7ad9,0xffd27a][n%3],160);if(++n>8)clearInterval(fw)},800);
+ btn('Make one for someone',()=>location.href=location.pathname,'p');btn('Watch again',()=>location.reload())}
+
+function creator(){
+ world.visible=true;G.y=2;S.y=2;G.z=13;tween(U.uL,1);tween(U.uS,.8);tween(clouds.material,.6,'opacity');
+ say('Make someone a universe');
+ const f=[['Their name',20],['Your name',20],['Your wish (optional)',90]].map(([p,m])=>{const i=el('input',{placeholder:p,maxLength:m,ariaLabel:p});$('box').append(i);return i});
+ const make=btn('Create my link',async()=>{const [a,b,c]=f.map(i=>i.value.trim());if(!a||!b){$('s').textContent='Add both names first';return}
+  make.disabled=true;make.textContent='Creating';
+  const long=location.origin+location.pathname+'?'+new URLSearchParams({to:a,from:b,...(c&&{m:c})});let link=long;
+  try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:long})});if(r.ok)link=(await r.json()).short}catch(e){}
+  share(a,link)},'p')}
+function share(name,link){clear();const text=name+', I made a universe for you ✨ Open with sound on:';
+ say('Your link is ready',link);
+ const copy=()=>navigator.clipboard.writeText(link).then(()=>$('s').textContent='Link copied: '+link,()=>prompt('Copy this link',link));
+ btn('Send on WhatsApp',()=>open('https://wa.me/?text='+encodeURIComponent(text+' '+link)),'p');
+ btn('Share to Instagram',()=>{if(navigator.share)navigator.share({text,url:link}).catch(()=>{});else{copy();open('https://instagram.com/direct/inbox/')}});
+ btn('Copy link',copy);btn('Preview',()=>location.href=link)}
+
+init().then(()=>{
+ if(!to){say('');$('s').textContent='';creator();addEventListener('pointerdown',()=>AC||audio(),{once:true});return}
+ world.visible=false;say(to+', someone made\nyou a universe','Turn your sound up');
+ btn('Open it',()=>{clear();audio();const D=window.DeviceOrientationEvent;if(D){const on=()=>addEventListener('deviceorientation',tilt);D.requestPermission?D.requestPermission().then(r=>r=='granted'&&on()).catch(()=>{}):on()}story()},'p')
+}).catch(e=>{console.error(e);say(to?'Happy New Year 2027,\n'+to:'Could not load',to?from&&'With love, '+from:'Check your internet and refresh')});
+</script></body></html>
