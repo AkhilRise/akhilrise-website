@@ -1,1 +1,117 @@
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Last Train to 2027 🚆</title><meta name="description" content="Your golden ticket is waiting. Board the last train to 2027.">
+<meta property="og:title" content="Your golden ticket to 2027 🎫"><meta property="og:description" content="The last train leaves at midnight. Tap to board.">
+<link rel="icon" href="data:,"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#050719;color:#fff6e4;font:300 16px/1.6 Outfit,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+section{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:60px 22px calc(28px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto;text-shadow:0 2px 14px #000}
+section>*{flex-shrink:0;max-width:400px;animation:up .8s both}section>:nth-child(2){animation-delay:.12s}section>:nth-child(3){animation-delay:.24s}section>:first-child{margin-top:auto}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+h1,h2,b{font-family:Cinzel,Georgia,serif;color:#ffdd8f;line-height:1.25}h1{font-size:clamp(28px,9vw,46px)}h2{font-size:clamp(20px,6vw,27px)}
+button{font:700 16px Outfit,sans-serif;border:0;border-radius:50px;padding:14px 30px;background:linear-gradient(120deg,#fff0bd,#e9a93a);color:#251602;box-shadow:0 0 30px #ffbc4a77;cursor:pointer}button:active{transform:scale(.95)}
+.ghost{background:#0b0f30cc;color:#fff6e4;border:1px solid #ffdd8f77;box-shadow:none}
+input{width:100%;max-width:320px;padding:14px;border-radius:50px;border:1px solid #ffdd8f88;background:#080b25e6;color:#fff;font:500 17px Outfit,sans-serif;text-align:center}
+#tk{width:100%;padding:18px;border-radius:18px;background:linear-gradient(115deg,#a87320,#ffe9a6 35%,#d9a23c 55%,#fff0b8 75%,#b9832a);background-size:250%;animation:up .9s both,shine 3s linear infinite;color:#2b1a03;text-shadow:none;box-shadow:0 0 50px #ffc04d88}@keyframes shine{to{background-position:250%}}
+#tk b{color:#2b1a03;display:block}#tn{font-size:30px;overflow-wrap:anywhere}#tk div{border-top:2px dashed #6b4708;margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+.paper{width:100%;padding:24px;border-radius:12px;background:radial-gradient(#fff6dc,#ebd29b);color:#3b2608;text-shadow:none;font-size:18px;box-shadow:0 0 50px #ffd27a66;overflow-wrap:anywhere}.paper b{color:#6e4607}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#mute{position:fixed;top:12px;right:12px;z-index:3;padding:8px 13px}
+</style></head><body><canvas id="c"></canvas><button id="mute" class="ghost" aria-label="Sound on or off">🔊</button>
+<section id="start"><h1>THE LAST TRAIN<br>TO 2027</h1><p id="intro">It leaves at midnight. Only ticket holders may board.</p><input id="name" maxlength="24" placeholder="Enter your name"><button id="get">Collect my ticket 🎫</button></section>
+<section id="arrive" hidden><h2 id="ann">A train is approaching…</h2><p>Stand behind the golden line.</p></section>
+<section id="ticket" hidden><div id="tk"><b>GOLDEN TICKET</b><b id="tn"></b><p>2026 → 2027 · One way</p><div><span>COACH 27</span><span>SEAT 01</span><span>00:00</span></div></div><p id="tf"></p><button id="board">Board the train</button></section>
+<section id="ride" hidden><h2 id="wt"></h2><p id="wp"></p><button id="next">Next window →</button></section>
+<section id="cabin" hidden><h2>Compartment 27</h2><p>Someone left an envelope on your seat.</p><button id="seal">Break the seal 💌</button></section>
+<section id="letter" hidden><div class="paper"><b id="dear"></b><p id="msg"></p><p id="sign"></p></div><button id="last">Go to the last stop</button></section>
+<section id="doors" hidden><h2>Now arriving: 2027</h2><p>The doors are waiting for you.</p><button id="openD">Open the doors</button></section>
+<section id="end" hidden><h1 id="hny"></h1><h2>Your next journey begins now.</h2><p>Make these 365 days unforgettable.</p><div class="row"><button id="send">Send a ticket 🎫</button><button id="again" class="ghost">Ride again</button></div></section>
+<section id="share" hidden><h2>Gift a golden ticket</h2><input id="to" maxlength="24" placeholder="Friend’s name"><input id="from" maxlength="24" placeholder="Your name"><input id="wish" maxlength="140" placeholder="Your message (optional)"><button id="make">Create link</button><p id="st" aria-live="polite"></p><div class="row" id="ways" hidden><button id="wa">WhatsApp</button><button id="ig">Instagram</button><button id="cp">Copy link</button></div><button id="back" class="ghost">Back</button></section>
+<script>
+const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI,clean=(s,n)=>(s||'').trim().slice(0,n),q=new URLSearchParams(location.search);
+const to=clean(q.get('to'),24),from=clean(q.get('from'),24),wish=clean(q.get('msg'),140);
+let name=to,scene='start',t0=0,world=0,link='',openAt=0;
+if(to){$('name').value=to;$('intro').textContent=(from||'Someone')+' booked you a seat on the midnight train.'}
+/* sound */
+let ac,out,noise,clack,muted=false;
+function audio(){if(ac)return ac.resume();const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=muted?0:1;out.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}
+function tone(f,d=1,v=.1,when=0,type='sine'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.1)}
+function hiss(f,d,v,when=0){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+when;s.buffer=noise;s.loop=true;b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+d)}
+const whistle=()=>[370,466,554].forEach(f=>tone(f,1.8,.06,0,'triangle')),chime=a=>a.forEach((f,i)=>tone(f,1.4,.09,i*.15));
+function rails(on){clearInterval(clack);if(on)clack=setInterval(()=>{hiss(500,.09,.25);hiss(380,.09,.2,.16)},720)}
+$('mute').onclick=()=>{muted=!muted;audio();if(out)out.gain.value=muted?0:1;$('mute').textContent=muted?'🔇':'🔊'};
+document.addEventListener('visibilitychange',()=>ac&&(document.hidden?ac.suspend():ac.resume()));
+/* drawing */
+const c=$('c'),x=c.getContext('2d');let W,H;
+function size(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}size();onresize=size;
+const stars=Array.from({length:110},()=>[R(),R(),R()*1.5+.3,R()*7]);
+const box=(a,b,w,h,f,r=0)=>{x.fillStyle=f;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()};
+const dot=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const grad=(y0,y1,...s)=>{const g=x.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
+const halo=(a,b,r,col)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');dot(a,b,r,g)};
+function sky(t,a,b){box(0,0,W,H,grad(0,H,a,b));for(const[u,v,r,p]of stars){x.globalAlpha=.35+.65*Math.sin(t+p)**2;dot(u*W,v*H*.6,r,'#fff')}x.globalAlpha=1}
+function station(t,k){sky(t,'#040619','#27306b');halo(W*.78,H*.13,90,'#fff2c488');dot(W*.78,H*.13,26,'#fff2c4');
+ for(let i=0;i<14;i++){const w=W/9,h=40+(i*53%90);box(i*w*.8-10,H*.52-h,w*.7,h,'#0b0f2e');if(i%2)box(i*w*.8,H*.52-h+12,4,6,'#ffcf6e')}
+ const G=H*.6;box(0,G,W,H-G,grad(G,H,'#171a3d','#05061a'));box(0,G-4,W,4,'#7c84b8');
+ const e=1-Math.pow(1-Math.min(1,k/5),3),tx=W*1.25+(W*.06-W*1.25)*e,y=G-108;
+ if(k>0){const bm=x.createLinearGradient(tx,0,tx-W*.7,0);bm.addColorStop(0,'#fff1b0aa');bm.addColorStop(1,'#fff1b000');x.fillStyle=bm;x.beginPath();x.moveTo(tx+12,y+62);x.lineTo(tx-W*.7,y+25);x.lineTo(tx-W*.7,y+125);x.fill();
+ for(let n=0;n<4;n++){const a=tx+n*226;box(a,y,n?218:222,94,grad(y,y+94,'#4a5bb5','#131a4d'),n?10:[48,10,10,14]);box(a+(n?0:14),y+66,n?218:206,5,'#f4bd4f');
+  for(let w=0;w<4;w++){const wx=a+(n?18:54)+w*(n?50:42);halo(wx+17,y+38,34,'#ffc96655');box(wx,y+22,n?34:28,32,grad(y+22,y+54,'#fff3c2','#ffad45'),7)}
+  for(const w of[34,66,152,184]){dot(a+w,y+98,13,'#05061a');dot(a+w,y+98,5,'#8f9ad0')}}
+ dot(tx+10,y+66,7,'#fffbe0');halo(tx+10,y+66,44,'#fff1b0cc');
+ for(let i=0;i<14;i++){const a=(t*.5+i/14)%1;x.globalAlpha=(1-a)*.22*(1.3-e);dot(tx+60+a*160+Math.sin(i*9)*20,y-a*120,10+a*30,'#dfe6ff')}x.globalAlpha=1}
+ for(const u of[.09,.91]){box(W*u-3,G-190,6,190,'#20264f');halo(W*u,G-192,70,'#ffcd6b99');dot(W*u,G-192,9,'#fff0bb')}
+ box(W*.5-55,H*.2,110,40,'#0d1136',10);x.fillStyle='#ffdd8f';x.textAlign='center';x.font='600 22px Cinzel,serif';x.fillText(k>4?'00:00':'11:59',W/2,H*.2+28);
+ for(let i=0;i<60;i++)dot((i*97+Math.sin(t+i)*20)%W,(i*61+t*(18+i%20))%H,1+i%3*.6,'#fff8')}
+/* four window worlds */
+const worlds=[['The Sky of Calm','May your mind feel this quiet, even on loud days.','#031b30','#0d5964'],['The Sea of Hope','Every small light you send out will find its way back.','#10123f','#b0527a'],['The City of Dreams','Build the thing you keep imagining. This is its year.','#160a3d','#4330a8'],['The Garden of Love','May you be surrounded by people who choose you.','#3b1648','#ef8fa8']];
+function view(t,i){const w=worlds[i];sky(t,w[2],w[3]);const G=H*.46;
+ if(i==0){for(let n=0;n<3;n++){x.strokeStyle=['#4dffc055','#6fd0ff44','#b58cff44'][n];x.lineWidth=36;x.beginPath();for(let a=-20;a<=W+20;a+=20)x.lineTo(a,H*(.17+n*.07)+Math.sin(a/70+t*.8+n*2)*26);x.stroke()}
+  for(let n=-1;n<6;n++){const a=n*130-(t*30)%130;x.fillStyle='#061a28';x.beginPath();x.moveTo(a-40,G+60);x.lineTo(a+65,G-70-(n&1)*30);x.lineTo(a+170,G+60);x.fill()}box(0,G+55,W,H,'#041320')}
+ if(i==1){halo(W*.5,G,130,'#ffd29a99');box(0,G,W,H,grad(G,H,'#4a2a5e','#090a26'));for(let n=0;n<26;n++){box((n*83-t*(15+n%5*9))%W+W*(n*83<t*(15+n%5*9)),G+8+n*6,20+n,2,'#ffc7a066')}
+  for(let n=0;n<14;n++){const a=(n*71)%W,b=G+40-((t*14+n*47)%(H*.4));halo(a,b,22,'#ffae4a99');box(a-6,b-8,12,16,'#ffd27a',4)}}
+ if(i==2){for(let n=0;n<12;n++){const a=((n*67-t*(n%2?24:42))%(W+80)+W+80)%(W+80)-60,h=90+(n*59%150),b=G+40+Math.sin(t+n)*6-h;box(a,b,46,h,n%2?'#100a2e':'#22154f',[20,20,4,4]);for(let r=0;r<h-20;r+=18)box(a+10+(r%36?18:0),b+14+r,7,8,n%3?'#6fe9ff':'#ffd27a');halo(a+23,b+h+8,30,'#8a6bff88')}}
+ if(i==3){halo(W*.3,H*.18,110,'#fff0d099');for(let n=0;n<7;n++){const a=((n*110-t*28)%(W+200)+W+200)%(W+200)-90;box(a-5,G-50,10,120,'#3a1b30');for(let m=0;m<7;m++)dot(a+Math.cos(m*.9)*34,G-70+Math.sin(m*1.7)*24,32,m%2?'#ff9fc0':'#ffc4d8')}box(0,G+55,W,H,'#2a1234');
+  for(let n=0;n<45;n++)dot((n*89+t*25+Math.sin(t+n)*18)%W,(n*53+t*30)%(H*.7),2.5,'#ffd3e2')}
+ frame()}
+function frame(){const a=14,b=H*.07,w=W-28,h=H*.55;x.fillStyle='#1b1030';x.beginPath();x.rect(0,0,W,H);x.roundRect?x.roundRect(a,b,w,h,34):x.rect(a,b,w,h);x.fill('evenodd');
+ x.strokeStyle='#e6ae4d';x.lineWidth=6;x.strokeRect(a+4,b+4,w-8,h-8);box(a,b+h+8,w,10,'#a9732c',5);box(0,b+h+40,W,H,grad(b+h,H,'#2a1746','#0d0720'))}
+function cabin(t){view(t,0);const y=H*.62;box(W*.12,y+28,W*.76,14,'#8b5a25',6);box(W*.47,y+40,W*.06,50,'#5a3716');const b=y-30+Math.sin(t*2)*4;halo(W/2,b+28,110,'#ffd27a77');box(W/2-48,b,96,60,'#fff0c8',8);x.strokeStyle='#b98a3c';x.lineWidth=2;x.beginPath();x.moveTo(W/2-46,b+4);x.lineTo(W/2,b+34);x.lineTo(W/2+46,b+4);x.stroke();dot(W/2,b+34,11,'#b3243c')}
+/* fireworks and doors */
+let sparks=[],nextBoom=0;
+function boom(){const a=W*(.15+R()*.7),b=H*(.08+R()*.35),h=R()*360;for(let i=0;i<70;i++){const g=R()*7,v=(i%5?3.2:1.6)*(.8+R()*.3);sparks.push({x:a,y:b,vx:Math.cos(g)*v,vy:Math.sin(g)*v,l:1,c:`hsl(${h+(i%5?0:60)} 100% 70%)`})}hiss(260,1.1,.5);tone(1200+R()*500,.5,.02,.1)}
+function finale(t,k){sky(t,'#060420','#3a1c5e');halo(W/2,H*.6,W*.8,'#ffb84d66');
+ if(k>.8&&t>nextBoom){boom();nextBoom=t+.4+R()*.5}
+ sparks=sparks.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+.04;p.l-=.011;x.globalAlpha=Math.max(0,p.l);box(p.x,p.y,3,3,p.c);return p.l>0});x.globalAlpha=1;
+ x.textAlign='center';x.font=`800 ${W*.25}px Cinzel,serif`;x.fillStyle='#ffdd8f';x.shadowColor='#ffb13b';x.shadowBlur=24;x.fillText('2027',W/2,H*.37);x.shadowBlur=0;
+ for(let i=0;i<30;i++)dot(i*W/29,H*.62+Math.sin(i*5)*8,9+i%3*3,'#08051c');box(0,H*.63,W,H,'#08051c')}
+function doors(o){for(const s of[-1,1]){x.save();x.translate(s*o*W*.55,0);const a=s<0?0:W/2;box(a,0,W/2,H,grad(0,H,'#34427f','#10153a'));box(a+W*.08,H*.14,W*.34,H*.34,'#ffcf7a',24);box(a+W*.11,H*.155,W*.28,H*.31,'#2a1c52',18);box(s<0?W/2-8:W/2,0,8,H,'#f4bd4f');x.restore()}}
+(function loop(ms){const t=ms/1000,k=t-t0/1000;
+ if(scene=='start')station(t,0);else if(scene=='arrive'||scene=='ticket')station(t,scene=='ticket'?9:k);else if(scene=='ride')view(t,world);else if(scene=='cabin'||scene=='letter')cabin(t);else if(scene=='doors'){finale(t,0);doors(0)}else{finale(t,k);const o=Math.min(1,(ms-openAt)/2200);if(o<1)doors(o*o*(3-2*o))}
+ requestAnimationFrame(loop)})(0);
+/* story */
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function show(id,sc=id){scene=sc;t0=performance.now();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!=id)}
+const buzz=p=>navigator.vibrate&&navigator.vibrate(p);
+$('get').onclick=()=>{name=clean($('name').value,24);if(!name){$('name').focus();$('intro').textContent='A ticket needs a name. Type yours.';return}
+ $('name').blur();audio();show('arrive');whistle();rails(true);$('ann').textContent='A train is approaching…';
+ later(()=>{rails(false);hiss(3000,1.6,.25);$('ann').textContent='Your train has arrived.'},4600);
+ later(()=>{$('tn').textContent=name;$('tf').textContent=from?'A gift from '+from:'Reserved just for you';chime([659,880,1109]);buzz(60);show('ticket')},6300)};
+const win=()=>{$('wt').textContent=worlds[world][0];$('wp').textContent=worlds[world][1];$('next').textContent=world<3?'Next window →':'Enter compartment 27';show('ride');chime([523+world*90,784+world*90])};
+$('board').onclick=()=>{whistle();rails(true);world=0;win()};
+$('next').onclick=()=>{if(world<3){world++;win()}else show('cabin')};
+$('seal').onclick=()=>{buzz([40,50,90]);chime([523,659,784,1047]);$('dear').textContent='Dear '+name+',';$('msg').textContent=wish||'Not every station in 2026 was kind, but you kept travelling. May 2027 give you a window seat to everything you hoped for.';$('sign').textContent=from?'With love, '+from:'— The Conductor';show('letter','letter')};
+$('last').onclick=()=>{rails(false);hiss(2500,1.4,.2);whistle();show('doors')};
+$('openD').onclick=()=>{openAt=performance.now();sparks=[];nextBoom=0;hiss(1500,1.5,.3);chime([523,659,784,1047,1319]);buzz([80,60,200]);$('hny').textContent='Happy New Year, '+name+'!';show('end')};
+$('again').onclick=()=>{timers.forEach(clearTimeout);sparks=[];show('start')};
+/* share */
+$('send').onclick=()=>{$('from').value=name;$('ways').hidden=true;$('st').textContent='';show('share','end')};
+$('back').onclick=()=>show('end');
+$('make').onclick=async()=>{const a=clean($('to').value,24),b=clean($('from').value,24),m=clean($('wish').value,140);if(!a||!b){$('st').textContent='Add your friend’s name and your name.';return}
+ const p=new URLSearchParams({to:a,from:b});if(m)p.set('msg',m);link=location.origin+location.pathname+'?'+p;$('make').disabled=true;$('st').textContent='Printing the ticket…';
+ try{const r=await fetch('/api/save',{method:'POST',body:JSON.stringify({url:link}),signal:AbortSignal.timeout(5000)});if(r.ok)link=(await r.json()).short||link}catch(e){}
+ $('make').disabled=false;$('st').textContent='Ticket for '+a+' is ready.';$('ways').hidden=false};
+const text=()=>'I booked you a seat on the last train to 2027 🎫\n'+link;
+async function copy(){try{await navigator.clipboard.writeText(link);$('st').textContent='Link copied ✓'}catch(e){$('st').textContent=link}}
+$('cp').onclick=copy;$('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');
+$('ig').onclick=async()=>{if(navigator.share)try{return await navigator.share({text:text()})}catch(e){if(e.name=='AbortError')return}await copy();$('st').textContent='Link copied. Paste it in Instagram.'};
+</script></body></html>
