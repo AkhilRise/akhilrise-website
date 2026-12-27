@@ -173,7 +173,7 @@ function phrase(){
 let cracker=null,crackerLoad=null;
 function loadCracker(){return crackerLoad||(crackerLoad=fetch('/promise-room/fire.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>cracker=b).catch(()=>{crackerLoad=null}))}
 function crackers(id,times){
- loadCracker().then(()=>{if(id!==run||!cracker)return;const src=A.createBufferSource();src.buffer=cracker;src.connect(master);src.start();
+ loadCracker().then(()=>{if(id!==run||!cracker)return;const src=A.createBufferSource();src.buffer=cracker;const g=A.createGain(),lim=A.createDynamicsCompressor();g.gain.value=3;lim.threshold.value=-3;lim.ratio.value=20;g.connect(lim);lim.connect(master);src.connect(g);src.start();
   if(times>1)setTimeout(()=>crackers(id,times-1),5500)})}
 function startSound(){
  if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination);
@@ -279,7 +279,7 @@ function finale(box,to,from,replay){
   el('button',{className:'plain',textContent:'Replay',onclick:replay},card);
   show.scrollTop=0;
   [0,4,7,12,11,7,9,12,16,14,12,16,19,24].forEach((m,k)=>piano(m,.3+k*.4,.05));
-  if(track)track.volume=.3;crackers(id,4);
+  if(track)track.volume=.15;crackers(id,4);
   fireworks(fx,id,sky)}
 }
 function fireworks(cv,id,space){
