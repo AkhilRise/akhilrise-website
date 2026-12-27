@@ -148,7 +148,7 @@ document.getElementById('start').onclick=()=>{document.body.classList.add('makin
 const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dust=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,p:Math.random()*7}));
 function draw(t){
- const w=c.width=innerWidth,h=c.height=innerHeight;
+ const w=innerWidth,h=innerHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}x.clearRect(0,0,w,h);
  dust.forEach((d,i)=>{if(!still&&i%2)d.y=(d.y-.00025+1)%1;x.fillStyle=`rgba(255,222,155,${.3+.35*Math.sin(t/1100+d.p)})`;x.beginPath();x.arc(d.x*w,d.y*h,d.r,0,7);x.fill()});
  if(!still)requestAnimationFrame(draw)
 }
@@ -205,7 +205,7 @@ function play(d){
   const id=open(v('to')+', draw a heart','#4a2410',0),c=el('canvas',{className:'pad',width:280,height:280},stage),x=c.getContext('2d');
   x.strokeStyle='#ffe9b855';x.lineWidth=3;x.setLineDash([3,9]);x.beginPath();
   for(let t=0;t<6.4;t+=.1)x.lineTo(140+7.5*16*Math.pow(Math.sin(t),3),130-7.5*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)));x.stroke();
-  x.setLineDash([]);x.strokeStyle='#ffd36b';x.lineWidth=7;x.lineCap='round';x.shadowBlur=16;x.shadowColor='#ffb53a';
+  x.setLineDash([]);x.strokeStyle='#ffd36b';x.lineWidth=7;x.lineCap='round';
   const marks=Array.from({length:40},(_,i)=>{const t=i/40*Math.PI*2;return{x:140+120*Math.pow(Math.sin(t),3),y:130-7.5*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),hit:false}});
   let last=null,ok=false;
   const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]};
@@ -214,8 +214,9 @@ function play(d){
    const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6)||1;
    for(let i=0;i<=n;i++){const px=p[0]+(q[0]-p[0])*i/n,py=p[1]+(q[1]-p[1])*i/n;marks.forEach(m=>{if(Math.hypot(m.x-px,m.y-py)<26)m.hit=true})}};
   c.onpointerdown=e=>{e.preventDefault();last=pt(e);c.setPointerCapture(e.pointerId);paint(last,last)};
-  c.onpointermove=e=>{if(!last)return;const q=pt(e);paint(last,q);last=q};
-  c.onpointerup=c.onpointercancel=()=>{last=null;if(marks.filter(m=>m.hit).length>=34)finish()};
+  c.onpointermove=e=>{if(!last)return;const q=pt(e);paint(last,q);last=q;check()};
+  c.onpointerup=c.onpointercancel=()=>{last=null;check()};
+  function check(){if(marks.filter(m=>m.hit).length>=28)finish()}
   el('button',{className:'skip',textContent:'Open without drawing',onclick:finish},stage)}
  function doorScene(){
   const id=open('Now open it','#4a3310',1),door=el('button',{className:'door',ariaLabel:'Open the door'},stage);el('span',{className:'leaf'},door);
@@ -241,7 +242,7 @@ function play(d){
   open('Hold my hand','#4d1830',1);
   if(v('future'))el('p',{className:'words',textContent:v('future')},stage);
   finale(stage,v('to'),v('from'),heartScene)}
- heartScene();
+ startSound();heartScene();
 }
 function finale(box,to,from,replay){
  const id=run;
@@ -318,7 +319,9 @@ function ready(link){
 const room=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/);
 if(room){
  document.querySelector('main').style.visibility='hidden';
- fetch('/api/room?id='+room[1]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{play(d);show.querySelector('.plain').remove()})
+ fetch('/api/room?id='+room[1]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{const m=document.querySelector('main');m.textContent='';m.style.visibility='';
+ el('div',{className:'door'},m);el('h1',{textContent:(d.to||'')+', this is for you'},m);el('p',{textContent:'Turn your sound on.'},m);
+ el('button',{textContent:'Open your room ❤️',onclick:()=>{play(d);show.querySelector('.plain').remove()}},m)})
  .catch(status=>{const m=document.querySelector('main');m.textContent='';m.style.visibility='';el('h1',{textContent:status===404?'This room could not be found.':'The room did not open.'},m);el('p',{textContent:status===404?'Ask the sender to share the link again.':'Check your internet and refresh the page.'},m)});
 }
 </script>
