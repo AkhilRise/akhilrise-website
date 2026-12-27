@@ -71,7 +71,18 @@ const T=[
 [32,"Friends",9,"3 film strips with empty checkered frames, black and white flowers and butterflies, MEMORIES lettering"],
 [33,"Friends",9,"rows of empty polaroids pegged on fairy lights with handwritten captions"],
 [34,"Friends",9,"3 film strips with empty checkered frames on brown with red flowers, MEMORIES lettering"],
-[35,"Boys",4,"4 empty black polaroids on a background of car posters"]];
+[35,"Boys",4,"4 empty black polaroids on a background of car posters"],
+[36,"Friends",8,"a 5-frame vertical film strip, a music player cover and 2 polaroids, all empty, with a vintage camera and butterflies"],
+[37,"Friends",3,"2 empty polaroids and an empty music player cover with a camera, vinyl record and gramophone"],
+[38,"Friends",5,"5 empty polaroids linked by red string and pins over old newspaper and calendar paper"],
+[40,"Friends",8,"8 torn-paper framed photos with dried flowers and a Happy New Year 2027 label"],
+[41,"Friends",3,"3 full-width photos separated by torn white paper, with white script text"],
+[42,"Friends",1,"one photo in a wavy cream frame with a small party hat doodle on a deep red background"],
+[43,"Girls",1,"one small centred photo on a grainy black background with white script below"],
+[44,"Boys",5,"a large black-and-white background photo, 4 taped photos in the corners and yellow script"],
+[45,"Boys",1,"one large taped polaroid on a shiny pink fabric background with silver sparkles"],
+[46,"Friends",1,"one large taped polaroid holding a group photo, on shiny pink fabric with silver sparkles"],
+[47,"Friends",5,"4 tilted polaroids with gold doodles over a blurred full-background photo"]];
 const prompt=([i,c,k,l])=>`The FIRST image is a design template. All the other images are MY photos.
 Recreate the template exactly, replacing only the photos inside it with mine.
 Layout: ${l}.
@@ -83,7 +94,7 @@ Rules:
 - Fill EVERY photo slot with my photos, including empty grey, black or checkered slots.
 - I am sending up to ${k} photos. Use each at least once. If there are more slots than photos, repeat them evenly with different crops.
 - Change only the photos. Do not change, translate or add any text.
-${i==6?"- Turn me into the silhouette in the same pose, with my face softly visible. Keep the mosaic wall.\n":""}Output one high-quality image in the template's exact aspect ratio.`;
+${i==45||i==46?"- Replace @username with the name I type below this prompt. If I type none, remove it. This is the only text change allowed.\n":""}${i==6?"- Turn me into the silhouette in the same pose, with my face softly visible. Keep the mosaic wall.\n":""}Output one high-quality image in the template's exact aspect ratio.`;
 const $=id=>document.getElementById(id);let cat="All",cur,file;
 function draw(){const q=$("q").value.trim();$("g").innerHTML=T.filter(t=>q?t[0]==q:cat=="All"||t[1]==cat).map(t=>`<button data-i="${t[0]}"><img loading="lazy" src="t/${t[0]}.jpg" alt="Template ${t[0]}"><span>Template ${t[0]}</span></button>`).join("")||"<p>No template with that number.</p>"}
 function open_(i){const t=T.find(t=>t[0]==i);if(!t)return;cur=prompt(t);file=null;$("sh").hidden=true;$("m").textContent="";
