@@ -170,11 +170,16 @@ function phrase(){
  const c=CHORDS[(prog+mood)%3][bar++%4];
  piano(c[0]-12,0,.06);[0,1,2,3,2,1,2,1].forEach((i,k)=>piano(c[i],k*.6+rand()*.02,.026));
  [0,1.2,2.4,3.6].forEach(t=>{if(rand()>.2)piano(c[Math.floor(rand()*4)]+12,t,.032+rand()*.012)})}
+let cracker=null,crackerLoad=null;
+function loadCracker(){return crackerLoad||(crackerLoad=fetch('/promise-room/fire.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>cracker=b).catch(()=>{crackerLoad=null}))}
+function crackers(id,times){
+ loadCracker().then(()=>{if(id!==run||!cracker)return;const src=A.createBufferSource();src.buffer=cracker;src.connect(master);src.start();
+  if(times>1)setTimeout(()=>crackers(id,times-1),5500)})}
 function startSound(){
  if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination);
   const len=A.sampleRate*3,ir=A.createBuffer(2,len,A.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
   const room=A.createConvolver();room.buffer=ir;wet=A.createGain();wet.gain.value=.35;wet.connect(room);room.connect(master)}
- A.resume();master.gain.value=muted?0:.9;
+ A.resume();loadCracker();master.gain.value=muted?0:.9;
  if(useTrack){if(!track){track=new Audio('/promise-room/love.mp3');track.loop=true;track.volume=.6}
   track.muted=muted;if(track.paused)track.play().catch(e=>{if(e.name==='NotSupportedError'){useTrack=false;generate()}})}
  else generate()}
@@ -207,16 +212,16 @@ function play(d){
   for(let t=0;t<6.4;t+=.1)x.lineTo(140+7.5*16*Math.pow(Math.sin(t),3),130-7.5*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)));x.stroke();
   x.setLineDash([]);x.strokeStyle='#ffd36b';x.lineWidth=7;x.lineCap='round';
   const marks=Array.from({length:40},(_,i)=>{const t=i/40*Math.PI*2;return{x:140+120*Math.pow(Math.sin(t),3),y:130-7.5*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),hit:false}});
-  let last=null,ok=false;
+  let last=null,ok=false,len=0;
   const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*280/r.width,(e.clientY-r.top)*280/r.height]};
-  const finish=()=>{if(ok)return;ok=true;sparkle();after(id,700,doorScene)};
+  const finish=()=>{if(ok)return;ok=true;after(id,700,doorScene);sparkle()};
   const paint=(p,q)=>{x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();
    const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6)||1;
    for(let i=0;i<=n;i++){const px=p[0]+(q[0]-p[0])*i/n,py=p[1]+(q[1]-p[1])*i/n;marks.forEach(m=>{if(Math.hypot(m.x-px,m.y-py)<26)m.hit=true})}};
   c.onpointerdown=e=>{e.preventDefault();last=pt(e);c.setPointerCapture(e.pointerId);paint(last,last)};
-  c.onpointermove=e=>{if(!last)return;const q=pt(e);paint(last,q);last=q;check()};
-  c.onpointerup=c.onpointercancel=()=>{last=null;check()};
-  function check(){if(marks.filter(m=>m.hit).length>=28)finish()}
+  c.onpointermove=e=>{if(!last)return;const q=pt(e);len+=Math.hypot(q[0]-last[0],q[1]-last[1]);paint(last,q);last=q;check()};
+  c.onpointerup=c.onpointercancel=()=>{last=null;if(len>250)finish();else check()};
+  function check(){if(len>700||marks.filter(m=>m.hit).length>=28)finish()}
   el('button',{className:'skip',textContent:'Open without drawing',onclick:finish},stage)}
  function doorScene(){
   const id=open('Now open it','#4a3310',1),door=el('button',{className:'door',ariaLabel:'Open the door'},stage);el('span',{className:'leaf'},door);
@@ -242,7 +247,7 @@ function play(d){
   open('Hold my hand','#4d1830',1);
   if(v('future'))el('p',{className:'words',textContent:v('future')},stage);
   finale(stage,v('to'),v('from'),heartScene)}
- startSound();heartScene();
+ startSound();if(track)track.volume=.6;heartScene();
 }
 function finale(box,to,from,replay){
  const id=run;
@@ -274,6 +279,7 @@ function finale(box,to,from,replay){
   el('button',{className:'plain',textContent:'Replay',onclick:replay},card);
   show.scrollTop=0;
   [0,4,7,12,11,7,9,12,16,14,12,16,19,24].forEach((m,k)=>piano(m,.3+k*.4,.05));
+  if(track)track.volume=.3;crackers(id,4);
   fireworks(fx,id,sky)}
 }
 function fireworks(cv,id,space){
@@ -288,7 +294,7 @@ function fireworks(cv,id,space){
   for(let k=0;k<90;k++){const a=k/90*TAU,v=Math.random()*3.5+1;
    const vx=heartShape?Math.pow(Math.sin(a),3)*4:Math.cos(a)*v,vy=heartShape?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/4:Math.sin(a)*v;
    parts.push({x:bx,y:by,vx,vy,l:1,h:hue+Math.random()*30})}
-  noise(0,.5,.25,900,.6);tone(80,.8,.08,0,'sine',45)};
+  };
  const dot=(cx,cy,r,color)=>{x.fillStyle=color;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()};
  const draw=()=>{if(id!==run||!space.isConnected)return;frame++;x.clearRect(0,0,W,H);
   for(const l of lamps){l.y-=l.s*.8;if(l.y<-30)l.y=H+30;const lx=l.x+Math.sin(frame/60+l.p)*14;
