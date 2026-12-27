@@ -229,6 +229,17 @@ document.querySelectorAll("#primaryNav a").forEach(link=>link.addEventListener("
 }));
 render();
 </script>
-<a href="/newyear-templates/" style="position:fixed;right:16px;bottom:16px;z-index:9999;padding:14px 20px;border-radius:99px;background:#ffd27a;color:#231331;font:700 16px sans-serif;text-decoration:none;box-shadow:0 6px 20px #0006">✨ New Year Photo Templates</a>
+<script>
+const ny = [...document.querySelectorAll('a,button')].find(e =>
+  e.textContent.includes('New Year 2027') &&
+  e.parentElement.textContent.includes('Explore Resources'));
+if (ny) {
+  const b = document.createElement('a');
+  b.href = '/newyear-templates/';
+  b.className = ny.className;
+  b.textContent = 'Photo Templates 📸';
+  ny.after(b);
+}
+</script>
 </body>
 </html>
