@@ -78,7 +78,10 @@ input:focus-visible,button:focus-visible,#seal:focus-visible{outline:3px solid #
 </main>
 <script>
 const $=i=>document.getElementById(i), q=new URLSearchParams(location.search),
-to=(q.get('to')||'').slice(0,24), from=(q.get('from')||'').slice(0,24), note=(q.get('msg')||'').slice(0,140);
+raw=location.search.slice(1).split('&')[0],
+dec=s=>{try{return decodeURIComponent(s.replace(/_/g,' '))}catch(e){return ''}},
+p=raw.includes('=')?[q.get('to'),q.get('from'),q.get('msg')]:raw.split('~').map(dec),
+to=(p[0]||'').slice(0,24), from=(p[1]||'').slice(0,24), note=(p[2]||'').slice(0,140);
 let name='', ac, buf={}, mode=0;
 if(to){$('name').value=to;$('sub').textContent=(from||'A friend')+' sent you a letter from December 2027. Turn your sound on.';}
 const music=new Audio('assets/music.mp3');music.loop=true;music.volume=.35;
@@ -140,8 +143,9 @@ function goldText(){
 }
 $('send').onclick=async()=>{
   const f=$('friend').value.trim();if(!f){$('friend').focus();return}
-  const u=new URL(location.origin+location.pathname);u.searchParams.set('to',f);u.searchParams.set('from',name);
-  if($('note').value.trim())u.searchParams.set('msg',$('note').value.trim());
+  const enc=s=>encodeURIComponent(s.trim().replace(/[~_]/g,' ')).replace(/%20/g,'_')
+    .replace(/[!'()*.]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+  const u={href:location.origin+'/p/?'+[f,name,$('note').value].map(enc).join('~').replace(/~+$/,'')};
   const text=f+', a letter from December 2027 is waiting for you';
   try{if(navigator.share)await navigator.share({text,url:u.href});else{await navigator.clipboard.writeText(u.href);$('send').textContent='Link copied'}}
   catch(e){if(e.name!=='AbortError')$('count').textContent=u.href}
