@@ -17,7 +17,7 @@ dialog{width:min(94vw,420px);max-height:92vh;border:0;border-radius:18px;backgro
 <a href="/">← AkhilRise</a>
 <h1>New Year 2027 photo templates</h1>
 <p>Pick a design, add your photos in ChatGPT, get your New Year post. Your face stays yours.</p>
-<div class="f" id="f"><button class="on">All</button><button>Boys</button><button>Girls</button><button>Friends</button><input id="q" inputmode="numeric" placeholder="Template no." aria-label="Template number"></div>
+<div class="f" id="f"><button class="on">All</button><button>Friends</button><button>Boys</button><button>Girls</button><input id="q" inputmode="numeric" placeholder="Template no." aria-label="Template number"></div>
 <div id="g"></div></main>
 <dialog id="d">
 <button id="x">Close</button>
@@ -53,7 +53,25 @@ const T=[
 [14,"Boys",4,"a faded large background portrait, 3 black-framed photos on the right and a vertical 2027"],
 [15,"Girls",4,"a faded large background portrait and 3 rounded-square photos with butterflies"],
 [16,"Boys",4,"a faded large background portrait and 3 white-ringed circular photos under hanging stars"],
-[17,"Boys",4,"one full-body photo in a doorway behind 3 white-ringed circular photos"]];
+[17,"Boys",4,"one full-body photo in a doorway behind 3 white-ringed circular photos"],
+[18,"Friends",9,"a dense black-and-white photo collage with a pink 2026 and white script text in the centre"],
+[19,"Boys",1,"one large tilted portrait in front of a tall brown 2027 on a beige wall with window light"],
+[20,"Friends",6,"4 stacked photos on the left, a taped polaroid on the right and a white-outlined cutout, with silver stars"],
+[21,"Friends",9,"a crowded party collage with white-outlined cutouts and stickers"],
+[22,"Friends",9,"overlapping flash-camera prints covering the whole canvas"],
+[23,"Friends",9,"large photos with film strips across the middle and cutouts at the bottom"],
+[24,"Friends",7,"4 paper-clipped polaroids on the left and 3 film frames on the right"],
+[25,"Friends",9,"a grid of many tiny square photos with a large white 2026 in the centre"],
+[26,"Friends",9,"a New Year party collage with gold HAPPY NEW YEAR balloons and music quote cards"],
+[27,"Friends",9,"polaroids around large 3D OUR JOURNEY 2026 lettering with stationery and stars"],
+[28,"Friends",8,"a scrapbook with a film strip, polaroid, camera screen, 2 film frames and a group cutout"],
+[29,"Friends",9,"a muted photo grid with a layered 2026 to 2027 title in the centre"],
+[30,"Friends",9,"a pile of instant prints on a wooden table with Memories of 2026 in the centre"],
+[31,"Friends",8,"8 empty grey torn-paper frames with dried flowers and a Photo Dump label"],
+[32,"Friends",9,"3 film strips with empty checkered frames, black and white flowers and butterflies, MEMORIES lettering"],
+[33,"Friends",9,"rows of empty polaroids pegged on fairy lights with handwritten captions"],
+[34,"Friends",9,"3 film strips with empty checkered frames on brown with red flowers, MEMORIES lettering"],
+[35,"Boys",4,"4 empty black polaroids on a background of car posters"]];
 const prompt=([i,c,k,l])=>`The FIRST image is a design template. All the other images are MY photos.
 Recreate the template exactly, replacing only the photos inside it with mine.
 Layout: ${l}.
@@ -62,13 +80,15 @@ Rules:
 - Every person in the final image must come from my photos. Remove all people from the template.
 - Do not change my face, skin tone, hair, expression or body. No beautifying, no face swap, no new people.
 - Keep my clothes as they are in my photos. Only crop, resize and lightly match the lighting.
-- This design has ${k} photo slot(s). Use my photos in the order sent. If I sent fewer, reuse them with different crops.
+- Fill EVERY photo slot with my photos, including empty grey, black or checkered slots.
+- I am sending up to ${k} photos. Use each at least once. If there are more slots than photos, repeat them evenly with different crops.
+- Change only the photos. Do not change, translate or add any text.
 ${i==6?"- Turn me into the silhouette in the same pose, with my face softly visible. Keep the mosaic wall.\n":""}Output one high-quality image in the template's exact aspect ratio.`;
 const $=id=>document.getElementById(id);let cat="All",cur,file;
 function draw(){const q=$("q").value.trim();$("g").innerHTML=T.filter(t=>q?t[0]==q:cat=="All"||t[1]==cat).map(t=>`<button data-i="${t[0]}"><img loading="lazy" src="t/${t[0]}.jpg" alt="Template ${t[0]}"><span>Template ${t[0]}</span></button>`).join("")||"<p>No template with that number.</p>"}
 function open_(i){const t=T.find(t=>t[0]==i);if(!t)return;cur=prompt(t);file=null;$("sh").hidden=true;$("m").textContent="";
 $("h").textContent="Template "+i;$("im").src=$("dl").href=`t/${i}.jpg`;$("dl").download=`newyear-template-${i}.jpg`;
-$("n").textContent=`Keep ${t[2]} of your photos ready.`;$("t").value=cur;$("gpt").href="https://chatgpt.com/?prompt="+encodeURIComponent(cur);
+$("n").textContent=`Upload ${t[2]==1?"1 photo":t[2]+" photos"} along with the template.`;$("t").value=cur;$("gpt").href="https://chatgpt.com/?prompt="+encodeURIComponent(cur);
 $("d").open||$("d").showModal();history.replaceState(0,"","#"+i);
 fetch(`t/${i}.jpg`).then(r=>r.blob()).then(b=>{if(cur!==prompt(t))return;file=new File([b],`template-${i}.jpg`,{type:"image/jpeg"});$("sh").hidden=!navigator.canShare?.({files:[file]})}).catch(()=>{})}
 function copy(){const a=$("t");const old=()=>{a.closest("details").open=true;a.select();return document.execCommand("copy")};
