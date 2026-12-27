@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year 2027 Photo Templates and Prompts | AkhilRise</title>
+<meta name="description" content="Free New Year 2027 photo templates. Pick a design, copy the prompt and make it with your own photos.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#231331;color:#fff6e6;font:16px/1.5 "DM Sans",sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 14px}h1{font:700 clamp(30px,8vw,52px)/1.1 Fraunces,serif;margin:8px 0}
+a{color:#ffd27a}.f{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,.b,input{font:700 15px "DM Sans",sans-serif;border-radius:99px;border:1px solid #ffd27a88;background:none;color:inherit;padding:10px 16px;cursor:pointer;text-decoration:none;text-align:center}
+input{width:130px}.on,.p{background:#ffd27a;color:#231331}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#g button{padding:0;border-radius:12px;overflow:hidden;border:0;background:#341d48}#g img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}#g span{display:block;padding:8px}
+dialog{width:min(94vw,420px);max-height:92vh;border:0;border-radius:18px;background:#341d48;color:inherit;padding:16px}dialog::backdrop{background:#000c}
+#im{display:block;max-width:100%;max-height:45vh;margin:8px auto;border-radius:10px}
+.s{display:grid;gap:8px}.s[hidden],#sh[hidden]{display:none}textarea{width:100%;height:120px;margin-top:8px}
+</style></head><body><main>
+<a href="/">← AkhilRise</a>
+<h1>New Year 2027 photo templates</h1>
+<p>Pick a design, add your photos in ChatGPT, get your New Year post. Your face stays yours.</p>
+<div class="f" id="f"><button class="on">All</button><button>Boys</button><button>Girls</button><button>Friends</button><input id="q" inputmode="numeric" placeholder="Template no." aria-label="Template number"></div>
+<div id="g"></div></main>
+<dialog id="d">
+<button id="x">Close</button>
+<h2 id="h"></h2><img id="im" alt="Selected template">
+<p id="n"></p>
+<div class="s">
+<button class="p" id="sh" hidden>Share template to ChatGPT</button>
+<p style="margin:4px 0">Or do it in 3 steps:</p>
+<a class="b" id="dl">1. Save the template</a>
+<a class="b p" id="gpt" target="_blank" rel="noopener">2. Copy prompt and open ChatGPT</a>
+<a class="b" id="gem" target="_blank" rel="noopener" href="https://gemini.google.com/app">Or copy prompt and open Gemini</a>
+<p style="margin:4px 0">3. Attach the saved template first, then your photos, paste the prompt if the box is empty, and send.</p>
+</div>
+<p id="m" role="status"></p>
+<details><summary>See the prompt</summary><textarea id="t" readonly></textarea></details>
+<p><small>Buttons not working inside Instagram? Open this page in Chrome or Safari.</small></p>
+</dialog>
+<script>
+// Add a template: put t/18.jpg in the folder and add one line: [number, category, photos needed, layout]
+const T=[
+[1,"Friends",4,"4 taped polaroid photos in a 2x2 grid over a dusk sky with fireworks, campfire and lantern"],
+[2,"Friends",6,"6 scrapbook photos (film frame, polaroids, torn paper) around a torn-paper title on black leather"],
+[3,"Boys",9,"1 large centre portrait with 8 smaller taped photos around it, gold title at the bottom"],
+[4,"Girls",2,"2 taped polaroids, a vintage camera, dried flowers and a notebook title"],
+[5,"Girls",1,"one large portrait at golden-hour sunset with the title top left"],
+[6,"Boys",1,"a large 2026 behind a dark backlit silhouette with raised fists, over a tiny-photo mosaic wall"],
+[8,"Boys",4,"4 tall vertical strips, one full-body photo in each"],
+[9,"Friends",7,"7 scrapbook photos, one of them circular, on a blue sky with film strip and flowers"],
+[10,"Friends",7,"7 taped polaroids, one of them circular, on a sunset sky"],
+[11,"Friends",7,"7 photos with torn-paper edges and polaroids, one of them circular, on a dusk sky"],
+[12,"Girls",4,"a faded large background portrait and 3 circular photos with butterflies and flowers"],
+[13,"Girls",3,"a large background portrait and 2 pink-ringed circular photos with daisies"],
+[14,"Boys",4,"a faded large background portrait, 3 black-framed photos on the right and a vertical 2027"],
+[15,"Girls",4,"a faded large background portrait and 3 rounded-square photos with butterflies"],
+[16,"Boys",4,"a faded large background portrait and 3 white-ringed circular photos under hanging stars"],
+[17,"Boys",4,"one full-body photo in a doorway behind 3 white-ringed circular photos"]];
+const prompt=([i,c,k,l])=>`The FIRST image is a design template. All the other images are MY photos.
+Recreate the template exactly, replacing only the photos inside it with mine.
+Layout: ${l}.
+Rules:
+- Keep the same background, frames, decorations, colours, fonts, text, positions and size ratio.
+- Every person in the final image must come from my photos. Remove all people from the template.
+- Do not change my face, skin tone, hair, expression or body. No beautifying, no face swap, no new people.
+- Keep my clothes as they are in my photos. Only crop, resize and lightly match the lighting.
+- This design has ${k} photo slot(s). Use my photos in the order sent. If I sent fewer, reuse them with different crops.
+${i==6?"- Turn me into the silhouette in the same pose, with my face softly visible. Keep the mosaic wall.\n":""}Output one high-quality image in the template's exact aspect ratio.`;
+const $=id=>document.getElementById(id);let cat="All",cur,file;
+function draw(){const q=$("q").value.trim();$("g").innerHTML=T.filter(t=>q?t[0]==q:cat=="All"||t[1]==cat).map(t=>`<button data-i="${t[0]}"><img loading="lazy" src="t/${t[0]}.jpg" alt="Template ${t[0]}"><span>Template ${t[0]}</span></button>`).join("")||"<p>No template with that number.</p>"}
+function open_(i){const t=T.find(t=>t[0]==i);if(!t)return;cur=prompt(t);file=null;$("sh").hidden=true;$("m").textContent="";
+$("h").textContent="Template "+i;$("im").src=$("dl").href=`t/${i}.jpg`;$("dl").download=`newyear-template-${i}.jpg`;
+$("n").textContent=`Keep ${t[2]} of your photos ready.`;$("t").value=cur;$("gpt").href="https://chatgpt.com/?prompt="+encodeURIComponent(cur);
+$("d").open||$("d").showModal();history.replaceState(0,"","#"+i);
+fetch(`t/${i}.jpg`).then(r=>r.blob()).then(b=>{if(cur!==prompt(t))return;file=new File([b],`template-${i}.jpg`,{type:"image/jpeg"});$("sh").hidden=!navigator.canShare?.({files:[file]})}).catch(()=>{})}
+function copy(){const a=$("t");const old=()=>{a.closest("details").open=true;a.select();return document.execCommand("copy")};
+const ok=()=>$("m").textContent="Prompt copied.";
+navigator.clipboard?navigator.clipboard.writeText(cur).then(ok,()=>{old()&&ok()}):old()&&ok()}
+$("gpt").onclick=$("gem").onclick=copy;
+$("sh").onclick=()=>{copy();navigator.share({files:[file],text:cur}).then(()=>$("m").textContent="Now add your photos in ChatGPT. Paste the prompt if it is missing.").catch(()=>{})};
+$("g").onclick=e=>{const b=e.target.closest("button");b&&open_(b.dataset.i)};
+$("f").onclick=e=>{if(e.target.tagName!="BUTTON")return;cat=e.target.textContent;$("q").value="";$("f").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b==e.target));draw()};
+$("q").oninput=draw;$("x").onclick=()=>$("d").close();$("d").onclose=()=>history.replaceState(0,"",location.pathname);
+const go=()=>location.hash&&open_(location.hash.slice(1));onhashchange=go;draw();go();
+</script></body></html>
