@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wait… this is for you ❤️</title>
 <meta property="og:type" content="website"><meta property="og:title" content="Wait… this is for you ❤️"><meta property="og:description" content="A little thank you before 2026 ends.">
-<meta property="og:image" content="https://akhilrise.online/newyear-wishes/thank-you/ty-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<meta property="og:image" content="https://akhilrise.online/newyear-wishes/thankyou/assets/ty-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="image" href="assets/ty-cover.jpg"><link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -20,8 +20,8 @@ input{font-weight:400;text-align:center}button.p{border:0;background:linear-grad
 #snd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:auto;padding:8px 13px;font-size:12px}
 #bar{position:fixed;left:0;top:0;height:3px;background:#d4af37;width:0}
 </style></head><body>
-<video id="v" muted playsinline loop></video><div id="glow"></div><canvas id="c"></canvas><div id="bar"></div>
-<div id="t"><h1></h1><p></p></div><div id="box"></div><button id="snd" hidden>🔊 Sound on</button><audio id="au" src="ty-music.mp3" preload="auto"></audio>
+<video id="v" muted playsinline loop poster="assets/ty-cover.jpg"></video><div id="glow"></div><canvas id="c"></canvas><div id="bar"></div>
+<div id="t"><h1></h1><p></p></div><div id="box"></div><button id="snd" hidden>🔊 Sound on</button><audio id="au" src="assets/ty-music.mp3" preload="auto" loop></audio>
 <script>
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,24),from=(Q.get('from')||'').trim().slice(0,24),au=$('au'),v=$('v');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,low=calm||(navigator.deviceMemory||8)<=3;
