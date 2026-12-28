@@ -26,6 +26,8 @@ label{font-size:14px;display:flex;gap:8px;align-items:center}label input{width:2
 .sp{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:9px;background:#ffe0a0;box-shadow:0 0 8px 2px #ffb84d;animation:fl 7s linear infinite}@keyframes fl{to{translate:14px -100vh;opacity:0}}
 #mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:auto;padding:6px 13px;font-size:13px;z-index:3}
 :focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
+.cal{width:190px;border-radius:22px;overflow:hidden;border:2px solid #d4a64c;background:#070d1ff2;box-shadow:0 0 50px #ffcf6b77}.cal b{display:block;background:linear-gradient(110deg,#fff0bf,#d4a64c);color:#1a1204;font:700 17px/2.4 Cinzel,serif}.cal strong{display:block;font:700 92px/1.25 Cinzel,serif;color:#fff0bf}.cal small{display:block;padding-bottom:12px;color:#e9c878}
+.count{font:500 22px Cinzel,serif;color:#ffe6a6;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main id="st"><div class="sh"></div><div id="fx"></div><div id="ui" aria-live="polite"></div><button id="mute">Sound on</button></main>
 <script>
@@ -86,5 +88,12 @@ const url=location.origin+location.pathname+'?invite=1';add('p','Invite someone 
 const b=btn('Share with someone',()=>{if(navigator.share)navigator.share({text:'I made an 11:11 wish. Now it’s your turn ✨',url}).catch(()=>{});else copy(b,url,'Link copied')});
 btn('Make another wish',()=>{picked.clear();wish='';show_=false;choose();music('m1')},'');btn('Finish my journey',finish,'')}
 function finish(){scene('01');add('h1','11:11');say('May your wish meet your courage.');const k=cur;if(ac&&k){snd[k].g.gain.setTargetAtTime(0,ac.currentTime,1);setTimeout(()=>{if(cur===k){snd[k].e.pause();cur=null}},4000)}btn('Begin again',()=>location.reload(),'')}
-start();
+const OPEN=new Date(2026,11,31),CLOSE=new Date(2027,0,2),preview=new URLSearchParams(location.search).get('preview')==='akhil';
+function lock(){scene('02');const over=Date.now()>=CLOSE;add('h2',over?'This moment has passed':'Come back on 31 December');
+const c=add('div','','cal');c.innerHTML='<b>DECEMBER</b><strong>31</strong><small>at 11:11</small>';
+if(over){say('Thank you for wishing with us.');return}
+say('Your 11:11 moment opens on 31 December and 1 January.');const n=add('p','','count');
+const r=btn('Remind me at 11:11 PM',e=>{ripple(e);music('m1');sfx('chime');window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('11:11. Make your wish ✨')+'&dates=20261231T231100/20261231T232100&details='+encodeURIComponent(location.origin+location.pathname),'_blank','noopener')});
+const tick=()=>{let t=Math.max(0,Math.ceil((OPEN-Date.now())/1000));if(!t){clearInterval(id);start();return}const d=t/86400|0,h=t/3600%24|0,m=t/60%60|0;n.textContent=`${d}d ${h}h ${m}m ${t%60}s`},id=setInterval(tick,1000);tick()}
+if(preview||(Date.now()>=OPEN&&Date.now()<CLOSE))start();else lock();
 </script></body></html>
