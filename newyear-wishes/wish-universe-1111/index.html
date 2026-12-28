@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>11:11 The Wish Universe | AkhilRise</title><link rel="icon" href="data:,"><meta property="og:title" content="11:11. Make a wish ✨"><meta property="og:description" content="One moment. One wish. Infinite possibilities."><meta property="og:image" content="https://akhilrise.online/newyear-wishes/wish-universe-1111/a/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#02040b;color:#f8efda;font:300 16px/1.5 Jost,sans-serif}
+#st{position:relative;max-width:480px;height:100%;height:100dvh;margin:auto;overflow:hidden}
+.lay,.sh,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.lay{opacity:0;transition:opacity 1.1s}.lay.in{opacity:1}
+.sh{background:linear-gradient(#02040b66,#02040b22 40%,#02040bf2 90%)}
+#ui{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:70px 24px calc(28px + env(safe-area-inset-bottom));text-align:center}
+#ui>*{flex:none;margin-top:14px;animation:up .9s both}#ui>:first-child{margin-top:auto}
+h1,h2{font-family:Cinzel,serif;font-weight:700;line-height:1.2;background:linear-gradient(100deg,#b98b3d,#fff0bf 45%,#d4a64c 60%,#fff0bf);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px #000)}
+h1{font-size:clamp(54px,18vw,82px)}h2{font-size:25px}#ui>h1,#ui>h2{animation:up .9s both,gold 6s linear infinite}
+.line{font:italic 500 29px/1.3 'Cormorant Garamond',serif;text-shadow:0 2px 14px #000}.line span{display:inline-block;animation:up .8s both}
+@keyframes up{from{opacity:0;translate:0 14px}}@keyframes gold{to{background-position:-250% 0}}
+button,textarea{font:inherit;color:inherit;border:1px solid #d9b46a88;background:#070d1fd9;border-radius:40px;padding:13px 20px;width:100%;max-width:340px}
+button{cursor:pointer;transition:transform .2s,box-shadow .3s}button:active{transform:scale(.96)}button:disabled{opacity:.4}
+.go{border:0;background:linear-gradient(110deg,#fff0bf,#d4a64c);color:#1a1204;font-weight:500;box-shadow:0 0 28px #d4a64c66}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;width:100%}.grid button{padding:15px 2px;border-radius:16px;font:500 12px Cinzel,serif}
+.on{border-color:#ffe6a6;background:#4a3710e6;box-shadow:0 0 20px #ffcf6b88}
+textarea{border-radius:18px;height:26vh;background:#f6ead0f2;color:#2a1c05;font:italic 500 22px/1.4 'Cormorant Garamond',serif}
+label{font-size:14px;display:flex;gap:8px;align-items:center}label input{width:20px;height:20px;accent-color:#d4a64c}
+#ui img{width:100%;border-radius:14px;box-shadow:0 0 40px #d4a64c55}
+.orb{width:min(64vw,300px);height:min(64vw,300px);border-radius:50%;background:none;border:0;position:absolute;left:50%;top:22%;translate:-50% 0;margin:0!important;animation:none!important}
+.ring{position:absolute;width:20px;height:20px;margin:-10px;border:2px solid #ffe6a6;border-radius:50%;pointer-events:none;animation:ring 1.1s ease-out forwards}@keyframes ring{to{scale:28;opacity:0}}
+.fold{width:220px;height:260px;border-radius:8px;background:#f6ead0;color:#2a1c05;padding:20px;overflow:hidden;font:italic 500 19px 'Cormorant Garamond',serif;box-shadow:0 0 50px #ffcf6b88}
+.fold.go2{animation:fold 1.4s ease-in forwards!important}@keyframes fold{50%{transform:scaleY(.45) rotateX(30deg)}to{transform:scale(.05) rotate(14deg);opacity:0}}
+.sp{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:9px;background:#ffe0a0;box-shadow:0 0 8px 2px #ffb84d;animation:fl 7s linear infinite}@keyframes fl{to{translate:14px -100vh;opacity:0}}
+#mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:auto;padding:6px 13px;font-size:13px;z-index:3}
+:focus-visible{outline:2px solid #ffe6a6;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main id="st"><div class="sh"></div><div id="fx"></div><div id="ui" aria-live="polite"></div><button id="mute">Sound on</button></main>
+<script>
+const $=s=>document.querySelector(s),ui=$('#ui'),sh=$('.sh'),st=$('#st'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,invited=new URLSearchParams(location.search).has('invite');
+const MSG={Love:'May you find the courage to give and receive the love you deserve.',Success:'Your next opportunity may begin with the step you take today.',Money:'Dream big, build wisely and keep improving your skills.',Family:'May your home be filled with understanding and beautiful memories.',Happiness:'May you find joy in the little moments you once overlooked.',Healing:'Give yourself patience. Small steps are still progress.',Career:'Your future is built through the choices you make today.',Dreams:'Never underestimate what consistent effort can create.',Personal:'Give your wish the care and courage it deserves.'};
+let tk=0,picked=new Set(),wish='',show_=false;
+let ac,master,cur,muted=false,unlocked=false;const snd={},SFX=['whoosh','chime','orb','tap','seal','rise','release','final','m2','m3'];
+function node(n){if(!snd[n]){const e=new Audio('a/'+n+'.mp3'),g=ac.createGain();ac.createMediaElementSource(e).connect(g).connect(master);snd[n]={e,g}}return snd[n]}
+function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext);master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination)}catch(e){return}}ac.resume();if(cur&&snd[cur].e.paused)snd[cur].e.play().catch(()=>{})}
+function unlock(){audio();if(!ac||unlocked)return;unlocked=true;SFX.forEach(n=>{const e=node(n).e;e.muted=true;e.play().then(()=>{if(cur!==n)e.pause();e.muted=false},()=>e.muted=false)})}
+function sfx(n,v=.4){if(!ac)return;const s=node(n);s.g.gain.value=v;s.e.currentTime=0;s.e.play().catch(()=>{})}
+function music(n){if(!ac||cur===n)return;const t=ac.currentTime,old=snd[cur];if(old){old.g.gain.setTargetAtTime(0,t,.6);setTimeout(()=>{if(snd[cur]!==old)old.e.pause()},2500)}cur=n;const s=node(n);s.e.loop=true;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(0,t);s.g.gain.linearRampToValueAtTime(.3,t+2);s.e.play().catch(()=>{})}
+$('#mute').onclick=e=>{muted=!muted;audio();if(master)master.gain.value=muted?0:1;e.target.textContent=muted?'Sound off':'Sound on'};
+const play=()=>document.querySelectorAll('video.lay').forEach(v=>v.paused&&v.play().catch(()=>{}));addEventListener('pointerdown',play);
+document.onvisibilitychange=()=>{if(document.hidden)ac&&ac.suspend();else{ac&&ac.resume();play()}};
+function show(n){const e=document.createElement(still?'img':'video'),poster='a/p'+n+'.jpg';e.className='lay';if(still)e.src=poster;else{e.muted=e.autoplay=e.loop=e.playsInline=true;e.poster=poster;e.src='a/v'+n+'.mp4'}
+const old=[...document.querySelectorAll('.lay')];sh.before(e);const i=new Image;i.onload=i.onerror=()=>{e.offsetWidth;e.classList.add('in');still||e.play().catch(()=>{});setTimeout(()=>old.forEach(o=>o.remove()),1200)};i.src=poster}
+function scene(n){tk++;ui.textContent='';ui.scrollTop=0;n&&show(n)}
+function add(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;ui.append(e);return e}
+function say(text){const p=add('p','','line');text.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;s.style.animationDelay=i*.12+'s';p.append(s,' ')});return p}
+function btn(t,fn,cls='go'){const b=add('button',t,cls);b.onclick=e=>{unlock();sfx('tap',.3);fn(e)};return b}
+const wait=ms=>{const k=tk;return new Promise(r=>setTimeout(()=>k===tk&&r(),ms))};
+function ripple(e){const r=st.getBoundingClientRect(),d=document.createElement('i');d.className='ring';d.style.cssText=`left:${(e.clientX||r.left+r.width/2)-r.left}px;top:${(e.clientY||r.height/2)-r.top}px`;st.append(d);setTimeout(()=>d.remove(),1200)}
+for(let i=0;i<18;i++){const s=document.createElement('i');s.className='sp';s.style.cssText=`left:${Math.random()*100}%;animation-delay:${-Math.random()*7}s`;$('#fx').append(s)}
+function start(){scene('01');music('m1');if(invited){say('Someone special invited you to share an 11:11 moment.')}else{add('h1','11:11');add('h2','The Wish Universe')}btn(invited?'Accept the invitation':'Tap to enter',intro)}
+async function intro(){scene();music('m1');sfx('whoosh');for(const t of['Some moments make us pause.','Some dreams are too important to forget.','And some wishes deserve a moment of their own.']){ui.textContent='';say(t);await wait(2900)}
+ui.textContent='';add('h1','11:11');add('h2','The Wish Universe');add('p','One moment. One wish. Infinite possibilities.');sfx('chime',.3);btn('Enter the universe',clock)}
+async function clock(){scene('02');sfx('chime');say('Take a breath.');await wait(1400);say('This moment is yours.');btn('Tap to begin',e=>{ripple(e);sfx('whoosh');orb()})}
+async function orb(){scene('03');const o=add('button','','orb');o.setAttribute('aria-label','Touch the orb');say('If you could ask for one thing…');o.onclick=e=>{unlock();ripple(e);sfx('orb',.5);choose()};await wait(1800);say('What would it be?');add('p','Touch the orb.')}
+function choose(){scene('04');add('h2','Choose your wish');const g=add('div','','grid');const next=btn('Continue',write);next.disabled=!picked.size;
+for(const k in MSG){const b=document.createElement('button');b.textContent=k;b.className=picked.has(k)?'on':'';b.setAttribute('aria-pressed',picked.has(k));b.onclick=()=>{picked.has(k)?picked.delete(k):picked.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',picked.has(k));sfx('tap',.3);next.disabled=!picked.size};g.append(b)}}
+function write(){scene('05');music('m2');add('h2','Write yours here');const t=add('textarea');t.maxLength=180;t.value=wish;t.placeholder='If I could wish for one thing…';t.setAttribute('aria-label','Your wish');add('p','Your wish stays on this phone. It is not sent to anyone.');
+const n=btn('Continue',()=>{wish=t.value.trim();seal()}),c=()=>n.disabled=!t.value.trim();t.oninput=c;c();btn('Back',choose,'')}
+function seal(){scene('05');const f=add('div',wish,'fold');const b=btn('Seal my wish',async()=>{b.disabled=true;sfx('seal',.6);f.classList.add('go2');await wait(1300);scene('06');say('Your wish is sealed.');await wait(2200);btn('Release my wish',release)});btn('Edit',write,'')}
+async function release(){scene('07');sfx('rise');sfx('release',.3);btn('Skip',message,'');const s=ui.firstChild;const line=t=>{const p=say(t);s.before(p)};await wait(1800);line('Your wish has a place in your universe.');await wait(3600);line('Keep believing. Keep moving.');await wait(3200);message()}
+function message(){scene('08');music('m3');sfx('chime',.3);add('h2','A message for you');say(MSG[[...picked][0]]);btn('See my wish card',keepsake)}
+const load=n=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src='a/i'+n+'.jpg'});
+async function card(wall){await Promise.all(['700 100px Cinzel','italic 500 50px "Cormorant Garamond"'].map(f=>document.fonts.load(f))).catch(()=>{});
+const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.drawImage(await load(wall?'10':'09'),0,0,1080,1920);x.textAlign='center';
+const gold=()=>{const g=x.createLinearGradient(150,0,930,0);[['#b98b3d',0],['#fff0bf',.45],['#d4a64c',.65],['#ffe9ad',1]].forEach(([col,p])=>g.addColorStop(p,col));return g};
+let y=wall?620:600;const put=(t,font,col,gap,h)=>{x.font=font;x.fillStyle=col||gold();x.shadowColor='#000';x.shadowBlur=14;let l='';for(const w of t.match(/\S{1,22}\s*/g)||[]){if(l&&x.measureText(l+w).width>720){x.fillText(l,540,y);y+=h;l=''}l+=w}x.fillText(l,540,y);y+=h+gap};
+const rule=()=>{x.fillStyle=gold();x.fillRect(340,y-30,170,2);x.fillRect(570,y-30,170,2);x.save();x.translate(540,y-29);x.rotate(Math.PI/4);x.fillRect(-9,-9,18,18);x.restore();y+=80};
+put('11:11','700 190px Cinzel',0,0,150);
+if(wall){put('ONE MOMENT. ONE WISH.','500 38px Cinzel','#fff0d0',0,70);put('INFINITE POSSIBILITIES.','500 38px Cinzel','#fff0d0',0,70);return c}
+put('MY WISH','500 52px Cinzel',0,20,70);rule();put([...picked].join(', ').toUpperCase(),'500 34px Cinzel','#e9c878',30,52);
+put(show_?'“'+wish+'”':MSG[[...picked][0]],'italic 500 56px "Cormorant Garamond"','#fff7e6',40,70);if(show_){y+=30;put(MSG[[...picked][0]],'italic 500 40px "Cormorant Garamond"','#e9c878',20,52)}y=Math.max(y,1470);rule();
+put(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),'300 32px Jost','#e9c878',10,44);put('AKHIL RISE','500 28px Cinzel','#c9a45c',0,40);return c}
+function save(c,name,b){c.toBlob(blob=>{if(!blob){b.textContent='Could not create the file';return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png')}
+function copy(b,text,done){navigator.clipboard.writeText(text).then(()=>b.textContent=done,()=>prompt('Copy this',text))}
+async function keepsake(){scene('09');sfx('final',.5);const k=tk;add('h2','Your 11:11 keepsake');const im=add('img');im.alt='Your wish card';
+const l=add('label'),ch=document.createElement('input');ch.type='checkbox';ch.checked=show_;l.append(ch,'Show my private wish on the card');
+let c,w;try{[c,w]=await Promise.all([card(),card(true)])}catch(e){say('The card could not be created. Please reload.');return}if(k!==tk)return;const paint=()=>im.src=c.toDataURL('image/jpeg',.9);paint();
+ch.onchange=async()=>{show_=ch.checked;ch.disabled=true;c=await card();paint();ch.disabled=false};
+const a=btn('Download wish card',()=>save(c,'1111-wish-card.png',a)),d=btn('Download wallpaper',()=>save(w,'1111-wallpaper.png',d),'');
+const t=btn('Copy my wish',()=>copy(t,wish,'Wish copied'),'');btn('Continue',share)}
+function share(){scene('10');if(invited){sfx('final',.4);add('h2','Two people');say('Two wishes. One beautiful moment.')}else say('Some moments are even more beautiful when shared.');
+const url=location.origin+location.pathname+'?invite=1';add('p','Invite someone special. Your wish is not included.');
+const b=btn('Share with someone',()=>{if(navigator.share)navigator.share({text:'I made an 11:11 wish. Now it’s your turn ✨',url}).catch(()=>{});else copy(b,url,'Link copied')});
+btn('Make another wish',()=>{picked.clear();wish='';show_=false;choose();music('m1')},'');btn('Finish my journey',finish,'')}
+function finish(){scene('01');add('h1','11:11');say('May your wish meet your courage.');const k=cur;if(ac&&k){snd[k].g.gain.setTargetAtTime(0,ac.currentTime,1);setTimeout(()=>{if(cur===k){snd[k].e.pause();cur=null}},4000)}btn('Begin again',()=>location.reload(),'')}
+start();
+</script></body></html>
