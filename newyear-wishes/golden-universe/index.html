@@ -28,7 +28,7 @@ button.p{border:0;background:linear-gradient(100deg,#fff0b8,#ffc44d,#e89a1c);col
 <video class="m" id="sky" muted playsinline loop preload="auto"></video>
 <div id="shade"></div><canvas id="c"></canvas>
 <div id="txt"><div id="t"></div><div id="s"></div></div><div id="box"></div>
-<button id="snd">🔊 Sound on</button><audio id="au" src="assets/gu-show.mp3" preload="auto"></audio></div>
+<button id="snd">🔊 Sound on</button><audio id="au" src="assets/gu-finale.mp3" preload="auto"></audio></div>
 <script>
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,22),from=(Q.get('from')||'').trim().slice(0,22),msg=(Q.get('m')||'').slice(0,80);
 const low=(navigator.deviceMemory||8)<=3||matchMedia('(prefers-reduced-motion:reduce)').matches,au=$('au');
@@ -41,6 +41,7 @@ const dim=a=>$('shade').style.backgroundColor=`rgba(8,4,0,${a})`;
 const clear=()=>$('box').replaceChildren();
 function add(tag,o){const e=Object.assign(document.createElement(tag),o);$('box').append(e);return e}
 const btn=(t,f,p)=>add('button',{textContent:t,onclick:f,className:p?'p':''});
+let show_on=false,keep=0,ac,R=[];
 const c=$('c'),x=c.getContext('2d');let W,H,D,P=[],N=[],title=null;
 function size(){D=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D}size();onresize=size;
 const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffd56a');r.addColorStop(1,'#ff9a0000');g.fillStyle=r;g.fillRect(0,0,32,32)}
@@ -52,19 +53,33 @@ const scatter=()=>{N.forEach(p=>P.push({x:p.x,y:p.y,vx:(Math.random()-.5)*9,vy:(
 (function draw(){requestAnimationFrame(draw);x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
  if(Math.random()<.5)P.push({x:Math.random()*W,y:H*Math.random(),vx:0,vy:-.5,l:.8,s:3+Math.random()*5,dust:1});
  P=P.filter(p=>(p.l-=p.dust?.006:.014)>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(!p.dust){p.vx*=.96;p.vy=p.vy*.96+.05}x.globalAlpha=p.l;x.drawImage(dot,p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
+ R=R.filter(q=>{q.y-=q.v;P.push({x:q.x,y:q.y,vx:(Math.random()-.5),vy:1,l:.35,s:7});if(q.y<=q.end){burst(q.x,q.y,90);return false}return true});
  const done=title&&performance.now()>title.at;x.globalAlpha=done?.45:1;for(const p of N){p.x+=(p.tx-p.x)*.085;p.y+=(p.ty-p.y)*.085;x.drawImage(dot,p.x-3.5,p.y-3.5,7,7)}
  if(done){title.a=Math.min(1,title.a+.03);x.globalCompositeOperation='source-over';x.globalAlpha=title.a;x.font=title.font;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff9d00';x.shadowBlur=24;x.fillStyle='#ffe7a6';x.fillText(title.text,W/2,title.y);x.shadowBlur=0}x.globalAlpha=1})();
 let timers=[];const at=(sec,f)=>timers.push(setTimeout(f,sec*1000));
 const rnd=n=>{for(let i=0;i<n;i++)burst(W*(.12+Math.random()*.76),H*(.1+Math.random()*.35))};
-function play(){timers.forEach(clearTimeout);timers=[];clear();size();P=[];N=[];title=null;dim(0);show('poster');$('txt').style.top='56%';au.currentTime=0;au.play().catch(()=>{});
+function play(){clearInterval(keep);R=[];show_on=false;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();timers.forEach(clearTimeout);timers=[];clear();size();P=[];N=[];title=null;dim(0);show('poster');$('txt').style.top='56%';au.currentTime=0;au.play().catch(()=>{});
  words('A little magic\nis on its way',from?'From '+from:'');burst(W/2,H*.4,80);
  at(2,()=>{words('');scene('portal')});
  at(4,()=>{scene('city');burst(W/2,H*.45,200);words('2027 is calling')});
  at(7,()=>{scene('sky');dim(.35);words('');name(to);rnd(2)});
  at(8.2,()=>{rnd(2);words('This sky shines for you');navigator.vibrate&&navigator.vibrate(60)});
  at(11,()=>{scatter();dim(.45);$('txt').style.top='34%';words(msg||'May 2027 fill your life with light, love and happy surprises.',from?'With love, '+from:'',true)});
- at(15,()=>{scene('city');dim(.2);words('Happy New Year\n2027',to);rnd(5)});[16,17,18].forEach(s=>at(s,()=>rnd(3)));
- at(19,()=>{btn('✨ Make one for your friend',()=>location.href=location.pathname,1);btn('↻ Watch again',play)})}
+ at(15,()=>{scene('sky');dim(.15);words('Happy New Year\n2027',to);rnd(5);show_on=true});
+ [16,17,18,19].forEach(t=>at(t,()=>{rocket();rocket();rnd(1)}));
+ at(20,()=>{heart(W/2,H*.3);words('With all my heart',from?'From '+from:'')});
+ at(21,()=>{for(let i=0;i<10;i++)setTimeout(rocket,i*180)});
+ at(23,()=>{$('txt').style.top='56%';name('2027');words('A brand new beginning')});
+ at(26.5,()=>{scatter();rnd(4)});
+ at(27.3,()=>{name(to);words('This is your year ✨','May every dream of yours come true.')});
+ [28,29,30].forEach(t=>at(t,()=>{rocket();rocket();rocket()}));
+ at(31,()=>{for(let i=0;i<8;i++)setTimeout(()=>rnd(1),i*120);words('Tap the sky\nfor more fireworks');
+  btn('✨ Make one for your friend',()=>location.href=location.pathname,1);btn('↻ Watch again',play);
+  keep=setInterval(rocket,900)})}
+function rocket(){R.push({x:W*(.15+Math.random()*.7),y:H,v:H*(.014+Math.random()*.004),end:H*(.12+Math.random()*.3)})}
+function heart(cx,cy){const k=W/48;for(let i=0;i<(low?50:130);i++){const t=i/(low?50:130)*6.283,hx=16*Math.sin(t)**3,hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));P.push({x:cx,y:cy,vx:hx*k*.041,vy:hy*k*.041-1.2,l:1.3,s:11})}}
+function boom(){if(!ac||au.muted)return;const n=ac.sampleRate*.9,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.frequency.value=900;g.gain.value=.7;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}
+addEventListener('pointerdown',e=>{if(!show_on||e.target.closest('button'))return;const q=c.getBoundingClientRect();burst(e.clientX-q.left,e.clientY-q.top,130);boom()});
 function creator(){dim(.45);$('txt').style.top='13%';words('The Golden\nUniverse','Make their name shine in golden fireworks');$('sky').oncanplay=()=>{$('sky').oncanplay=null;scene('sky')};
  const a=add('input',{maxLength:22,placeholder:"Friend's name"}),b=add('input',{maxLength:22,placeholder:'Your name'}),m=add('input',{maxLength:80,placeholder:'Your wish (optional)'});
  const make=btn('Create my surprise ✨',async()=>{if(!a.value.trim()||!b.value.trim()){$('s').textContent="Write your friend's name and your name.";return}
