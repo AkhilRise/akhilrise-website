@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A royal invitation for you 👑</title>
+<meta property="og:type" content="website"><meta property="og:title" content="You're the guest of honour 👑"><meta property="og:description" content="A royal New Year celebration was made for you. Open with sound on.">
+<meta property="og:image" content="https://akhilrise.online/newyear-wishes/royal-entrance/assets/rg-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;800&family=Cormorant+Garamond:ital,wght@1,600&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#090503;color:#fbf1da;font-family:Manrope,system-ui,sans-serif;text-align:center}
+#st{position:relative;width:100%;height:100%;margin:auto;overflow:hidden}@media(min-aspect-ratio:3/5){#st{width:56.25vh}}
+.m,#c,#shade,#flash,#sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.m{object-fit:cover;opacity:0;transition:opacity .7s}.m.on{opacity:1}img.on{animation:zoom 7s ease-out both}@keyframes zoom{to{transform:scale(1.18)}}
+#shade{transition:background .8s}
+#flash{background:radial-gradient(circle at 50% 55%,#fff,#ffd978 40%,#0000 75%);opacity:0}
+#sweep{background:linear-gradient(105deg,#0000 40%,#fff2c288 50%,#0000 60%);transform:translateX(-120%)}
+#txt{position:absolute;left:8%;right:8%;top:12%;pointer-events:none;filter:drop-shadow(0 2px 8px #000) drop-shadow(0 0 18px #000)}
+.g{background:linear-gradient(100deg,#b9832f 0%,#ffe9a8 30%,#fff9e6 45%,#d9a543 65%,#ffe7a0);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;font-family:Cinzel,serif}@keyframes shine{to{background-position:-250% 0}}
+#a{font:500 clamp(17px,5vw,24px)/1.6 Cinzel,serif;letter-spacing:2px}
+#b{font-weight:800;line-height:1.25;overflow-wrap:anywhere;padding:8px 0}
+#d{font:italic 600 clamp(19px,5.6vw,27px)/1.45 'Cormorant Garamond',serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.in{animation:in 1s both}@keyframes in{from{opacity:0;transform:translateY(24px) scale(.93)}}
+#box{position:absolute;left:0;right:0;bottom:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 24px calc(24px + env(safe-area-inset-bottom))}
+button,input,textarea{font:700 15px Manrope,sans-serif;width:100%;max-width:330px;flex:none;border-radius:40px;border:1px solid #e9c46a99;background:#160b05dd;color:#fbf1da;padding:14px 20px}
+input,textarea{font-weight:400;text-align:center;border-radius:18px;resize:none}
+button.p{border:0;background:linear-gradient(100deg,#fff0bd,#eec25c,#c68a25);color:#2a1600;box-shadow:0 0 34px #e9b44a77}
+#card{width:auto;max-width:86%;max-height:56vh;flex:none;border-radius:14px;box-shadow:0 0 50px #e9b44a66;animation:in 1.2s both}
+#snd{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:auto;padding:8px 13px;font-size:12px;z-index:3}
+</style></head><body><div id="st">
+<img class="m on" id="palace" src="assets/rg-palace.jpg" alt=""><video class="m" id="doors" src="assets/rg-doors.mp4" muted playsinline preload="auto"></video>
+<img class="m" id="door" alt=""><img class="m" id="hall" alt=""><video class="m" id="ballroom" muted playsinline></video>
+<img class="m" id="throne" alt=""><img class="m" id="party" alt=""><video class="m" id="finale" muted playsinline loop></video>
+<div id="shade"></div><canvas id="c"></canvas><div id="flash"></div><div id="sweep"></div>
+<div id="txt"><div id="a"></div><div id="b" class="g"></div><div id="d"></div></div><div id="box"></div>
+<button id="snd">🔊 Sound on</button><audio id="au" src="assets/rg-gala.mp3" preload="auto"></audio></div>
+<script>
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,30),from=(Q.get('from')||'').trim().slice(0,30),msg=(Q.get('m')||'').slice(0,160);
+const note=msg||'May 2027 crown you with joy, success and beautiful moments.';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,low=calm||(navigator.deviceMemory||8)<=3,au=$('au');
+$('snd').onclick=()=>{au.muted=!au.muted;$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
+setTimeout(()=>{['door','hall','throne','party'].forEach(i=>$(i).src='assets/rg-'+i+'.jpg');['ballroom','finale'].forEach(i=>{$(i).preload='auto';$(i).src='assets/rg-'+i+'.mp4'})},200);
+function show(id){document.querySelectorAll('.m').forEach(e=>e.classList.toggle('on',e.id==id))}
+function video(id,fallback){show(fallback);const v=$(id);v.currentTime=0;v.play().then(()=>show(id)).catch(()=>{})}
+function words(a='',b='',d='',size=12){$('a').textContent=a;$('b').textContent=b;$('d').textContent=d;const el=$('b');el.style.fontSize=Math.min(size,size*11/Math.max(11,b.length))*($('st').clientWidth/100)+'px';el.style.whiteSpace='pre-line';const t=$('txt');t.classList.remove('in');t.offsetWidth;t.classList.add('in')}
+const place=p=>$('txt').style.top=p+'%',dim=v=>$('shade').style.background=v;
+const flash=()=>$('flash').animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],{duration:900});
+const sweep=()=>$('sweep').animate([{transform:'translateX(-120%)'},{transform:'translateX(120%)'}],{duration:1500,easing:'ease-in-out'});
+const clear=()=>$('box').replaceChildren();
+function add(tag,o){const e=Object.assign(document.createElement(tag),o);$('box').append(e);return e}
+const btn=(t,f,p)=>add('button',{textContent:t,onclick:f,className:p?'p':''});
+const c=$('c'),x=c.getContext('2d');let W,H,D,P=[],R=[],timers=[],keep=0,confetti=false;
+function size(){D=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D}size();onresize=size;
+const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffd56a');r.addColorStop(1,'#ff9a0000');g.fillStyle=r;g.fillRect(0,0,32,32)}
+function burst(px,py,n=120){for(let i=0;i<(low?n/3:n);i++){const a=Math.random()*6.3,v=1+Math.random()*6;P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:4+Math.random()*9})}}
+const rocket=()=>R.push({x:W*(.12+Math.random()*.76),y:H*.7,v:H*.013,end:H*(.08+Math.random()*.3)});
+function converge(px,py){for(let i=0;i<(low?60:220);i++){const a=Math.random()*6.3,r=W*(.5+Math.random()*.5),tx=px+(Math.random()-.5)*W*.7,ty=py+(Math.random()-.5)*60,sx=px+Math.cos(a)*r,sy=py+Math.sin(a)*r;P.push({x:sx,y:sy,vx:(tx-sx)/55,vy:(ty-sy)/55,l:1,s:4+Math.random()*7,hold:1})}}
+(function draw(){requestAnimationFrame(draw);x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+ if(confetti&&Math.random()<(low?.15:.6))P.push({x:Math.random()*W,y:-10,vx:Math.random()-.5,vy:1.5+Math.random()*2,l:1,s:5+Math.random()*6,paper:Math.random()*6});
+ if(!calm&&Math.random()<.3)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:-.4,l:.7,s:3+Math.random()*4,dust:1});
+ R=R.filter(q=>{q.y-=q.v;P.push({x:q.x,y:q.y,vx:Math.random()-.5,vy:1,l:.3,s:7});if(q.y<=q.end){burst(q.x,q.y,100);return false}return true});
+ P=P.filter(p=>(p.l-=p.dust?.006:p.paper!=null?.003:.012)>0&&p.y<H+20);
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;x.globalAlpha=Math.min(1,p.l*1.5);
+  if(p.paper!=null){p.paper+=.12;x.globalCompositeOperation='source-over';x.fillStyle=Math.sin(p.paper)>0?'#ffd978':'#b9832f';x.fillRect(p.x,p.y,p.s,p.s*.6*Math.abs(Math.sin(p.paper))+1)}
+  else{if(p.hold){p.vx*=.975;p.vy*=.975}else if(!p.dust){p.vx*=.96;p.vy=p.vy*.96+.05}x.globalCompositeOperation='lighter';x.drawImage(dot,p.x-p.s/2,p.y-p.s/2,p.s,p.s)}}x.globalAlpha=1})();
+const at=(s,f)=>timers.push(setTimeout(f,s*1000));
+function stop(){timers.forEach(clearTimeout);timers=[];clearInterval(keep);R=[];P=[];confetti=false}
+function play(){stop();clear();size();au.currentTime=0;au.play().catch(()=>{});$('doors').pause();
+ place(10);dim('linear-gradient(#000b,#0000 35%,#0000 70%,#0008)');words('A SPECIAL GUEST\nIS ARRIVING…');video('doors','palace');
+ at(4.3,()=>{flash();words();show('door')});
+ at(6.4,flash);at(6.8,()=>{video('ballroom','hall');words()});
+ at(10.3,()=>{show('throne');dim('radial-gradient(circle at 50% 35%,#0000,#000b 75%)');place(19);words('TONIGHT, YOU ARE THE\nGUEST OF HONOUR')});
+ at(10.8,()=>converge(W/2,H*.36));
+ at(11.8,()=>{words('TONIGHT, YOU ARE THE\nGUEST OF HONOUR',to,'',13);burst(W/2,H*.36,90);navigator.vibrate&&navigator.vibrate(60)});
+ at(13.5,()=>{show('party');confetti=true;place(14);dim('linear-gradient(#0006,#000c 30%,#000b 58%,#0002 75%)');words('DEAR '+to.toUpperCase()+',','',note);rocket()});
+ [15,16.5].forEach(t=>at(t,rocket));
+ at(18,()=>{flash();video('finale','party');place(9);dim('linear-gradient(#0007,#0003 45%,#000a)');words('HAPPY NEW YEAR','2027',to+'\n\nTonight, the royal celebration is all yours.'+(from?'\nWith love, '+from:''),22);
+  for(let i=0;i<6;i++)burst(W*(.15+Math.random()*.7),H*(.08+Math.random()*.35),150);sweep()});
+ [19,20,20.6,21.4,22].forEach(t=>at(t,()=>{rocket();rocket()}));
+ at(24,()=>{sweep();words();finalCard()})}
+function finalCard(){const o=document.createElement('canvas');o.width=1080;o.height=1620;const g=o.getContext('2d');g.fillStyle='#0d0805';g.fillRect(0,0,1080,1620);
+ const im=$('party');if(im.naturalWidth){g.globalAlpha=.3;g.drawImage(im,0,-150,1080,1920);g.globalAlpha=1}
+ g.strokeStyle='#e9c46a';g.lineWidth=6;g.strokeRect(36,36,1008,1548);g.lineWidth=2;g.strokeRect(58,58,964,1504);g.textAlign='center';
+ const line=(t,y,font,col='#ffe4a0')=>{g.font=font;g.fillStyle=col;g.fillText(t,540,y,900)};
+ line('♛',220,'110px serif');line('HAPPY NEW YEAR',340,'800 68px Cinzel,serif');line('2027',540,'800 220px Cinzel,serif');line('TO',650,'500 34px Cinzel,serif','#c9a45a');line(to,735,'800 76px Cinzel,serif','#fff6df');
+ g.font='italic 600 54px "Cormorant Garamond",serif';g.fillStyle='#fbf1da';let row='',y=880;for(const ch of Array.from(note)){if(g.measureText(row+ch).width>860){const k=row.lastIndexOf(' ');const out=k>0?row.slice(0,k):row;g.fillText(out,540,y);row=row.slice(out.length).trimStart();y+=70}row+=ch}g.fillText(row,540,y);
+ if(from){line('FROM',1380,'500 34px Cinzel,serif','#c9a45a');line(from,1450,'800 56px Cinzel,serif')}line('AKHIL RISE',1532,'500 30px Cinzel,serif','#c9a45a');
+ const url=o.toDataURL('image/jpeg',.92);place(8);dim('#000a');
+ add('img',{id:'card',src:url,alt:'New Year 2027 card for '+to});
+ btn('↻ Replay your royal entrance',play,1);btn('👑 Create a wish for someone else',()=>location.href=location.pathname);
+ btn('📥 Save the card',()=>{const a=Object.assign(document.createElement('a'),{href:url,download:'royal-2027.jpg'});document.body.append(a);a.click();a.remove()});
+ keep=setInterval(rocket,1100)}
+function creator(){stop();clear();show('party');dim('linear-gradient(#000a,#0008 30%,#000d 60%)');place(9);words('AKHIL RISE PRESENTS','THE ROYAL\nGRAND ENTRANCE','Make someone the guest of honour',8);
+ $('party').src='assets/rg-party.jpg';
+ const a=add('input',{maxLength:30,placeholder:'Your name'}),b=add('input',{maxLength:30,placeholder:"Recipient's name"}),m=add('textarea',{rows:3,maxLength:160,placeholder:'Your personal message'}),err=add('div',{});
+ const url=()=>{if(!a.value.trim()||!b.value.trim()||!m.value.trim()){err.textContent='Please fill all three boxes.';return}return location.origin+location.pathname+'?'+new URLSearchParams({to:b.value.trim(),from:a.value.trim(),m:m.value.trim()})};
+ const make=btn('👑 Create My Wish',async()=>{const long=url();if(!long)return;make.disabled=true;make.textContent='Creating…';let link=long;
+  try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:long})});if(r.ok)link=(await r.json()).short}catch(_){}
+  ready(b.value.trim(),link,long)},1)}
+function ready(n,link,long){clear();words('YOUR ROYAL WISH','IS READY','',9);const info=add('div',{textContent:link});info.style.wordBreak='break-all';
+ const text=n+', you are the guest of honour 👑 Open with sound on:';const copy=()=>navigator.clipboard.writeText(link).then(()=>info.textContent='Copied ✔ '+link,()=>prompt('Copy this link',link));
+ btn('Send on WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(text+' '+link)),1);btn('Instagram and more',()=>navigator.share?navigator.share({text,url:link}).catch(()=>{}):copy());btn('Copy link',copy);btn('▶ Preview',()=>location.href=long)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause()});
+if(to){dim('linear-gradient(#000b,#0001 40%,#000c)');place(10);words('A ROYAL INVITATION FOR',to,'Turn your sound on',11);btn('👑 Enter the palace',play,1)}else creator();
+</script></body></html>
