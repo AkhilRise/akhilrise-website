@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Our 2027 Together | AkhilRise</title><meta name="description" content="Two hearts. One year. A thousand promises."><link rel="icon" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#0c0205;color:#fbf0dc;font:300 17px/1.5 Jost,sans-serif;overflow:hidden}
+#st{position:relative;max-width:480px;height:100%;height:100dvh;margin:auto;overflow:hidden}
+#bg,#vd,.sh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#bg{animation:drift 14s ease-out both}#vd{opacity:0;transition:opacity .8s}
+@keyframes drift{from{transform:scale(1.07)}}@keyframes up{from{opacity:0;translate:0 14px;filter:blur(5px)}}@keyframes fl{to{translate:0 -90vh;opacity:0}}
+.sh{background:linear-gradient(#0c020533,#0c020566 45%,#0c0205f0 88%)}
+#ui{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:70px 22px calc(26px + env(safe-area-inset-bottom));text-align:center}
+#ui>*{flex:none;animation:up .9s both;margin-top:14px}#ui>:first-child{margin-top:auto}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.1;color:#f6dca6;text-shadow:0 2px 18px #000}h1{font-size:46px}h2{font-size:34px}
+.line{font:italic 500 30px/1.25 'Cormorant Garamond',serif;text-shadow:0 2px 14px #000}
+button,input,textarea{font:inherit;color:inherit;border-radius:40px;border:1px solid #e8c98a88;background:#2a0710cc;padding:13px 18px;width:100%}
+button{cursor:pointer;transition:transform .2s,background .3s}button:active{transform:scale(.96)}button:disabled{opacity:.4}
+.go{background:linear-gradient(100deg,#f8dfa0,#d99a6c);color:#2a0710;font-weight:500;border:0}
+.on{background:#8d1730;border-color:#ffe3a3;box-shadow:0 0 18px #ffcf7066}
+input,textarea{text-align:center;border-radius:22px}textarea{text-align:left;height:34vh;background:#fbf0dcee;color:#3a0b14}
+:focus-visible{outline:2px solid #ffe3a3;outline-offset:2px}
+#mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:auto;padding:7px 14px;font-size:14px;z-index:3}
+.spark{position:absolute;bottom:10%;width:4px;height:4px;border-radius:9px;background:#ffd98a;box-shadow:0 0 9px 2px #ffb347;animation:fl 5s linear infinite;pointer-events:none}
+#ui img{width:100%;border-radius:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main id="st"><img id="bg" alt=""><video id="vd" muted playsinline preload="auto"></video><div class="sh"></div><div id="ui" aria-live="polite"></div><button id="mute">Sound on</button></main>
+<script>
+const $=s=>document.querySelector(s),ui=$('#ui'),bg=$('#bg'),vd=$('#vd'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tk=0,D={a:'',b:'',n:'',d:'',p:[],w:[],l:''},gift=false;
+/* audio */
+let ac,master,cur,muted=false;const snd={};
+function node(n){if(!snd[n]){const e=new Audio('a/'+n+'.mp3'),g=ac.createGain();ac.createMediaElementSource(e).connect(g).connect(master);snd[n]={e,g}}return snd[n]}
+function initAudio(){if(ac)return ac.resume();try{ac=new(window.AudioContext||webkitAudioContext);master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination)}catch(e){ac=null}}
+function sfx(n,v=.45){if(!ac)return;const s=node(n);s.g.gain.value=v;s.e.currentTime=0;s.e.play().catch(()=>{})}
+function music(n){if(!ac||cur===n)return;const t=ac.currentTime,old=cur&&snd[cur];if(old){old.g.gain.setTargetAtTime(0,t,.6);setTimeout(()=>{if(snd[cur]!==old)old.e.pause()},2500)}
+cur=n;const s=node(n);s.e.loop=true;s.g.gain.setValueAtTime(0,t);s.g.gain.linearRampToValueAtTime(.28,t+2);s.e.play().catch(()=>{})}
+$('#mute').onclick=e=>{muted=!muted;initAudio();if(master)master.gain.value=muted?0:1;if(cur&&!muted)snd[cur].e.play().catch(()=>{});e.target.textContent=muted?'Sound off':'Sound on'};
+document.onvisibilitychange=()=>{if(!ac)return;if(document.hidden){ac.suspend();vd.pause()}else ac.resume()};
+/* scene helpers */
+function scene(img,vid){tk++;ui.textContent='';ui.scrollTop=0;bg.src='a/i'+img+'.webp';vd.style.opacity=0;vd.pause();if(vid&&!still){vd.src='a/v'+vid+'.mp4';vd.onplaying=()=>vd.style.opacity=1;vd.play().catch(()=>{})}}
+function add(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;ui.append(e);return e}
+function btn(t,fn,cls='go'){const b=add('button',t,cls);b.onclick=()=>{initAudio();sfx('tap',.3);fn()};return b}
+const wait=ms=>{const k=tk;return new Promise(r=>setTimeout(()=>k===tk&&r(),ms))};
+/* story */
+async function open_(){scene('01','01');if(gift){add('h2',D.b+', someone made this for you');btn('Open my gift',()=>{music('m1');door()});return}
+let p=add('p','Some people make an ordinary year extraordinary.','line');await wait(2600);
+for(const t of['Some become our favourite memory.','And some make us believe in forever.']){p.remove();p=add('p',t,'line');sfx('whoosh',.2);await wait(2600)}
+p.remove();add('h1','Our 2027 Together');add('p','Two hearts. One year. A thousand promises.');btn('Begin our story',()=>{music('m1');door()})}
+async function door(){scene('02','02');sfx('door');await wait(2600);if(gift)return hearts();add('h2','A surprise for someone you love');btn('Create the surprise',()=>ask(0))}
+const Q=[['a','First, what’s your name?',20],['b','Who makes your world special?',20],['n','A nickname for them? (optional)',20],['d','A special date? (optional)',10]];
+function ask(i){if(i>3)return hearts();const[k,q,m]=Q[i];scene('04');add('h2',q);const f=add('input');f.maxLength=m;f.value=D[k];if(k==='d')f.type='date';f.setAttribute('aria-label',q);
+const next=btn('Continue',()=>{D[k]=f.value.trim();ask(i+1)});f.oninput=()=>next.disabled=i<2&&!f.value.trim();f.oninput();f.onkeydown=e=>e.key==='Enter'&&!next.disabled&&next.click();if(i)btn('Back',()=>ask(i-1),'')}
+async function hearts(){scene('03','03');sfx('heart',.4);add('p','Every beautiful story begins with two people.','line');await wait(1800);sfx('chime',.3);add('h1',D.a+' & '+D.b);await wait(1400);btn('Continue',gift?ceremony:promises)}
+function picker(key,list,min,max,label,next){const chosen=new Set(D[key]);const all=[...new Set([...list,...D[key]])];
+const chips=all.map(t=>{const b=add('button',t,chosen.has(t)?'on':'');b.setAttribute('aria-pressed',chosen.has(t));b.onclick=()=>{if(chosen.has(t))chosen.delete(t);else if(chosen.size<max){chosen.add(t);sfx('chime',.25)}b.classList.toggle('on',chosen.has(t));b.setAttribute('aria-pressed',chosen.has(t));upd()};return b});
+const own=add('input');own.maxLength=60;own.placeholder='Or write your own';
+const go=btn(label,()=>{const v=own.value.trim();D[key]=[...chosen].slice(0,v?max-1:max).concat(v?[v]:[]);next()});
+function upd(){const c=chosen.size+(own.value.trim()?1:0);go.disabled=c<min;go.textContent=c<min?`Choose ${min-c} more`:label}own.oninput=upd;upd()}
+function promises(){scene('04','04');music('m2');add('h2','Not just words. Promises.');add('p','Choose 3 to 5.');picker('p',['I will keep choosing you','I will support your dreams','I will speak honestly','I will respect your feelings','I will make time for us','I will celebrate your wins'],3,5,'Keep these promises',dreams)}
+function dreams(){scene('10','10');add('h2','One year. A thousand possibilities.');picker('w',['Travel somewhere beautiful','Slow evenings together','Meet each other’s families','Build something together','Celebrate small victories'],1,4,'Save our dreams',letter)}
+function letter(){scene('05','05');sfx('paper',.4);add('h2','Some feelings deserve to be written.');const t=add('textarea');t.maxLength=600;t.value=D.l;t.placeholder='Thank you for…\nIn 2027, I hope we…';t.setAttribute('aria-label','Your letter');
+btn('Seal it and begin the ceremony',()=>{D.l=t.value.trim();if(D.l)sfx('seal',.4);ceremony()})}
+async function ceremony(){music('m3');scene('08');for(let i=0;i<22;i++){const s=add('i','','spark');s.style.cssText=`left:${Math.random()*96}%;animation-delay:${-Math.random()*5}s;margin:0`;$('#st').append(s)}
+const end=()=>{document.querySelectorAll('.spark').forEach(s=>s.remove());final_()};
+const skip=btn('Skip',end,'');skip.style.marginTop='auto';const say=(t,c='line')=>{const e=add('p',t,c);skip.before(e);e.style.marginTop='10px';return e};
+say('Two people.');await wait(1500);say(D.a+' & '+D.b,'line');sfx('chime',.3);await wait(1800);
+for(const t of D.p.slice(0,3)){say(t,'');sfx('reveal',.25);await wait(1100)}
+const s=[...document.querySelectorAll('.spark')];scene('07','07');ui.append(skip);s.forEach(x=>$('#st').append(x));say('One beautiful journey.');await wait(2400);
+scene('09','09');$('#st').append(...s);ui.append(skip);sfx('final',.4);say('A new chapter begins.');await wait(2800);end()}
+/* keepsakes */
+const load=n=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src='a/i'+n+'.webp'});
+async function card(n,full){await document.fonts.ready;const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.drawImage(await load(n),0,0,1080,1920);x.textAlign='center';
+let y=full?330:1270;const put=(t,s,col,gap,f='Cormorant Garamond')=>{x.font=`600 ${s}px "${f}",serif`;x.fillStyle=col;let line='';for(const ch of t.split(/(?<=\s)/)){if(x.measureText(line+ch).width>780&&line){x.fillText(line,540,y);y+=s*1.15;line=''}line+=ch}x.fillText(line,540,y);y+=s*1.15+gap};
+put('Our 2027 Together',84,'#f6dca6',30);put(D.a+' & '+D.b,66,'#fff4e0',24);put('Two hearts. One year. A thousand promises.',36,'#e8c98a',50);
+if(full){for(const p of D.p)put(p,42,'#fff4e0',22);y+=20;for(const w of D.w)put(w,34,'#e8c98a',8);if(D.d)put(D.d,34,'#e8c98a',0);y=1730;put('AKHIL RISE',32,'#e8c98a',0,'Jost')}return c}
+function save(c,name){c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png')}
+const pack=()=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_');
+const unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+async function final_(){scene('10','06');music('m3');add('p','May 2027 bring you more reasons to choose each other.','line');await wait(2600);add('p','Your story continues.');await wait(1400);keep()}
+async function keep(){scene('12','12');add('h2',gift?'Your keepsake, '+(D.n||D.b):'Your gift is ready');const k=tk;
+try{const c=await card('11',true),w=await card('12');if(k!==tk)return;const im=add('img');im.alt='Promise certificate';im.src=c.toDataURL('image/jpeg',.85);
+btn('Download certificate',()=>save(c,'our-2027-certificate.png'));btn('Download wallpaper',()=>save(w,'our-2027-wallpaper.png'),'')}catch(e){add('p','The certificate could not be created. Reload and try again.')}
+if(D.l){add('h2','The letter');const p=add('p',D.l,'line');p.style.whiteSpace='pre-wrap';const b=btn('Copy letter',()=>navigator.clipboard.writeText(D.l).then(()=>b.textContent='Letter copied',()=>b.textContent='Copy failed. Press and hold the letter.'),'')}
+if(!gift){add('p','Anyone who has this link can read the gift, so send it only to '+D.b+'.');const url=location.href.split('#')[0]+'#g='+pack();
+const s=btn('Send the surprise',()=>{if(navigator.share)navigator.share({title:'Our 2027 Together',text:'I made something for you ❤️',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>s.textContent='Link copied',()=>prompt('Copy this link',url))})}
+btn('Make a new one',()=>{location.href=location.pathname},'')}
+if(location.hash.startsWith('#g='))try{const o=unpack(location.hash.slice(3));for(const k in D)if(typeof o[k]===typeof D[k]&&Array.isArray(o[k])===Array.isArray(D[k]))D[k]=Array.isArray(o[k])?o[k].slice(0,5).map(v=>String(v).slice(0,60)):o[k].slice(0,600);gift=!!(D.a&&D.b)}catch(e){}
+open_();
+</script></body></html>
