@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//AkhilRise//1111//EN
+BEGIN:VEVENT
+UID:wish-1111-2026@akhilrise.online
+DTSTAMP:20261229T000000Z
+DTSTART:20261231T231100
+DTEND:20261231T232100
+SUMMARY:11:11. Make your wish ✨
+DESCRIPTION:https://akhilrise.online/newyear-wishes/wish-universe-1111/
+URL:https://akhilrise.online/newyear-wishes/wish-universe-1111/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:11:11. Make your wish ✨
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
