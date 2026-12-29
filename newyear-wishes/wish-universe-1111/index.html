@@ -93,7 +93,12 @@ function lock(){scene('02');const over=Date.now()>=CLOSE;add('h2',over?'This mom
 const c=add('div','','cal');c.innerHTML='<b>DECEMBER</b><strong>31</strong><small>at 11:11</small>';
 if(over){say('Thank you for wishing with us.');return}
 say('Your 11:11 moment opens on 31 December and 1 January.');const n=add('p','','count');
-const r=btn('Remind me at 11:11 PM',e=>{ripple(e);music('m1');sfx('chime');window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('11:11. Make your wish ✨')+'&dates=20261231T231100/20261231T232100&details='+encodeURIComponent(location.origin+location.pathname),'_blank','noopener')});
+function addReminder(){
+const qs='action=TEMPLATE&text='+encodeURIComponent('11:11. Make your wish ✨')+'&dates=20261231T231100/20261231T232100&details='+encodeURIComponent(location.origin+location.pathname),web='https://calendar.google.com/calendar/render?'+qs,ua=navigator.userAgent;
+if(/Android/i.test(ua))location.href='intent://calendar.google.com/calendar/render?'+qs+'#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url='+encodeURIComponent(web)+';end';
+else if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))location.href='a/reminder.ics';
+else window.open(web,'_blank','noopener')}
+const r=btn('Remind me at 11:11 PM',e=>{ripple(e);music('m1');sfx('chime');addReminder()});
 const tick=()=>{let t=Math.max(0,Math.ceil((OPEN-Date.now())/1000));if(!t){clearInterval(id);start();return}const d=t/86400|0,h=t/3600%24|0,m=t/60%60|0;n.textContent=`${d}d ${h}h ${m}m ${t%60}s`},id=setInterval(tick,1000);tick()}
 if(preview||(Date.now()>=OPEN&&Date.now()<CLOSE))start();else lock();
 </script></body></html>
