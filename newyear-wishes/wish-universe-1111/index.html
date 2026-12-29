@@ -101,4 +101,11 @@ const r=btn('Remind me on 31st December',e=>{ripple(e);music('m1');sfx('chime');
 add('p','Save it, then open this same link on 31 December to watch ✨').style.cssText='font-size:13px;opacity:.8;margin:8px 0';
 const tick=()=>{let t=Math.max(0,Math.ceil((OPEN-Date.now())/1000));if(!t){clearInterval(id);start();return}const d=t/86400|0,h=t/3600%24|0,m=t/60%60|0;n.textContent=`${d}d ${h}h ${m}m ${t%60}s`},id=setInterval(tick,1000);tick()}
 if(preview||(Date.now()>=OPEN&&Date.now()<CLOSE))start();else lock();
+// Music on open: plays at once if the browser allows it, otherwise on the first tap anywhere
+audio();music('m1');
+const hint=document.createElement('div');hint.textContent='🔊 Tap anywhere for music';hint.style.cssText='position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;pointer-events:none;white-space:nowrap;padding:7px 16px;border-radius:30px;background:#000a;color:#fff;font:13px system-ui,sans-serif';
+const playing=()=>ac&&ac.state==='running'&&snd[cur]&&!snd[cur].e.paused;
+setTimeout(()=>{if(!playing())document.body.append(hint)},600);
+const first=()=>{unlock();setTimeout(()=>{if(playing()){hint.remove();['click','touchend','keydown'].forEach(t=>removeEventListener(t,first,true))}},300)};
+['click','touchend','keydown'].forEach(t=>addEventListener(t,first,true));
 </script></body></html>
