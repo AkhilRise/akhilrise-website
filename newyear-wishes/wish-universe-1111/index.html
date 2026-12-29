@@ -94,15 +94,11 @@ const c=add('div','','cal');c.innerHTML='<b>DECEMBER</b><strong>31</strong><smal
 if(over){say('Thank you for wishing with us.');return}
 say('Your 11:11 moment opens on 31 December and 1 January.');const n=add('p','','count');
 function addReminder(){
-if(document.getElementById('rem'))return;
-const web='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('11:11. Make your wish ✨')+'&dates=20261231T231100/20261231T232100&details='+encodeURIComponent(location.origin+location.pathname);
-const box=document.createElement('div');box.id='rem';box.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:#000b;padding:20px';
-const look='display:block;margin:10px 0;padding:15px;border-radius:40px;font:600 16px system-ui,sans-serif;text-decoration:none;';
-box.innerHTML='<div style="width:100%;max-width:360px;padding:20px;border-radius:24px;background:#0d0a24;border:1px solid #e9cf91;color:#fff;text-align:center;font:15px system-ui,sans-serif">Save 31 Dec, 11:11 PM<a id="g" target="_blank" rel="noopener" style="'+look+'background:#f1d999;color:#1d1207">Google Calendar</a><a href="a/reminder.ics" style="'+look+'border:1px solid #f1d999;color:#f1d999">Phone / Apple Calendar</a><small>Not opening? Open this page in Chrome or Safari.</small><br><button style="margin-top:12px;background:none;border:0;color:#bbb;font:inherit">Close</button></div>';
-box.querySelector('#g').href=web;
-box.onclick=e=>{e.stopPropagation();if(e.target===box||e.target.tagName==='BUTTON')box.remove()};
-document.body.append(box)}
-const r=btn('Remind me at 11:11 PM',e=>{ripple(e);music('m1');sfx('chime');addReminder()});
+const ua=navigator.userAgent;
+if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){location.href='a/reminder.ics';return}
+window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Open your 11:11 wish ✨')+'&dates=20261231/20270101&details='+encodeURIComponent('Open this link to watch: '+location.origin+location.pathname),'_blank','noopener')}
+const r=btn('Remind me on 31st December',e=>{ripple(e);music('m1');sfx('chime');addReminder()});
+add('p','Save it, then open this same link on 31 December to watch ✨').style.cssText='font-size:13px;opacity:.8;margin:8px 0';
 const tick=()=>{let t=Math.max(0,Math.ceil((OPEN-Date.now())/1000));if(!t){clearInterval(id);start();return}const d=t/86400|0,h=t/3600%24|0,m=t/60%60|0;n.textContent=`${d}d ${h}h ${m}m ${t%60}s`},id=setInterval(tick,1000);tick()}
 if(preview||(Date.now()>=OPEN&&Date.now()<CLOSE))start();else lock();
 </script></body></html>
