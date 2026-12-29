@@ -79,6 +79,11 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .card p{margin-bottom:8px}.card textarea{min-height:80px;margin-bottom:14px}.card button{margin:4px}
 .rise{animation:rise 1.4s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.cine{position:relative;z-index:1;min-height:44vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;width:100%}
+.cine>*{display:block;animation:cine 1.1s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 0 22px #000,0 0 40px #000;overflow-wrap:anywhere;max-width:100%}
+.cine span{font:italic 500 clamp(24px,7vw,34px)/1.3 "Cormorant Garamond",serif;color:#fff3d6}
+.cine b{font:500 clamp(38px,11vw,66px)/1.2 Cinzel,serif;color:#ffd978;animation-delay:.35s;text-shadow:0 0 18px #ffab2e,0 4px 30px #000}
+.cine.done{min-height:32vh}@keyframes cine{from{opacity:0;transform:translateY(28px) scale(.85);filter:blur(10px)}}
 </style>
 </head>
 <body>
@@ -173,7 +178,7 @@ function phrase(){
 let cracker=null,crackerLoad=null;
 function loadCracker(){return crackerLoad||(crackerLoad=fetch('/promise-room/fire.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>cracker=b).catch(()=>{crackerLoad=null}))}
 function crackers(id,times){
- loadCracker().then(()=>{if(id!==run||!cracker)return;const src=A.createBufferSource();src.buffer=cracker;const g=A.createGain(),lim=A.createDynamicsCompressor();g.gain.value=3;lim.threshold.value=-3;lim.ratio.value=20;g.connect(lim);lim.connect(master);src.connect(g);src.start();
+ loadCracker().then(()=>{if(id!==run||!cracker)return;const src=A.createBufferSource();src.buffer=cracker;const g=A.createGain(),lim=A.createDynamicsCompressor();g.gain.value=.5;lim.threshold.value=-3;lim.ratio.value=20;g.connect(lim);lim.connect(master);src.connect(g);src.start();
   if(times>1)setTimeout(()=>crackers(id,times-1),5500)})}
 function startSound(){
  if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();master=A.createGain();master.connect(A.destination);
@@ -261,52 +266,40 @@ function finale(box,to,from,replay){
  heart.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')hold()};heart.onkeyup=reset;
  function stage_clear(){[...box.children].forEach(n=>{if(n!==h&&n!==p&&n!==fx)n.remove()})}
  function celebrate(){
-  heart.remove();p.textContent='';stage_clear();show.style.setProperty('--sky','#0d1247');sparkle();
-  let n=3;const count=()=>{if(id!==run)return;if(n){h.textContent=n--;piano(12,0,.05);setTimeout(count,1000)}else wish()};count()}
+  heart.remove();p.textContent='';stage_clear();show.style.setProperty('--sky','#0d1247');
+  let n=3;const count=()=>{if(id!==run)return;if(n){h.textContent=n--;setTimeout(count,1000)}else wish()};count()}
  function wish(){
-  box.textContent='';box.classList.add('grand');box.appendChild(fx);
-  const add=(tag,props,delay)=>{const n=el(tag,props,box);n.classList.add('rise');n.style.animationDelay=delay+'s';return n};
-  const sky=el('div',{className:'yearspace',ariaLabel:'2027'},box);
-  add('h2',{className:'hny',textContent:'Happy New Year'},1.6);
-  add('div',{className:'who',textContent:to+' ❤️'},2.6);
-  add('p',{className:'words',textContent:'Whatever this year brings, I’m with you.'},3.8);
-  add('p',{className:'words',textContent:'May every one of its 365 days give you a reason to smile.'},5.2);
-  add('p',{className:'sign',textContent:'Forever yours, '+from},6.6);
-  const card=add('div',{className:'card'},8);
-  el('p',{textContent:'Your turn: write one promise for '+from},card);
-  const t=el('textarea',{maxLength:200},card);
-  el('button',{textContent:'Send my promise back',onclick:()=>window.open('https://wa.me/?text='+encodeURIComponent('My 2027 promise to you: '+(t.value.trim()||'I choose you too ❤️')),'_blank')},card);
-  el('button',{className:'plain',textContent:'Replay',onclick:replay},card);
-  show.scrollTop=0;
-  [0,4,7,12,11,7,9,12,16,14,12,16,19,24].forEach((m,k)=>piano(m,.3+k*.4,.05));
-  if(track)track.volume=.15;crackers(id,4);
-  fireworks(fx,id,sky)}
+  box.textContent='';box.classList.add('grand');
+  fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';box.appendChild(fx);
+  const line=el('div',{className:'cine'},box);
+  const slides=[['Happy New Year','2027'],[to,'❤️'],['Whatever this year brings,','I’m with you.'],['May all 365 days','give you a reason to smile.'],['Forever yours,',from]];
+  let i=0,next;
+  const step=()=>{if(id!==run)return;clearTimeout(next);if(i===slides.length)return end();
+   const [a,b]=slides[i++];line.textContent='';el('span',{textContent:a},line);el('b',{textContent:b},line);next=setTimeout(step,2700)};
+  const end=()=>{line.onclick=null;line.textContent='';line.className='cine done';el('span',{textContent:'Happy New Year 2027'},line);el('b',{textContent:to+' ❤️'},line);
+   const card=el('div',{className:'card rise'},box);card.style.position='relative';
+   el('p',{textContent:'Your turn: write one promise for '+from},card);
+   const t=el('textarea',{maxLength:200},card);
+   el('button',{textContent:'Send my promise back',onclick:()=>window.open('https://wa.me/?text='+encodeURIComponent('My 2027 promise to you: '+(t.value.trim()||'I choose you too ❤️')),'_blank')},card);
+   el('button',{className:'plain',textContent:'Replay',onclick:replay},card)};
+  line.onclick=step;show.scrollTop=0;step();crackers(id,1);fireworks(fx,id,line)}
 }
 function fireworks(cv,id,space){
- const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,TAU=Math.PI*2;
- const off=document.createElement('canvas'),o=off.getContext('2d',{willReadFrequently:true});off.width=360;off.height=140;
- o.font='600 120px Cinzel,serif';o.textAlign='center';o.textBaseline='middle';o.fillText('2027',180,74,350);
- const px=o.getImageData(0,0,360,140).data,dots=[];
- for(let j=0;j<140;j+=4)for(let i=0;i<360;i+=4)if(px[(j*360+i)*4+3]>128)dots.push({tx:i-180,ty:j-70,x:Math.random()*W-W/2,y:Math.random()*H,p:Math.random()*TAU});
- const lamps=Array.from({length:14},()=>({x:Math.random()*W,y:H+Math.random()*H,s:Math.random()*.6+.4,p:Math.random()*TAU}));
- let rockets=[],parts=[],frame=0,shots=0;
- const burst=(bx,by)=>{const hue=[42,340,200,280,130][shots%5],heartShape=shots%4===3;
-  for(let k=0;k<90;k++){const a=k/90*TAU,v=Math.random()*3.5+1;
-   const vx=heartShape?Math.pow(Math.sin(a),3)*4:Math.cos(a)*v,vy=heartShape?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/4:Math.sin(a)*v;
-   parts.push({x:bx,y:by,vx,vy,l:1,h:hue+Math.random()*30})}
-  };
- const dot=(cx,cy,r,color)=>{x.fillStyle=color;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()};
- const draw=()=>{if(id!==run||!space.isConnected)return;frame++;x.clearRect(0,0,W,H);
-  for(const l of lamps){l.y-=l.s*.8;if(l.y<-30)l.y=H+30;const lx=l.x+Math.sin(frame/60+l.p)*14;
-   x.shadowBlur=24;x.shadowColor='#ff9d2e';x.fillStyle=`rgba(255,176,76,${.35+l.s*.4})`;x.beginPath();x.ellipse(lx,l.y,7*l.s,10*l.s,0,0,TAU);x.fill()}
-  x.shadowBlur=0;
-  if(frame%28===1&&(shots<24||frame%84===1)){shots++;rockets.push({x:W*(.1+Math.random()*.8),y:H,end:H*(.08+Math.random()*.4)})}
-  rockets=rockets.filter(r=>{r.y-=9;dot(r.x,r.y,2.5,'#fff3cf');dot(r.x,r.y+12,1.5,'#e9bd6888');if(r.y>r.end)return true;burst(r.x,r.y);return false});
-  parts=parts.filter(q=>q.l>0);
-  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vx*=.98;q.vy=q.vy*.98+.035;q.l-=.013;dot(q.x,q.y,2.2,`hsla(${q.h},100%,70%,${q.l})`)}
-  const box=space.getBoundingClientRect(),k=Math.min(1.5,(W-24)/360),cy=box.top+box.height/2;
-  for(const d of dots){const gx=d.tx*k,gy=cy+d.ty*k;d.x+=(gx-d.x)*.045;d.y+=(gy-d.y)*.045;
-   dot(W/2+d.x,d.y,1.7*k+Math.sin(frame/9+d.p)*.6,Math.sin(frame/14+d.p)>.85?'#fff':'#ffd36b')}
+ const x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,TAU=Math.PI*2,k=Math.min(W,600)/75;
+ let R=[],P=[],f=0,n=0;
+ const add=(px,py,vx,vy,h,l,w=2.2)=>{if(P.length<1400)P.push({x:px,y:py,vx,vy,h,l,m:l,w})};
+ const burst=(bx,by)=>{const type=n++%4,h=[42,345,205,285,25][n%5];
+  for(let i=0;i<120;i++){const a=i/120*TAU;
+   if(type===3){const s=k/17;add(bx,by,16*Math.sin(a)**3*s,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s,345,90,2.8)}
+   else{const v=k*Math.sqrt(1-Math.random()**2)*(type===2?.7:1);add(bx,by,Math.cos(a)*v,Math.sin(a)*v,type===2?42:i%5?h:45,type===2?120:45+Math.random()*40)}}};
+ const line=(a,b,c,d,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
+ const draw=()=>{if(id!==run||!space.isConnected)return;f++;
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.lineCap='round';
+  if(f%(f<600?26:70)===1){const many=f<80||(f>400&&f<600)?3:1;for(let i=0;i<many;i++)R.push({x:W*(.12+Math.random()*.76),y:H,end:H*(.08+Math.random()*.34)})}
+  if(f%9===0)add(Math.random()*W,H,0,-1-Math.random(),40,200,3);
+  R=R.filter(r=>{const y=r.y-Math.max(5,(r.y-r.end)*.07);line(r.x,r.y,r.x,y,'#ffe2a0',2.5);r.y=y;if(y>r.end+8)return true;burst(r.x,y);return false});
+  P=P.filter(q=>{const ox=q.x,oy=q.y,lamp=q.m===200;if(!lamp){q.vx*=.95;q.vy=q.vy*.95+.06}q.x+=q.vx;q.y+=q.vy;const left=--q.l/q.m;
+   if(left>.3||Math.random()>.4)line(ox,oy,q.x+.1,q.y,`hsla(${q.h},100%,${left>.85?90:66}%,${Math.min(1,left*2)})`,q.w);return q.l>0});
   requestAnimationFrame(draw)};draw()}
 function ready(link){
  form.textContent='';
@@ -324,6 +317,8 @@ function ready(link){
 }
 const room=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/);
 if(room){
+ const begin=()=>{if(!track){track=new Audio('/promise-room/love.mp3');track.loop=true;track.volume=.6}if(track.paused&&!muted)track.play().catch(()=>{})};
+ begin();['click','touchend'].forEach(t=>addEventListener(t,e=>{if(!e.target.closest('.plain,.sound'))begin()},true));
  document.querySelector('main').style.visibility='hidden';
  fetch('/api/room?id='+room[1]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{const m=document.querySelector('main');m.textContent='';m.style.visibility='';
  el('div',{className:'door'},m);el('h1',{textContent:(d.to||'')+', this is for you'},m);el('p',{textContent:'Turn your sound on.'},m);
