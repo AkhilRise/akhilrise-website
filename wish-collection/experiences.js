@@ -2,7 +2,7 @@
 window.EXPERIENCES=[
 {slug:"best-friend",who:"The Best Friend",title:"Forever, No Matter What.",text:"For the one who has seen every version of you and stayed.",c:["#0d2b3e","#061019","#7fd6e0"],ready:true},
 {slug:"special-one",who:"The Special One",title:"You’re My Favourite Person.",text:"For the person your day feels incomplete without.",c:["#3d1024","#12050c","#ff9fb5"],ready:true},
-{slug:"parents",who:"For Mom & Dad",title:"My First Home.",text:"One wish for the two who gave you everything.",c:["#46230a","#150a04","#ffbe63"],ready:true},
+{slug:"parents",who:"The Parents",title:"My First Blessing, My Forever Strength.",text:"One wish for the two who gave you everything.",c:["#46230a","#150a04","#ffbe63"],ready:true},
 {slug:"family",who:"The Family",title:"My Forever Home.",text:"For the noise, the food, the fights and the warmth.",c:["#12332a","#06120f","#f3d58a"],ready:false},
 {slug:"crush",who:"The Crush",title:"A Wish I Never Said.",text:"For the words you typed, read twice and never sent.",c:["#32164a","#0e0616","#dcb4ff"],ready:true},
 {slug:"distant-friend",who:"The Distant Friend",title:"Miles Apart, Close at Heart.",text:"For the friend who is far away and still feels near.",c:["#14244f","#060a19","#9db8ff"],ready:true},
