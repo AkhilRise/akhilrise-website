@@ -9,4 +9,4 @@ window.EXPERIENCES=[
 {slug:"sibling",who:"The Sibling",title:"My First Partner in Crime.",text:"For the one who knows your secrets and uses them wisely. Mostly.",c:["#4a1c12","#160806","#ff9a70"],ready:false},
 {slug:"friend-group",who:"The Whole Friend Group",title:"Legends of 2027.",text:"One wish for the whole gang, inside jokes included.",c:["#26301a","#0b0e07","#d4ec7c"],ready:true},
 {slug:"everyone",who:"The Everyone Wish",title:"A Wish for You.",text:"For anyone who deserves a kind start to the year.",c:["#3b2c12","#100c05","#ffe0a0"],ready:true},
-{slug:"dad",who:"For Dad",title:"My Real Hero.",text:"For the one who carried more than he ever said.",c:["#10293a","#050d14","#8fd0ff"],ready:false}];
+{slug:"dad",who:"For Dad",title:"My Real Hero.",text:"For the one who carried more than he ever said.",c:["#10293a","#050d14","#8fd0ff"],ready:true}];
