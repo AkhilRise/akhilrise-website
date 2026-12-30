@@ -109,7 +109,8 @@ $("#replay").onclick=()=>{unlock();begin()};
 $("#share").onclick=ready;
 $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(text()+" "+link));
 $("#cp").onclick=async()=>{if(await copy())$("#info").textContent="Link copied ✔ "+link};
-$("#ig").onclick=()=>{copy().then(ok=>{if(ok)$("#info").textContent="Link copied ✔ Paste it in your friend’s chat"});window.open("https://www.instagram.com/direct/inbox/")};
+$("#ig").onclick=async()=>{if(navigator.share){try{await navigator.share({text:text(),url:link});return}catch(e){if(e.name==="AbortError")return}}
+if(await copy())$("#info").textContent="Link copied ✔ Open Instagram and paste it in your friend’s chat"};
 document.addEventListener("visibilitychange",()=>{if(!run)return;if(document.hidden)hush();else if($("#end").hidden)music.play().catch(()=>{})});
 })();
 </script></body></html>
