@@ -1,7 +1,7 @@
 // To launch an experience: build it in ./<slug>/index.html, then set ready: true.
 window.EXPERIENCES=[
 {slug:"best-friend",who:"The Best Friend",title:"Forever, No Matter What.",text:"For the one who has seen every version of you and stayed.",c:["#0d2b3e","#061019","#7fd6e0"],ready:true},
-{slug:"special-one",who:"The Special One",title:"You’re My Favourite Person.",text:"For the person your day feels incomplete without.",c:["#3d1024","#12050c","#ff9fb5"],ready:false},
+{slug:"special-one",who:"The Special One",title:"You’re My Favourite Person.",text:"For the person your day feels incomplete without.",c:["#3d1024","#12050c","#ff9fb5"],ready:true},
 {slug:"mom",who:"For Mom",title:"My First Blessing.",text:"For the one who wished good things for you before anyone else.",c:["#46230a","#150a04","#ffbe63"],ready:false},
 {slug:"family",who:"The Family",title:"My Forever Home.",text:"For the noise, the food, the fights and the warmth.",c:["#12332a","#06120f","#f3d58a"],ready:false},
 {slug:"crush",who:"The Crush",title:"A Wish I Never Said.",text:"For the words you typed, read twice and never sent.",c:["#32164a","#0e0616","#dcb4ff"],ready:false},
