@@ -14,36 +14,53 @@ header{text-align:center;padding:calc(54px + env(safe-area-inset-top)) 18px 40px
 h1{font:700 clamp(40px,11vw,96px)/1.1 Cinzel,serif;margin:16px 0;background:linear-gradient(100deg,#9c7429,#fff2c7 30%,#d7ae58 52%,#fff0bd 70%,#9c7429);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #d7ae5855);animation:shine 7s linear infinite}@keyframes shine{to{background-position:-250% 0}}
 .sub{font:italic 600 clamp(20px,5.4vw,28px)/1.4 "Cormorant Garamond",serif;color:#eadfc6}
 .ed{display:inline-block;margin-top:22px;padding:9px 20px;border-block:1px solid #d7ae5877;font-size:11px;letter-spacing:.34em;color:#d9bd7e}
-main{max-width:1080px;margin:auto;padding:0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:339px){main{grid-template-columns:1fr}}
+main{max-width:1080px;margin:auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,440px);justify-content:center;gap:34px}
+@media(min-width:640px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}}
 @media(min-width:960px){main{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;padding:0 30px}}
-.card{position:relative;display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;background:radial-gradient(circle at 50% 35%,#4a3715,#171006 55%,#0a0704);box-shadow:0 18px 40px #000d,0 0 22px #d7ae5822;opacity:0;transform:translateY(22px);transition:opacity .7s,transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.card{position:relative;display:block;aspect-ratio:3/4;border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;background:radial-gradient(circle at 50% 35%,#4a3715,#171006 55%,#0a0704);box-shadow:0 18px 40px #000d,0 0 22px #d7ae5822;opacity:0;transform:translateY(22px);transition:opacity .7s,transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
 .card.in{opacity:1;transform:none}
 .card img,.em{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.em{display:grid;place-items:center;padding-bottom:25%;font:500 clamp(56px,16vw,120px) Cinzel,serif;color:#d7ae5866}
-.card:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #d9bd7e99;background:linear-gradient(#05040366,#0000 24%,#0000 42%,#050403d9 72%,#050403);transition:border-color .4s,box-shadow .4s}
-.no,.txt{position:absolute;z-index:1}.no{top:12px;left:14px;font:500 15px Cinzel,serif;color:#ffe6ab;text-shadow:0 1px 6px #000}
-.txt{left:0;right:0;bottom:0;padding:12px 12px 15px;text-align:center}
-.who{display:block;font:700 9.5px/1.5 Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e4c47c}
-h2{font:700 clamp(18px,4.9vw,29px)/1.15 "Cormorant Garamond",serif;margin-top:5px;text-wrap:balance}
-.open{display:inline-block;margin-top:9px;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#ffe6ab;border:1px solid #d9bd7e88;border-radius:30px;padding:5px 11px;white-space:nowrap}
-a.card:active{transform:scale(.965);box-shadow:0 0 34px #e8c26d88}
-a.card:focus-visible{outline:3px solid #fff2c7;outline-offset:3px}
+.em{display:grid;place-items:center;padding-bottom:25%;font:500 clamp(84px,22vw,120px) Cinzel,serif;color:#d7ae5866}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #d9bd7e99;background:linear-gradient(#05040366,#0000 24%,#0000 45%,#050403d9 74%,#050403);transition:border-color .4s,box-shadow .4s}
+.no,.txt{position:absolute;z-index:1}.no{top:16px;left:18px;font:500 18px Cinzel,serif;color:#ffe6ab;text-shadow:0 1px 6px #000}
+.txt{left:0;right:0;bottom:0;padding:20px 18px 24px;text-align:center}
+.who{display:block;font:700 12px/1.5 Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e4c47c}
+h2{font:700 30px/1.15 "Cormorant Garamond",serif;margin-top:6px;text-wrap:balance}
+.open{display:inline-block;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#ffe6ab;border:1px solid #d9bd7e88;border-radius:30px;padding:7px 16px;white-space:nowrap}
+a.card:active{transform:scale(.975);box-shadow:0 0 34px #e8c26d88}
+a.card:focus-visible,button:focus-visible{outline:3px solid #fff2c7;outline-offset:3px}
 .off{filter:saturate(.55) brightness(.8)}
-@media(hover:hover){.open{opacity:0;transform:translateY(8px);transition:.35s}.off .open{opacity:1;transform:none}a.card:hover{transform:translateY(-10px);box-shadow:0 30px 60px #000e,0 0 46px #e8c26d66}a.card:hover img,a.card:hover .em{transform:scale(1.09)}a.card:hover:after{border-color:#ffe6ab;box-shadow:inset 0 0 22px #e8c26d55}a.card:hover .open,a.card:focus-visible .open{opacity:1;transform:none}}
-@media(min-width:960px){.who{font-size:12px}.open{font-size:11px}.txt{padding:20px 20px 24px}}
+.pv{display:block;width:100%;margin-top:12px;padding:14px;border-radius:30px;border:1px solid #d9bd7e99;background:#171006;color:#ffe6ab;font:700 13px Manrope,sans-serif;cursor:pointer}
+.pv:active{background:#3d2c0e}
+dialog{margin:auto;width:min(420px,94vw);height:min(820px,90vh);height:min(820px,90dvh);border:1px solid #d9bd7e99;border-radius:22px;background:#0a0704;color:#f7ecd4;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#000d}
+.bar{display:flex;gap:10px;padding:10px}
+.bar>*{flex:1;text-align:center;padding:12px;border-radius:30px;border:1px solid #d9bd7e99;font:700 13px Manrope,sans-serif;background:none;color:#ffe6ab;text-decoration:none;cursor:pointer}
+.bar a{background:linear-gradient(120deg,#fff2c4,#f0b53f);color:#211403}
+iframe{flex:1;width:100%;border:0;background:#050403}
+@media(hover:hover){a.card:hover{transform:translateY(-8px);box-shadow:0 30px 60px #000e,0 0 46px #e8c26d66}a.card:hover img{transform:scale(1.07)}a.card:hover:after{border-color:#ffe6ab;box-shadow:inset 0 0 22px #e8c26d55}}
 footer{text-align:center;padding:52px 20px calc(44px + env(safe-area-inset-bottom))}footer a{color:#d9bd7e}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="bg"></div><canvas id="c" aria-hidden="true"></canvas>
 <header><p class="brand">AKHILRISE PRESENTS</p><h1>THE GOLDEN ARCHIVE</h1><p class="sub">Twelve special connections.<br>Twelve unforgettable experiences.</p><p class="ed">2027 LIMITED COLLECTION</p></header>
 <main></main><noscript><p style="text-align:center">Please turn on JavaScript to see the collection.</p></noscript>
 <footer><a href="/">AkhilRise home</a></footer>
+<dialog aria-label="Experience preview"><div class="bar"><button type="button">Close</button><a>Create this</a></div></dialog>
 <script src="experiences.js"></script>
 <script>
 (()=>{
 const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"],m=document.querySelector("main"),art={"best-friend":"best-friend/a/infinity.webp","special-one":"special-one/so-heart.webp",parents:"parents/pa-home.webp",crush:"crush/cr-moon.webp","distant-friend":"distant-friend/df-bridge.webp","friend-group":"friend-group/lg-crown.webp",everyone:"everyone/ev-sunrise.webp"};
-m.innerHTML=EXPERIENCES.map((e,i)=>{const t=e.ready?"a":"div";return `<${t} class="card${e.ready?"":" off"}" ${e.ready?`href="${e.url||"./"+e.slug+"/"}"`:""}>${e.ready&&(e.img||art[e.slug])?`<img src="${e.img||art[e.slug]}" alt="" width="480" height="640" loading="${i<4?"eager":"lazy"}" decoding="async">`:`<span class="em" aria-hidden="true">${e.icon||R[i]}</span>`}<span class="no">${R[i]}</span><span class="txt"><span class="who">${e.who}</span><h2>${e.title}</h2><span class="open">${e.ready?"OPEN EXPERIENCE":"OPENING SOON"}</span></span></${t}>`}).join("");
-const cards=[...m.children];
+m.innerHTML=EXPERIENCES.map((e,i)=>{const t=e.ready?"a":"div",url=e.url||"./"+e.slug+"/";return `<div><${t} class="card${e.ready?"":" off"}" ${e.ready?`href="${url}"`:""}>${e.ready&&(e.img||art[e.slug])?`<img src="${e.img||art[e.slug]}" alt="" width="480" height="640" loading="${i<2?"eager":"lazy"}" decoding="async">`:`<span class="em" aria-hidden="true">${e.icon||R[i]}</span>`}<span class="no">${R[i]}</span><span class="txt"><span class="who">${e.who}</span><h2>${e.title}</h2><span class="open">${e.ready?"OPEN EXPERIENCE":"OPENING SOON"}</span></span></${t}>${e.ready?`<button type="button" class="pv" data-url="${url}">👁 Preview</button>`:""}</div>`}).join("");
+
+const d=document.querySelector("dialog"),go=d.querySelector("a");
+m.addEventListener("click",ev=>{const b=ev.target.closest(".pv");if(!b)return;
+if(!d.showModal){location.href=b.dataset.url;return}
+const f=document.createElement("iframe");f.title="Preview";f.src=b.dataset.url;go.href=b.dataset.url;d.append(f);d.showModal();document.body.style.overflow="hidden"});
+d.querySelector("button").onclick=()=>d.close();
+d.addEventListener("close",()=>{d.querySelector("iframe")?.remove();document.body.style.overflow=""});
+
+const cards=[...m.querySelectorAll(".card")];
 if(window.IntersectionObserver){const o=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}}),{rootMargin:"60px"});cards.forEach(c=>o.observe(c))}else cards.forEach(c=>c.classList.add("in"));
 const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
 const size=()=>{const d=Math.min(devicePixelRatio,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener("resize",size);
