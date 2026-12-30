@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miles apart, close at heart 🌍</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Miles apart, close at heart 🌍"><meta property="og:description" content="A golden bridge is waiting for you. Open with sound on.">
+<meta property="og:image" content="https://akhilrise.online/wish-collection/distant-friend/df-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,600;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#070a1f;color:#fbeadb;font-family:Manrope,system-ui,sans-serif;text-align:center}
+#st{position:relative;width:100%;height:100%;margin:auto;overflow:hidden}@media(min-aspect-ratio:3/5){#st{width:56.25vh}}
+.bg,canvas,#sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bg{object-fit:cover;opacity:0;transform-origin:50% 42%}
+#sweep{background:linear-gradient(110deg,#0000 38%,#ffe7b066 50%,#0000 62%);transform:translateX(-120%)}
+.t{position:absolute;left:9%;right:9%;font:italic 500 clamp(22px,6.4vw,31px)/1.4 'Playfair Display',serif;text-shadow:0 2px 8px #000,0 0 18px #000,0 0 40px #000;opacity:0;transform:translateY(16px);filter:blur(8px);transition:.8s;pointer-events:none}
+.t.on{opacity:1;transform:none;filter:none}
+.n{display:block;font:400 clamp(46px,15vw,78px)/1.25 'Alex Brush',cursive;font-style:normal;background:linear-gradient(100deg,#c9953f,#fff3c4 35%,#f0c25f 60%,#fff0bd);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #ffb24d99) drop-shadow(0 3px 6px #000);animation:shine 4s linear infinite;white-space:nowrap;padding:0 8px}@keyframes shine{to{background-position:-250% 0}}
+.cap{display:block;font:600 clamp(17px,5vw,23px)/1.6 'Playfair Display',serif;letter-spacing:.24em;color:#ffe2a6}
+.panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 26px calc(28px + env(safe-area-inset-bottom));z-index:3;max-height:100%;overflow:auto}
+#start,#ready{top:0;justify-content:center;background:#070a1fb8}
+h1{font:400 clamp(44px,13vw,58px)/1.2 'Alex Brush',cursive;color:#ffdf9e;text-shadow:0 0 22px #ff9d4d66}
+select,input,button{width:100%;max-width:320px;flex:none;border-radius:40px;padding:15px 20px;border:1px solid #e9c07a88;background:#111640dd;color:#fbeadb;font:600 15px Manrope,sans-serif}
+input{font-weight:400;font-size:16px;text-align:center}
+button.p{border:0;background:linear-gradient(120deg,#fff0c4,#e8b85c,#c8893a);color:#140f33;box-shadow:0 0 34px #e8b85c66}
+a{color:#ffdf9e;font-size:14px}#info{word-break:break-all;font-size:14px}
+#snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;padding:8px 13px;font-size:12px;z-index:4}
+</style></head><body><div id="st">
+<img class="bg" id="planets" src="df-planets.webp" alt=""><img class="bg" id="bridge" src="df-bridge.webp" alt=""><img class="bg" id="stars" src="df-stars.webp" alt="">
+<canvas id="c"></canvas><div id="sweep"></div>
+<p class="t" style="top:44%">Different cities...</p>
+<p class="t" style="top:44%">Different skies...</p>
+<p class="t" style="top:44%">One beautiful friendship.</p>
+<p class="t" style="top:70%">Distance changes locations.</p>
+<p class="t" style="top:70%">Never the connection.</p>
+<div class="t" style="top:36%;left:0;right:0"><span class="n" id="n1"></span></div>
+<p class="t" style="top:33%">Wherever life takes us,<br>you’re always a part<br>of my story.</p>
+<div class="t" style="top:20%;left:0;right:0"><span class="cap">HAPPY NEW YEAR</span><span class="n" style="font:600 clamp(80px,27vw,140px)/1.15 'Playfair Display',serif">2027</span><span class="n" id="n2"></span><span class="cap" id="by" style="font-size:13px"></span></div>
+<form class="panel" id="start"><h1 id="head">Miles Apart, Close at Heart</h1><p id="sub">For the friend who is far away and still feels near.</p>
+<input id="to" maxlength="24" placeholder="Friend’s name" autocomplete="off" required><input id="from" maxlength="24" placeholder="Your name " autocomplete="off">
+<button class="p" id="go">Build our bridge ✨</button><a href="../">Back to the collection</a></form>
+<div class="panel" id="ready" hidden><h1>Your bridge is ready ✨</h1><p id="info"></p><button class="p" id="ig">Send on Instagram</button><button class="p" id="wa">Send on WhatsApp</button><button id="cp">Copy link</button><button id="pv">Preview</button><a href="./">Make another</a></div>
+<div class="panel" id="end" hidden><button class="p" id="share">Share this wish</button><button id="save">Save as picture</button><button id="replay">Replay</button><a href="./">Make one for your friend</a></div>
+<button id="snd" hidden>🔊 Sound on</button></div>
+<script>
+(()=>{const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),clean=s=>(s||'').trim().slice(0,24);
+let to=clean(q.get('to')),from=clean(q.get('from'));const got=!!to;
+if(got){$('#to').hidden=$('#from').hidden=true;$('#to').required=false;$('#head').textContent=to;$('#sub').textContent=(from?from+' built':'Someone built')+' a bridge to you. Turn your sound on.';$('#go').textContent='Cross the bridge ✨'}
+const music=new Audio('df-music.mp3');music.preload='auto';music.volume=1;
+// each effect plays once, soft, at its own moment
+const FX={whoosh:[.8,3,6.8],sparkle:[.75,3.5,13.3],fireworks:[.85,5,20.6]},raw={},buf={};let AC,live=[],muted=false,master;
+for(const n in FX)raw[n]=fetch('df-'+n+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+const unlock=()=>{if(AC){AC.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();AC.resume();master=AC.createGain();master.connect(AC.destination);for(const n in FX)raw[n].then(d=>d&&AC.decodeAudioData(d,b=>buf[n]=b))};
+const play=n=>{if(!buf[n])return;const[v,len]=FX[n],s=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime;s.buffer=buf[n];g.gain.setValueAtTime(v,now);g.gain.setValueAtTime(v,now+len-.5);g.gain.linearRampToValueAtTime(0,now+len);s.connect(g);g.connect(master);s.start(now);s.stop(now+len);live.push(s)};
+const hush=()=>{music.pause();live.forEach(s=>{try{s.stop()}catch(e){}});live=[]};
+$('#snd').onclick=()=>{muted=!muted;music.muted=muted;if(master)master.gain.value=muted?0:1;$('#snd').textContent=muted?'🔇 Sound off':'🔊 Sound on'};
+
+const st=$('#st'),c=$('#c'),x=c.getContext('2d'),low=(navigator.deviceMemory||8)<=3;let W,H,fx=[],dots=[],t=0,last=0,run=false,cue={},boomAt=0;
+const size=()=>{const d=Math.min(devicePixelRatio,2);W=st.clientWidth;H=st.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+const R=Math.random,clamp=v=>Math.max(0,Math.min(1,v)),ramp=(a,b)=>clamp((t-a)/(b-a)),ease=v=>v*v*(3-2*v);
+const sky=Array.from({length:low?40:90},()=>[R(),R(),R()*1.5+.4,R()*7]);
+// gold stars leave both planets and gather into the name
+function constellation(){const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font=Math.min(W*.16,W*1.5/Math.max(to.length,6))+'px "Alex Brush",cursive';g.fillText(to,W/2,H*.42);const d=g.getImageData(0,0,W|0,H|0).data,p=[];for(let y=0;y<(H|0);y+=3)for(let i=0;i<(W|0);i+=3)if(d[(y*(W|0)+i)*4+3]>128)p.push([i,y]);
+dots=p.sort(()=>R()-.5).slice(0,low?220:520).map((q,i)=>({x:q[0],y:q[1],sx:W*(i%2?.88:.08),sy:H*(i%2?.83:.17),d:R()}))}
+const COL=['#ffd98a','#c9a7ff','#8fc4ff','#fff2cf','#ff9ee0'];
+function boom(cx,cy,spiral){const col=COL[R()*5|0],n=low?60:120;for(let i=0;i<n;i++){const a=spiral?(i%3)*2.094+i*.045:R()*6.283,v=spiral?.6+i/n*5:Math.sqrt(R())*5+.8;fx.push({x:cx,y:cy,dx:Math.cos(a)*v,dy:Math.sin(a)*v*(spiral?.6:1),l:1,c:i%7?col:'#fff'})}}
+const dot=(px,py,r,col,a)=>{x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+const T=[[.8,2.6],[3,4.7],[5.1,7],[8,10.4],[10.9,13],[15.5,18.3],[18.9,21.4],[22,999]],texts=[...document.querySelectorAll('.t')];
+function frame(now){const k=Math.min((now-last)/16.7||1,3);last=now;if(run)t+=k/60;
+const lay=(id,o,z,b,tx)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${tx||0}%,${Math.sin(now/1100)*4}px) scale(${z})`;e.style.filter=`brightness(${b})`};
+lay('#planets',run?ramp(0,1.5)*(1-ramp(13,14)):.6,1.02+ramp(0,13)*.12,.9);
+lay('#bridge',ramp(7,7.6)*(1-ramp(13,14))+ramp(18.3,19.5),1.16-ramp(7,13)*.1+ramp(19,32)*.06,.6+ramp(21.4,22)*.4-ramp(22,24)*.3);
+const w=ease(ramp(7,11.5))*125;$('#bridge').style.clipPath=t<12?`polygon(0 0,${w*2}% 0,0 ${w*1.6}%)`:'none';
+lay('#stars',ramp(13,14.2)*(1-ramp(18.3,19.5)),1.14-ramp(13,19)*.1,.75,0);
+x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+for(const[a,b,r,f]of sky)dot(a*W,b*H,r,'#fff',.25+.6*Math.abs(Math.sin(now/700+f)));
+if(run){texts.forEach((e,i)=>e.classList.toggle('on',t>=T[i][0]&&t<T[i][1]));
+for(const n in FX)if(!cue[n]&&t>=FX[n][2]){cue[n]=1;play(n)}
+if(t>13&&t<18.6){const out=1-ramp(17.9,18.6);for(const d of dots){const m=ease(clamp((t-13.2-d.d*.9)/1.6)),arc=Math.sin(m*3.14)*(d.d-.5)*120;dot(d.sx+(d.x-d.sx)*m+arc,d.sy+(d.y-d.sy)*m-arc,1.3,'#ffdc8c',out*(1-ramp(15.5,16.3)))}}
+$('#n1').parentNode.style.top=(H*.42-parseFloat($('#n1').style.fontSize)*.625)+'px';
+if(t>=19&&t<22){const g=ramp(19,20)*(1-ramp(21,22));for(const[a,b]of[[.1,.17],[.88,.83]]){const gr=x.createRadialGradient(a*W,b*H,0,a*W,b*H,W*.6);gr.addColorStop(0,'#ffd98a');gr.addColorStop(1,'#0000');x.globalAlpha=g*.6;x.fillStyle=gr;x.fillRect(0,0,W,H)}}
+if(t>=20.6&&t>=boomAt){boom(W*(.14+R()*.72),H*(.08+R()*(R()<.7?.2:.7)),R()<.4);if(!cue.big){cue.big=1;boom(W/2,H*.2,true);boom(W/2,H*.2,true)}boomAt=t+(t<26?.55:1.9)}
+if(t>=27&&!cue.end){cue.end=1;$('#end').hidden=false}}
+fx=fx.filter(p=>(p.l-=.011*k)>0);for(const p of fx){p.dx*=Math.pow(.97,k);p.dy=p.dy*Math.pow(.97,k)+.025*k;p.x+=p.dx*k;p.y+=p.dy*k;x.globalAlpha=p.l;x.strokeStyle=p.c;x.lineWidth=2*p.l+.5;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.dx*3,p.y-p.dy*3);x.stroke()}
+x.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function names(){const set=(id,v)=>{const e=$(id);e.textContent=v;e.style.fontSize=Math.min(W*.16,W*1.5/Math.max(v.length,6))+'px'};set('#n1',to);set('#n2',to);constellation();$('#by').textContent=from?'FROM '+from.toUpperCase():'FROM A FRIEND, MILES AWAY'}
+function reset(){t=0;cue={};fx=[];boomAt=0;texts.forEach(e=>e.classList.remove('on'));$('#start').hidden=$('#end').hidden=$('#ready').hidden=true;hush()}
+function begin(){unlock();size();reset();document.fonts.load('40px "Alex Brush"').then(names);run=true;$('#snd').hidden=false;music.currentTime=0;music.play().catch(()=>{})}
+let link='';
+async function ready(){reset();run=false;$('#ready').hidden=false;$('#info').textContent='Creating your short link…';const ids=['#ig','#wa','#cp','#pv'];ids.forEach(i=>$(i).disabled=true);
+const u=new URL(location.pathname,location.origin);u.searchParams.set('to',to);if(from)u.searchParams.set('from',from);link=u.href;
+try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u.href})});if(r.ok)link=(await r.json()).short}catch(e){}
+ids.forEach(i=>$(i).disabled=false);$('#info').textContent=link}
+const text=()=>to+', I built a bridge to you 🌍✨';
+const copy=()=>navigator.clipboard.writeText(link).then(()=>{$('#info').textContent='Link copied ✔ '+link},()=>prompt('Copy this link',link));
+$('#start').onsubmit=e=>{e.preventDefault();if(!got){to=clean($('#to').value);if(!to)return;from=clean($('#from').value);ready()}else begin()};
+$('#pv').onclick=$('#replay').onclick=begin;$('#share').onclick=ready;$('#cp').onclick=copy;
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()+' '+link));
+$('#ig').onclick=async()=>{if(navigator.share){try{await navigator.share({text:text(),url:link});return}catch(e){if(e.name==='AbortError')return}}copy()};
+document.addEventListener('visibilitychange',()=>{if(!run)return;if(document.hidden)hush();else if(t<45)music.play().catch(()=>{})});
+$('#save').onclick=()=>{const o=document.createElement('canvas');o.width=1080;o.height=1920;const g=o.getContext('2d');g.drawImage($('#bridge'),0,0,1080,1920);g.fillStyle='#070a1f55';g.fillRect(0,0,1080,1920);g.textAlign='center';g.fillStyle='#ffe2a6';g.font='600 56px "Playfair Display",serif';g.fillText('HAPPY NEW YEAR',540,820);g.font='600 280px "Playfair Display",serif';g.fillText('2027',540,1090);g.font='120px "Alex Brush",cursive';g.fillText(to,540,1260,920);g.font='600 38px Manrope,sans-serif';g.fillText($('#by').textContent,540,1350,920);
+const a=document.createElement('a');a.href=o.toDataURL('image/jpeg',.92);a.download='my-2027-bridge.jpg';document.body.append(a);a.click();a.remove()};
+})();
+</script></body></html>
