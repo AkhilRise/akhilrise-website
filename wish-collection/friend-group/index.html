@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Legends of 2027 👑</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Legends of 2027 👑"><meta property="og:description" content="Your squad has a New Year surprise. Open with sound on.">
+<meta property="og:image" content="https://akhilrise.online/wish-collection/friend-group/lg-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#03050c;color:#fbeadb;font-family:Manrope,system-ui,sans-serif;text-align:center}
+#st{position:relative;width:100%;height:100%;margin:auto;overflow:hidden}@media(min-aspect-ratio:3/5){#st{width:56.25vh}}
+.bg,canvas,#sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bg{object-fit:cover;opacity:0;transform-origin:50% 42%}
+#sweep{background:linear-gradient(110deg,#0000 38%,#ffe7b066 50%,#0000 62%);transform:translateX(-120%)}
+.t{position:absolute;left:9%;right:9%;font:italic 600 clamp(27px,8vw,38px)/1.35 'Cormorant Garamond',serif;text-shadow:0 2px 8px #000,0 0 18px #000,0 0 40px #000;opacity:0;transform:translateY(16px);filter:blur(8px);transition:.8s;pointer-events:none}
+.t.on{opacity:1;transform:none;filter:none}
+.n{display:block;font:400 clamp(46px,15vw,78px)/1.25 'Great Vibes',cursive;font-style:normal;background:linear-gradient(100deg,#c9953f,#fff3c4 35%,#f0c25f 60%,#fff0bd);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #ffb24d99) drop-shadow(0 3px 6px #000);animation:shine 4s linear infinite;white-space:nowrap;padding:0 8px}@keyframes shine{to{background-position:-250% 0}}
+.cap{display:block;font:600 clamp(17px,5vw,23px)/1.6 'Cormorant Garamond',serif;letter-spacing:.24em;color:#ffe2a6}
+.panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 26px calc(28px + env(safe-area-inset-bottom));z-index:3;max-height:100%;overflow:auto}
+#start,#ready{top:0;justify-content:center;background:#03050cb8}
+h1{font:400 clamp(44px,13vw,58px)/1.2 'Great Vibes',cursive;color:#ffdf9e;text-shadow:0 0 22px #ff9d4d66}
+select,input,button{width:100%;max-width:320px;flex:none;border-radius:40px;padding:15px 20px;border:1px solid #e9c07a88;background:#111640dd;color:#fbeadb;font:600 15px Manrope,sans-serif}
+input{font-weight:400;font-size:16px;text-align:center}
+button.p{border:0;background:linear-gradient(120deg,#fff0c4,#e8b85c,#c8893a);color:#140f33;box-shadow:0 0 34px #e8b85c66}
+a{color:#ffdf9e;font-size:14px}#info{word-break:break-all;font-size:14px}
+#snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;padding:8px 13px;font-size:12px;z-index:4}
+.gold{display:block;font:400 58px/1.35 'Great Vibes',cursive;background:linear-gradient(100deg,#b8821f,#fff6c9 30%,#e9b23c 55%,#fff0b0 75%,#b8821f);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 2px #000) drop-shadow(0 0 16px #ffb830aa);animation:shine 3s linear infinite;padding:0 6px}
+.big{font:700 clamp(42px,12.5vw,66px)/1.2 'Cormorant Garamond',serif}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px}.crew b{font:800 14px Manrope,sans-serif;padding:7px 13px;border-radius:30px;background:#061233e6;border:1px solid #4aa3ff;box-shadow:0 0 12px #2f7dff88;color:#fff;opacity:0;transform:scale(.3);transition:.45s cubic-bezier(.3,1.7,.5,1)}.crew b.in{opacity:1;transform:none}
+textarea{width:100%;max-width:320px;flex:none;height:92px;resize:none;border-radius:22px;padding:14px 18px;border:1px solid #e9c07a88;background:#111640dd;color:#fbeadb;font:400 16px Manrope,sans-serif;text-align:center}
+#end{gap:8px}#end button{padding:11px 20px}
+.t{text-shadow:0 2px 6px #000,0 0 18px #000,0 0 36px #000}
+.crew b{font:400 25px/1.1 'Great Vibes',cursive;padding:6px 15px 8px;color:#ffe9ad;border-color:#e9c07a;box-shadow:0 0 14px #ffb83066}
+#spot{top:40%;left:0;right:0;padding:12px 4% 30px;background:radial-gradient(closest-side,#03050ce6,#03050c00)}#sn{font-size:64px;white-space:nowrap}
+#rows{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px;flex:none}#rows input{max-width:none}#add{background:none;border-style:dashed}
+</style></head><body><div id="st">
+<img class="bg" id="squad" src="lg-squad.webp" alt=""><img class="bg" id="crown" src="lg-crown.webp" alt=""><img class="bg" id="city" src="lg-city.webp" alt="">
+<canvas id="c"></canvas><div id="sweep"></div>
+<div class="t" style="top:62%">Some memories are<br>unforgettable...</div>
+<div class="t" style="top:62%">Some people make<br>them legendary.</div>
+<div class="t" style="top:12%">Different personalities.</div>
+<div class="t" style="top:12%">One crazy squad.</div>
+<div class="t" style="top:43%;left:4%;right:4%"><span class="gold" id="n1"></span></div>
+<div class="t" style="top:60%">And the legends are...</div>
+<div class="t" id="spot"><span class="gold" id="sn"></span><span id="sl"></span></div>
+<div class="t" style="top:10%">Thank you for being<br>the best ones ever.</div>
+<div class="t" style="top:22%"><span class="gold big">2027 IS<br>OUR YEAR!</span></div>
+<div class="t" style="top:7%;left:4%;right:4%">Happy New Year 2027<span class="gold" id="n2" style="margin-top:12px"></span><div class="crew" id="c2"></div><span style="display:block;font-size:22px;margin-top:12px">Legends never celebrate alone.</span><span class="cap" id="by" style="font-size:12px;margin-top:10px"></span></div>
+<form class="panel" id="start"><h1 id="head">Legends of 2027</h1><p id="sub">One wish for your whole squad.</p>
+<input id="to" maxlength="24" placeholder="Squad name" autocomplete="off" required><div id="rows"><input class="f" maxlength="16" placeholder="Friend 1 name"><input class="f" maxlength="16" placeholder="Friend 2 name"><input class="f" maxlength="16" placeholder="Friend 3 name"><button type="button" id="add">+ Add another friend</button></div><input id="from" maxlength="24" placeholder="Your name " autocomplete="off">
+<button class="p" id="go">Create our squad wish 👑</button><a href="../">Back to the collection</a></form>
+<div class="panel" id="ready" hidden><h1>Your squad wish is ready 👑</h1><p id="info"></p><button class="p" id="ig">Send on Instagram</button><button class="p" id="wa">Send on WhatsApp</button><button id="cp">Copy link</button><button id="pv">Preview</button><a href="./">Make another</a></div>
+<div class="panel" id="end" hidden><button class="p" id="share">Share this wish</button><button id="save">Save as picture</button><button id="replay">Replay</button><a href="./">Make one for your squad</a></div>
+<button id="snd" hidden>🔊 Sound on</button></div>
+<script>
+(()=>{const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),clean=s=>(s||'').trim().slice(0,24);
+let to=clean(q.get('to')),from=clean(q.get('from'));const got=!!to;
+const crew=v=>(v||'').split(/[,\n]/).map(n=>n.trim().slice(0,16)).filter(Boolean).slice(0,12);let mates=crew(q.get('m'));
+if(got){$('#rows').hidden=$('#to').hidden=$('#from').hidden=true;$('#to').required=false;$('#head').textContent=to;$('#sub').textContent=(from?from+' made':'Someone made')+' a New Year surprise for the squad. Turn your sound on.';$('#go').textContent='Open our surprise 👑'}
+const music=new Audio('lg-song.mp3');music.preload='auto';music.volume=1;
+// each effect plays once, soft, at its own moment
+const FX={impact:[.85,2,11.4],confetti:[.8,2.6,999],fireworks:[.85,5.5,999]},raw={},buf={};let AC,live=[],muted=false,master;
+for(const n in FX)raw[n]=fetch('lg-'+n+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+const unlock=()=>{if(AC){AC.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();AC.resume();master=AC.createGain();master.connect(AC.destination);for(const n in FX)raw[n].then(d=>d&&AC.decodeAudioData(d,b=>buf[n]=b))};
+const play=n=>{if(!buf[n])return;const[v,len]=FX[n],s=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime;s.buffer=buf[n];g.gain.setValueAtTime(v,now);g.gain.setValueAtTime(v,now+len-.5);g.gain.linearRampToValueAtTime(0,now+len);s.connect(g);g.connect(master);s.start(now);s.stop(now+len);live.push(s)};
+const hush=()=>{music.pause();live.forEach(s=>{try{s.stop()}catch(e){}});live=[]};
+$('#snd').onclick=()=>{muted=!muted;music.muted=muted;if(master)master.gain.value=muted?0:1;$('#snd').textContent=muted?'🔇 Sound off':'🔊 Sound on'};
+
+const st=$('#st'),c=$('#c'),x=c.getContext('2d'),low=(navigator.deviceMemory||8)<=3;let W,H,fx=[],dots=[],t=0,last=0,run=false,cue={},boomAt=0;
+const size=()=>{const d=Math.min(devicePixelRatio,2);W=st.clientWidth;H=st.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+const R=Math.random,clamp=v=>Math.max(0,Math.min(1,v)),ramp=(a,b)=>clamp((t-a)/(b-a)),ease=v=>v*v*(3-2*v);
+const COL=['#ffd45e','#3ea0ff','#fff2cf','#ff9f2e','#8fd0ff'];let paper=[];
+function boom(cx,cy){const col=COL[R()*5|0],n=low?55:110;for(let i=0;i<n;i++){const a=R()*6.283,v=Math.sqrt(R())*6+.8;fx.push({x:cx,y:cy,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1,c:i%6?col:'#fff'})}}
+function confetti(){for(let i=0;i<(low?60:140);i++){const left=i%2;paper.push({x:left?-10:W+10,y:H*(.55+R()*.35),dx:(left?1:-1)*(2+R()*7),dy:-(5+R()*11),a:R()*7,c:COL[i%4],s:5+R()*7})}}
+let T=[],S=17,d=2,E=0,cur=-1;const texts=[...document.querySelectorAll('.t')];
+const LINES=['the heart of the squad','the reason we laugh so hard','the one who always shows up','our calm in every chaos','the maker of best memories','the one with the big heart','our non-stop energy','the keeper of our secrets','the one we can count on','our favourite storyteller','the spark of every plan','the one who makes it home'];
+function plan(){const n=mates.length;d=n<=6?2.3:1.7;E=S+n*d;cur=-1;T=[[.6,3],[3.3,6],[6.5,8.7],[9,11.2],[12,15],[15.2,16.8],[S,E],[E+.4,E+3.8],[E+4.3,E+7.6],[E+8,999]];FX.confetti[2]=E+4.1;FX.fireworks[2]=E+7.8}
+function frame(now){const k=Math.min((now-last)/16.7||1,3);last=now;if(run)t+=k/60;
+const shake=t>11.5&&t<12.3?(R()-.5)*14*(12.3-t):0;
+const lay=(id,o,z,b,y,org)=>{const e=$(id);e.style.opacity=o;e.style.transformOrigin=org||'50% 40%';e.style.transform=`translate(${shake}px,${y||0}%) scale(${z})`;e.style.filter=`brightness(${b})`};
+const pull=ease(ramp(5.2,7)),thanks=ramp(E,E+.6)*(1-ramp(E+3.8,E+4.3));
+lay('#squad',run?Math.max(1-ramp(11.3,11.5),thanks):.55,thanks>0?1.04+ramp(E,E+4)*.12:(2.1-pull*1.1)+ramp(0,5)*.12+ramp(7,11.4)*.08,.95,0,'62% 30%');
+lay('#crown',ramp(11.4,11.6)*(1-ramp(E,E+.6)),1.2-ease(ramp(11.4,13))*.2+ramp(13,E)*.12,1+(1-ramp(11.5,12.6))*1.4-ramp(15,16)*.35,0,'50% 20%');
+lay('#city',ramp(E+3.8,E+4.3),1.05+ramp(E+4,E+18)*.14,1+(1-ramp(E+4,E+5))*.8-ramp(E+7.6,E+8.4)*.5,0,'60% 70%');
+x.clearRect(0,0,W,H);
+if(run){texts.forEach((e,i)=>e.classList.toggle('on',t>=T[i][0]&&t<T[i][1]));
+for(const n in FX)if(!cue[n]&&t>=FX[n][2]){cue[n]=1;play(n)}
+if(!cue.hit&&t>=11.5){cue.hit=1;boom(W/2,H*.23)}
+if(t>=S&&t<E){const i=Math.floor((t-S)/d);if(i!==cur){cur=i;const e=$('#sn');e.textContent=mates[i];e.style.fontSize=Math.min(W*.2,W*1.7/Math.max(mates[i].length,6))+'px';$('#sl').textContent=LINES[i%12];$('#spot').animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:550});boom(W*(i%2?.8:.2),H*.3);boom(W*(i%2?.2:.8),H*.7)}}
+[...$('#c2').children].forEach((e,i)=>e.classList.toggle('in',t>E+8.4+i*.12));
+if(!cue.pop&&t>=E+4.2){cue.pop=1;confetti()}if(!cue.pop2&&t>=E+7.9){cue.pop2=1;confetti()}
+if(t>=E+4.3&&t>=boomAt){boom(W*(.12+R()*.76),H*(.07+R()*.4));if(t>E+7.8&&t<E+13)boom(W*(.12+R()*.76),H*(.07+R()*.45));boomAt=t+(t<E+13?.6:1.9)}
+if(t>=E+12.8&&!cue.end){cue.end=1;$('#end').hidden=false}}
+x.globalCompositeOperation='lighter';
+fx=fx.filter(p=>(p.l-=.012*k)>0);for(const p of fx){p.dx*=Math.pow(.96,k);p.dy=p.dy*Math.pow(.96,k)+.045*k;p.x+=p.dx*k;p.y+=p.dy*k;x.globalAlpha=p.l;x.strokeStyle=p.c;x.lineWidth=2*p.l+.6;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.dx*3.5,p.y-p.dy*3.5);x.stroke()}
+x.globalCompositeOperation='source-over';x.globalAlpha=1;
+paper=paper.filter(p=>p.y<H+20);for(const p of paper){p.dx*=Math.pow(.98,k);p.dy=Math.min(p.dy+.2*k,2.2);p.x+=(p.dx+Math.sin(p.a))*k;p.y+=p.dy*k;p.a+=.15*k;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s*.6*Math.abs(Math.cos(p.a*1.7))+1);x.restore()}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function names(){for(const id of['#n1','#n2']){const e=$(id);e.textContent=to;e.style.fontSize=Math.min(W*(id=='#n1'?.13:.09),W*1.25/Math.max(to.length,6))+'px'}
+for(const id of['#c2'])$(id).replaceChildren(...mates.map(n=>{const b=document.createElement('b');b.textContent=n;return b}));
+$('#by').textContent=from?'FROM '+from.toUpperCase():''}
+function reset(){plan();t=0;cue={};fx=[];paper=[];boomAt=0;texts.forEach(e=>e.classList.remove('on'));$('#start').hidden=$('#end').hidden=$('#ready').hidden=true;hush()}
+function begin(){unlock();size();names();reset();run=true;$('#snd').hidden=false;music.currentTime=0;tune()}
+const tune=()=>music.play().catch(()=>{$('#snd').textContent='▶ Tap for music'});
+document.addEventListener('click',()=>{if(run&&music.paused&&!muted){music.play().then(()=>$('#snd').textContent='🔊 Sound on').catch(()=>{})}});
+$('#add').onclick=()=>{const n=document.querySelectorAll('.f').length;if(n>=12)return;const e=document.createElement('input');e.className='f';e.maxLength=16;e.placeholder='Friend '+(n+1)+' name';$('#add').before(e);e.focus()};
+let link='';
+async function ready(){reset();run=false;$('#ready').hidden=false;$('#info').textContent='Creating your short link…';const ids=['#ig','#wa','#cp','#pv'];ids.forEach(i=>$(i).disabled=true);
+const u=new URL(location.pathname,location.origin);u.searchParams.set('to',to);if(from)u.searchParams.set('from',from);u.searchParams.set('m',mates.join(','));link=u.href;
+try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u.href})});if(r.ok)link=(await r.json()).short}catch(e){}
+ids.forEach(i=>$(i).disabled=false);$('#info').textContent=link}
+const text=()=>to+', we’ve got a New Year surprise 👑';
+const copy=()=>navigator.clipboard.writeText(link).then(()=>{$('#info').textContent='Link copied ✔ '+link},()=>prompt('Copy this link',link));
+$('#start').onsubmit=e=>{e.preventDefault();if(!got){to=clean($('#to').value);mates=crew([...document.querySelectorAll('.f')].map(e=>e.value).join(','));if(!to||!mates.length){$('#sub').textContent='Add your squad name and at least one friend.';return}from=clean($('#from').value);ready()}else begin()};
+$('#pv').onclick=$('#replay').onclick=begin;$('#share').onclick=ready;$('#cp').onclick=copy;
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()+' '+link));
+$('#ig').onclick=async()=>{if(navigator.share){try{await navigator.share({text:text(),url:link});return}catch(e){if(e.name==='AbortError')return}}copy()};
+document.addEventListener('visibilitychange',()=>{if(!run)return;if(document.hidden)hush();else if(t<70)music.play().catch(()=>{})});
+$('#save').onclick=()=>{const o=document.createElement('canvas');o.width=1080;o.height=1920;const g=o.getContext('2d');g.drawImage($('#city'),0,0,1080,1920);g.fillStyle='#03050c99';g.fillRect(0,0,1080,1920);g.textAlign='center';g.fillStyle='#ffd45e';g.font='170px "Cormorant Garamond",serif';g.fillText('2027 IS',540,420);g.fillText('OUR YEAR!',540,610);g.font='800 100px "Great Vibes",cursive';g.fillText(to,540,820,960);g.fillStyle='#fff';g.font='800 46px Manrope,sans-serif';mates.forEach((n,i)=>g.fillText(n,i%2?790:290,940+(i>>1)*80,440));
+const a=document.createElement('a');a.href=o.toDataURL('image/jpeg',.92);a.download='legends-2027.jpg';document.body.append(a);a.click();a.remove()};
+})();
+</script></body></html>
