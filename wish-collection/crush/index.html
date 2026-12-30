@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A wish I never said 💌</title>
+<meta property="og:type" content="website"><meta property="og:title" content="A wish I never said 💌"><meta property="og:description" content="There is an envelope waiting for you. Open with sound on.">
+<meta property="og:image" content="https://akhilrise.online/wish-collection/crush/cr-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Great+Vibes&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#12030a;color:#fbeadb;font-family:Manrope,system-ui,sans-serif;text-align:center}
+#st{position:relative;width:100%;height:100%;margin:auto;overflow:hidden}@media(min-aspect-ratio:3/5){#st{width:56.25vh}}
+.bg,canvas,#sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bg{object-fit:cover;opacity:0;transform-origin:50% 42%}
+#sweep{background:linear-gradient(110deg,#0000 38%,#ffe7b066 50%,#0000 62%);transform:translateX(-120%)}
+.t{position:absolute;left:9%;right:9%;font:italic 500 clamp(24px,7vw,33px)/1.4 'Cormorant Garamond',serif;text-shadow:0 2px 12px #000,0 0 26px #000;opacity:0;transform:translateY(16px);filter:blur(8px);transition:.8s;pointer-events:none}
+.t.on{opacity:1;transform:none;filter:none}
+.n{display:block;font:400 clamp(46px,15vw,78px)/1.25 'Great Vibes',cursive;font-style:normal;background:linear-gradient(100deg,#c9953f,#fff3c4 35%,#f0c25f 60%,#fff0bd);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #ffb24d99) drop-shadow(0 3px 6px #000);animation:shine 4s linear infinite;white-space:nowrap;padding:0 8px}@keyframes shine{to{background-position:-250% 0}}
+.cap{display:block;font:600 clamp(17px,5vw,23px)/1.6 'Cormorant Garamond',serif;letter-spacing:.24em;color:#ffe2a6}
+.panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 26px calc(28px + env(safe-area-inset-bottom));z-index:3;max-height:100%;overflow:auto}
+#start,#ready{top:0;justify-content:center;background:#12030ab8}
+h1{font:400 clamp(44px,13vw,58px)/1.2 'Great Vibes',cursive;color:#ffdf9e;text-shadow:0 0 22px #ff9d4d66}
+select,input,button{width:100%;max-width:320px;flex:none;border-radius:40px;padding:15px 20px;border:1px solid #e9c07a88;background:#24060fdd;color:#fbeadb;font:600 15px Manrope,sans-serif}
+input{font-weight:400;font-size:16px;text-align:center}
+button.p{border:0;background:linear-gradient(120deg,#fff0c4,#e8b85c,#c8893a);color:#2a0710;box-shadow:0 0 34px #e8b85c66}
+a{color:#ffdf9e;font-size:14px}#info{word-break:break-all;font-size:14px}
+#snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;padding:8px 13px;font-size:12px;z-index:4}
+</style></head><body><div id="st">
+<img class="bg" id="closed" src="cr-closed.webp" alt=""><img class="bg" id="open" src="cr-open.webp" alt=""><img class="bg" id="moon" src="cr-moon.webp" alt="">
+<canvas id="c"></canvas><div id="sweep"></div>
+<p class="t" style="top:16%">Some feelings...</p>
+<p class="t" style="top:16%">Are never spoken.</p>
+<p class="t" style="top:72%">Some people...</p>
+<p class="t" style="top:72%">Are never forgotten.</p>
+<div class="t" style="top:7%;left:0;right:0"><span class="n" id="n1"></span></div>
+<p class="t" style="top:73%">you made my 2026<br>a little more special.</p>
+<p class="t" style="top:46%">Maybe 2027 will bring<br>beautiful surprises.</p>
+<div class="t" style="top:36%;left:0;right:0"><span class="cap">HAPPY NEW YEAR</span><span class="n" style="font-size:clamp(84px,28vw,150px);font-family:'Cormorant Garamond',serif;font-weight:600">2027</span><span class="n" id="n2"></span><span class="cap" id="by" style="font-size:14px"></span></div>
+<div class="panel" id="ask" hidden style="top:0;justify-content:center;background:#12030a99"><span class="cap">ONE LITTLE QUESTION</span><h1 id="qn"></h1><h1 id="qt" style="font:italic 600 clamp(28px,8vw,36px)/1.45 'Cormorant Garamond',serif;color:#fff1d6"></h1><button class="p" id="yes">Yes, I’d like that 🌷</button><button id="friend">Let’s stay good friends 🤝</button><p style="font-size:12px;opacity:.75">No pressure. Either answer is okay.</p></div>
+<div class="panel" id="done" hidden><h1 id="dh"></h1><p id="dp"></p><button class="p" id="reply">Send my answer 💌</button><button id="save2">Save as picture</button><button id="again">Watch again</button></div>
+<form class="panel" id="start"><h1 id="head">A Wish I Never Said</h1><p id="sub">A little envelope for someone on your mind.</p>
+<input id="to" maxlength="24" placeholder="Their name" autocomplete="off" required><input id="from" maxlength="24" placeholder="Your name (or stay a mystery)" autocomplete="off">
+<select id="k" aria-label="Question at the end"><option value="1">Ask: make memories together?</option><option value="2">Ask: coffee sometime?</option><option value="3">Ask: can I know you more?</option><option value="0">No question, only the wish</option></select>
+<button class="p" id="go">Seal my envelope 💌</button><a href="../">Back to the collection</a></form>
+<div class="panel" id="ready" hidden><h1>Sealed 💌</h1><p id="info"></p><button class="p" id="ig">Send on Instagram</button><button class="p" id="wa">Send on WhatsApp</button><button id="cp">Copy link</button><button id="pv">Preview</button><a href="./">Make another</a></div>
+<div class="panel" id="end" hidden><button class="p" id="share">Share this wish</button><button id="save">Save as picture</button><button id="replay">Replay</button><a href="./">Make your own envelope</a></div>
+<button id="snd" hidden>🔊 Sound on</button></div>
+<script>
+(()=>{const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),clean=s=>(s||'').trim().slice(0,24);
+let to=clean(q.get('to')),from=clean(q.get('from'));const got=!!to;
+if(got){$('#to').hidden=$('#from').hidden=true;$('#to').required=false;$('#head').textContent=to;$('#k').hidden=true;$('#sub').textContent=(from?from+' made':'Someone made')+' you an envelope. Turn your sound on.';$('#go').textContent='Open the envelope 💌'}
+const music=new Audio('cr-music.mp3');music.preload='auto';music.volume=.75;
+// each effect plays once, soft, at its own moment
+const FX={envelope:[.3,2.6,12.4],sparkle:[.18,2.8,14.1],fireworks:[.17,3,23.9]},raw={},buf={};let AC,live=[],muted=false,master;
+for(const n in FX)raw[n]=fetch('cr-'+n+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+const unlock=()=>{if(AC){AC.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();AC.resume();master=AC.createGain();master.connect(AC.destination);for(const n in FX)raw[n].then(d=>d&&AC.decodeAudioData(d,b=>buf[n]=b))};
+const play=n=>{if(!buf[n])return;const[v,len]=FX[n],s=AC.createBufferSource(),g=AC.createGain(),now=AC.currentTime;s.buffer=buf[n];g.gain.setValueAtTime(v,now);g.gain.setValueAtTime(v,now+len-.5);g.gain.linearRampToValueAtTime(0,now+len);s.connect(g);g.connect(master);s.start(now);s.stop(now+len);live.push(s)};
+const hush=()=>{music.pause();live.forEach(s=>{try{s.stop()}catch(e){}});live=[]};
+$('#snd').onclick=()=>{muted=!muted;music.muted=muted;if(master)master.gain.value=muted?0:1;$('#snd').textContent=muted?'🔇 Sound off':'🔊 Sound on'};
+
+const st=$('#st'),c=$('#c'),x=c.getContext('2d'),low=(navigator.deviceMemory||8)<=3;let W,H,petals=[],fx=[],t=0,last=0,run=false,cue={},boomAt=0,swept=false;
+const size=()=>{const d=Math.min(devicePixelRatio,2);W=st.clientWidth;H=st.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+const petal=(y)=>({x:Math.random()*W,y,s:6+Math.random()**2*22,a:Math.random()*7,f:Math.random()*7,v:.5+Math.random()*1.3,dx:Math.random()-.5});
+for(let i=0;i<(low?14:30);i++)petals.push(petal(Math.random()*H));
+function drawPetal(p){x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(1,.35+.65*Math.abs(Math.cos(p.f)));const s=p.s,g=x.createLinearGradient(-s,-s,s,s);g.addColorStop(0,'#ff4d63');g.addColorStop(.5,'#c4102f');g.addColorStop(1,'#560514');x.fillStyle=g;x.globalAlpha=s>22?.6:.92;x.beginPath();x.moveTo(-s*.15,s);x.bezierCurveTo(-s*1.1,s*.35,-s*.85,-s*.75,s*.05,-s*.8);x.bezierCurveTo(s*.95,-s*.7,s*.8,s*.55,-s*.15,s);x.fill();x.restore()}
+const heartPt=(a,k)=>[16*Math.sin(a)**3*k,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*k];
+function boom(cx,cy,shape){const col=['#ffd98a','#ff8fa3','#fff2cf','#d3224a'][Math.random()*4|0],n=low?50:100;for(let i=0;i<n;i++){const a=i/n*6.283;let dx,dy;if(shape){[dx,dy]=heartPt(a,.26)}else{const v=Math.sqrt(Math.random())*5+.8,z=Math.random()*6.283;dx=Math.cos(z)*v;dy=Math.sin(z)*v}fx.push({x:cx,y:cy,dx,dy,l:1,c:col})}}
+const clamp=v=>Math.max(0,Math.min(1,v)),ramp=(a,b)=>clamp((t-a)/(b-a));
+// one line at a time: each leaves before the next arrives
+const T=[[1,3.2],[4,6],[7,9],[9.9,12],[14,18.4],[15.2,18.4],[19.6,23],[24.2,999]],texts=[...document.querySelectorAll('.t')];
+function frame(now){const k=Math.min((now-last)/16.7||1,3);last=now;if(run)t+=k/60;
+const idle=!run?.55:0;
+const lay=(id,o,z,b)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translateY(${Math.sin(now/900)*5}px) scale(${z})`;e.style.filter=`brightness(${b})`};
+lay('#closed',Math.max(run?0:.55,ramp(0,2)*(1-ramp(12.4,13))),1+ramp(0,13)*.14,.75+ramp(6,12)*.45);
+lay('#open',ramp(12.7,13.3)*(1-ramp(18.6,19.8)),1.18-ramp(12.7,18)*.14,1+(1-ramp(13,14.5))*1.2);
+lay('#moon',ramp(18.8,20.2),1+ramp(19,34)*.1,1-ramp(23,24.5)*.2);
+if(!cue.fl&&run&&t>=12.6){cue.fl=1;$('#sweep').animate([{transform:'none',background:'radial-gradient(circle at 50% 46%,#fff6dd,#ffd27a99 35%,#0000 70%)',opacity:0},{transform:'none',background:'radial-gradient(circle at 50% 46%,#fff6dd,#ffd27a99 35%,#0000 70%)',opacity:1,offset:.3},{transform:'none',background:'radial-gradient(circle at 50% 46%,#fff6dd,#ffd27a99 35%,#0000 70%)',opacity:0}],{duration:1500});boom(W/2,H*.46)}
+x.clearRect(0,0,W,H);x.globalCompositeOperation='source-over';
+const storm=ramp(18,19)*(1-ramp(21,22.5))*.7;if(run&&Math.random()<storm*(low?.3:.9))petals.push(petal(-30));
+petals=petals.filter(p=>{p.y+=p.v*(1+storm*5)*k;p.x+=(p.dx+Math.sin(p.f)*.7)*k;p.a+=.012*k;p.f+=.03*k;drawPetal(p);if(p.y>H+40){if(petals.length>(low?14:30))return false;Object.assign(p,petal(-30))}return true});
+x.globalCompositeOperation='lighter';
+if(run){texts.forEach((e,i)=>e.classList.toggle('on',t>=T[i][0]&&t<T[i][1]));
+for(const n in FX)if(!cue[n]&&t>=FX[n][2]){cue[n]=1;play(n)}
+if(!swept&&t>=24){swept=true;$('#sweep').animate([{transform:'translateX(-120%)'},{transform:'translateX(120%)'}],{duration:1800,easing:'ease-in-out'});boom(W/2,H*.25,true)}
+if(t>=24&&t>=boomAt){boom(W*(.12+Math.random()*.76),H*(.08+Math.random()*.55),Math.random()<.3);boomAt=t+(t<28?.6:1.8)}
+if(t>=28.5&&!cue.end){cue.end=1;if(kind){texts.forEach(e=>e.classList.remove('on'));T[7][1]=28.5;$('#qn').textContent=to+',';$('#qt').textContent=Q[kind];$('#ask').hidden=false}else $('#end').hidden=false}}
+fx=fx.filter(p=>(p.l-=.01*k)>0);for(const p of fx){p.dx*=Math.pow(.97,k);p.dy=p.dy*Math.pow(.97,k)+.028*k;p.x+=p.dx*k;p.y+=p.dy*k;x.globalAlpha=p.l;x.strokeStyle=p.c;x.lineWidth=2*p.l+.6;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.dx*3,p.y-p.dy*3);x.stroke()}
+x.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function names(){const set=(id,v)=>{const e=$(id);e.textContent=v;e.style.fontSize=Math.min(W*.16,W*1.5/Math.max(v.length,6))+'px'};set('#n1',to);set('#n2',to);$('#by').textContent=from?'FROM '+from.toUpperCase():'FROM SOMEONE WHO REMEMBERS'}
+const Q=['','Can we make a few memories together in 2027?','Coffee with me sometime in 2027?','Can I get to know you a little more in 2027?'];let kind=got?Math.max(0,Math.min(3,+q.get('k')||0)):1,answer='';
+function reset(){T[7][1]=999;$('#ask').hidden=$('#done').hidden=true;t=0;cue={};fx=[];boomAt=0;swept=false;texts.forEach(e=>e.classList.remove('on'));$('#start').hidden=$('#end').hidden=$('#ready').hidden=true;hush()}
+function begin(){unlock();size();names();reset();run=true;$('#snd').hidden=false;music.currentTime=0;music.play().catch(()=>{})}
+let link='';
+async function ready(){reset();run=false;$('#ready').hidden=false;$('#info').textContent='Creating your short link…';const ids=['#ig','#wa','#cp','#pv'];ids.forEach(i=>$(i).disabled=true);
+const u=new URL(location.pathname,location.origin);u.searchParams.set('to',to);if(from)u.searchParams.set('from',from);u.searchParams.set('k',kind);link=u.href;
+try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u.href})});if(r.ok)link=(await r.json()).short}catch(e){}
+ids.forEach(i=>$(i).disabled=false);$('#info').textContent=link}
+const text=()=>to+', there is an envelope waiting for you 💌';
+const copy=()=>navigator.clipboard.writeText(link).then(()=>{$('#info').textContent='Link copied ✔ '+link},()=>prompt('Copy this link',link));
+$('#start').onsubmit=e=>{e.preventDefault();if(!got){to=clean($('#to').value);if(!to)return;from=clean($('#from').value);kind=+$('#k').value;ready()}else begin()};
+$('#pv').onclick=$('#replay').onclick=begin;$('#share').onclick=ready;$('#cp').onclick=copy;
+$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()+' '+link));
+$('#ig').onclick=async()=>{if(navigator.share){try{await navigator.share({text:text(),url:link});return}catch(e){if(e.name==='AbortError')return}}copy()};
+document.addEventListener('visibilitychange',()=>{if(!run)return;if(document.hidden)hush();else if(t<45)music.play().catch(()=>{})});
+function reply(yes){$('#ask').hidden=true;$('#done').hidden=false;$('#dh').textContent=yes?'That made 2027 brighter 🌷':'Thank you for being honest 🤝';$('#dp').textContent=(yes?'Tell them, if you like.':'A good friend is a beautiful thing too.');if(!got){$('#dp').textContent='Preview only. This is what they will see.';$('#reply').textContent='Share this wish'}answer=yes?'I opened your envelope… yes, I’d like that 🌷':'I opened your envelope. Thank you, let’s stay good friends 🤝';if(yes)for(let i=0;i<5;i++)setTimeout(()=>boom(W*(.15+Math.random()*.7),H*(.12+Math.random()*.4),true),i*350)}
+$('#save2').onclick=()=>$('#save').onclick();$('#yes').onclick=()=>reply(true);$('#friend').onclick=()=>reply(false);$('#again').onclick=begin;
+$('#reply').onclick=async()=>{if(!got){ready();return}if(navigator.share){try{await navigator.share({text:answer});return}catch(e){if(e.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(answer))};
+$('#save').onclick=()=>{const o=document.createElement('canvas');o.width=1080;o.height=1920;const g=o.getContext('2d');g.drawImage($('#moon'),0,0,1080,1920);g.fillStyle='#12030a55';g.fillRect(0,0,1080,1920);g.textAlign='center';g.fillStyle='#ffe2a6';g.font='600 56px "Cormorant Garamond",serif';g.fillText('HAPPY NEW YEAR',540,820);g.font='600 280px "Cormorant Garamond",serif';g.fillText('2027',540,1090);g.font='120px "Great Vibes",cursive';g.fillText(to,540,1260,920);g.font='600 38px Manrope,sans-serif';g.fillText($('#by').textContent,540,1350,920);
+const a=document.createElement('a');a.href=o.toDataURL('image/jpeg',.92);a.download='my-2027-envelope.jpg';document.body.append(a);a.click();a.remove()};
+})();
+</script></body></html>
