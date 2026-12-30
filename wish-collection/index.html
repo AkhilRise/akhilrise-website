@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The 2027 Personal Wish Collection | AkhilRise</title>
+<meta name="description" content="Ten personalised New Year 2027 experiences, one for every important person in your life.">
+<meta name="theme-color" content="#06050b"><link rel="icon" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:#06050b;color:#f6ecd8;font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+h1,h2,.brand{font-family:"Playfair Display",Georgia,serif;font-weight:500}
+a{color:#e9cc8b}a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px 28px;background:radial-gradient(ellipse at 50% 45%,#2a1c4a,#100b22 40%,#06050b 75%);position:relative}
+.brand{letter-spacing:.42em;font-size:15px;color:#e9cc8b}
+.year{font:600 clamp(96px,32vw,260px)/1 "Playfair Display",serif;background:linear-gradient(175deg,#fff3cd 15%,#d5a94f 55%,#6d4a17);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 34px #d5a94f55)}
+h1{font-size:clamp(31px,8.4vw,68px);line-height:1.12;max-width:15ch;margin:14px auto 16px;text-wrap:balance}
+.sub{font:italic 500 18px/1.5 "Playfair Display",serif;color:#cfc3dd;max-width:30ch;margin:auto}
+.go{border:1px solid #d5a94f88;border-radius:40px;padding:13px 28px;text-decoration:none;font-size:14px}
+.intro{max-width:34ch;margin:auto;padding:84px 22px;text-align:center;font:500 23px/1.6 "Playfair Display",serif;color:#ddd1bb}
+.plate{position:relative;max-width:1040px;margin:0 auto 76px;padding:0 16px;display:grid;gap:0}
+.art{aspect-ratio:4/5;width:100%;display:block;border-radius:220px 220px 6px 6px;overflow:hidden;box-shadow:0 30px 70px #000c}
+.art svg{width:100%;height:100%;display:block;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.plate:hover svg,.plate:active svg{transform:scale(1.07)}
+.copy{position:relative;margin:-64px 14px 0;padding:26px 22px;background:#0b0912ee;border-top:1px solid var(--a);border-radius:4px}
+.copy .who{color:var(--a);font-size:14px;font-weight:600}
+h2{font-size:clamp(28px,7.6vw,46px);line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+.copy p{color:#c3bad0}
+.start{display:inline-block;margin-top:20px;background:var(--a);color:#0b0912;font-weight:600;text-decoration:none;border-radius:40px;padding:14px 28px;transition:transform .2s}
+.start:active{transform:scale(.95)}
+.soon{display:block;margin-top:18px;font:italic 500 16px "Playfair Display",serif;color:var(--a)}
+footer{text-align:center;padding:30px 22px calc(46px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14}
+@media(min-width:820px){.plate{grid-template-columns:1fr 1fr;align-items:center;margin-bottom:130px}.copy{margin:0 0 0 -56px;padding:44px}.plate:nth-child(even) .art{order:2}.plate:nth-child(even) .copy{margin:0 -56px 0 0;z-index:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art svg{transition:none}}
+</style></head><body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="hero"><div class="brand">AKHILRISE</div>
+<div><div class="year" aria-label="2027">2027</div><h1>NOT JUST A WISH. A WHOLE EXPERIENCE.</h1><p class="sub">Because every special person deserves a special beginning.</p></div>
+<a class="go" href="#collection">See the collection</a></header>
+<p class="intro">Ten wishes for the people who shaped your year. Each one gets a different experience.</p>
+<main id="collection"></main>
+<footer><a href="/">AkhilRise home</a></footer>
+<noscript><p class="intro">Please turn on JavaScript to see the collection.</p></noscript>
+<script src="experiences.js"></script>
+<script>
+(()=>{
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(2027);
+const dot=(x,y,r,f,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`;
+const line=(d,c,w=2,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const glow=(x,y,r,c)=>dot(x,y,r*3,c,.07)+dot(x,y,r*1.8,c,.14)+dot(x,y,r,c);
+const house=(c)=>`<path d="M70 250L160 170L250 250V340H70Z" fill="#08130f" stroke="${c}" stroke-width="2"/>`+[100,188].map(x=>`<rect x="${x}" y="265" width="32" height="34" fill="${c}"/>`).join("")+`<rect x="145" y="292" width="30" height="48" rx="15" fill="${c}" opacity=".7"/>`;
+const art={
+"best-friend":c=>line("M160 200C120 130 45 140 45 200S120 270 160 200S275 130 275 200S200 270 160 200",c,3)+glow(62,175,9,"#fff1c9")+glow(258,225,9,c),
+"special-one":c=>[60,95].map(r=>`<ellipse cx="160" cy="180" rx="${r*1.35}" ry="${r*.55}" fill="none" stroke="${c}" opacity=".45" transform="rotate(-18 160 180)"/>`).join("")+glow(160,180,20,c)+line("M160 95V265M75 180H245","#fff",1),
+"mom":c=>[0,26,52].map(i=>line(`M${50+i} 340V${180+i/3}A${110-i} ${110-i} 0 0 1 ${270-i} ${180+i/3}V340`,c,2,`opacity="${1-i/90}"`)).join("")+`<path d="M160 205C190 245 178 275 160 275S130 245 160 205Z" fill="#ffd98a"/><path d="M110 282Q160 335 210 282Z" fill="${c}"/>`,
+"dad":c=>`<path d="M160 90L245 125V215Q235 300 160 340Q85 300 75 215V125Z" fill="#081a26" stroke="${c}" stroke-width="2"/>`+glow(160,205,22,"#ffd98a")+line("M160 130V280M105 205H215",c,1),
+"family":c=>glow(238,85,24,"#fff4d0")+house(c)+line("M20 340H300",c,1),
+"crush":c=>`<g transform="rotate(-8 160 210)"><rect x="60" y="150" width="200" height="130" rx="6" fill="#1b0d2a" stroke="${c}" stroke-width="2"/>${line("M60 154L160 225L260 154",c)}${glow(160,225,15,"#e5587a")}</g>`+[[70,90],[215,70],[250,320],[95,330]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="${c}" opacity=".7" transform="rotate(${i*47} ${x} ${y})"/>`).join(""),
+"distant-friend":c=>`<circle cx="160" cy="430" r="230" fill="#0a1230" stroke="${c}" opacity=".9"/>`+line("M65 225Q160 40 255 225",c,2,'stroke-dasharray="3 9"')+glow(65,225,8,"#fff1c9")+glow(255,225,8,"#fff1c9")+glow(160,132,4,c),
+"sibling":c=>[[105,140,c],[215,185,"#ffd98a"]].map(([x,y,f])=>`<path d="M${x} ${y-70}L${x+48} ${y}L${x} ${y+55}L${x-48} ${y}Z" fill="${f}" opacity=".9"/>`+line(`M${x} ${y-70}V${y+55}M${x-48} ${y}H${x+48}`,"#2b0e08")).join("")+line("M105 195C110 270 230 280 170 400M215 240C200 300 90 310 140 400",c,1.5),
+"friend-group":c=>[[90,110],[230,80],[180,185]].map(([x,y],j)=>Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r=34+j*7;return line(`M${x+Math.cos(a)*12} ${y+Math.sin(a)*12}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}`,[c,"#ffd98a","#ff9fb5"][j])}).join("")).join("")+[55,108,160,214,266].map((x,i)=>{const y=300-(i%2)*18;return dot(x,y,17,"#05070a")+`<path d="M${x-30} 400Q${x-28} ${y+20} ${x} ${y+20}T${x+30} 400Z" fill="#05070a"/>`}).join(""),
+"everyone":c=>Array.from({length:13},(_,i)=>{const a=Math.PI*(1+i/12);return line(`M${160+Math.cos(a)*90} ${270+Math.sin(a)*90}L${160+Math.cos(a)*190} ${270+Math.sin(a)*190}`,c,1.5,'opacity=".6"')}).join("")+glow(160,270,60,c)+`<path d="M0 270H320V400H0Z" fill="#100c05"/>`+[295,320,345,370].map((y,i)=>line(`M${90+i*14} ${y}H${230-i*14}`,c,2,'opacity=".5"')).join("")
+};
+document.getElementById("collection").innerHTML=EXPERIENCES.map(e=>{
+const [a,b,c]=e.c,stars=Array.from({length:45},()=>dot(rnd()*320|0,rnd()*400|0,rnd()*1.3+.3,"#fff",rnd()*.6)).join("");
+return `<article class="plate" id="${e.slug}" style="--a:${c}"><div class="art"><svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="g-${e.slug}" cy=".45" r=".75"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="320" height="400" fill="url(#g-${e.slug})"/>${stars}${art[e.slug](c)}</svg></div><div class="copy"><p class="who">${e.who}</p><h2>${e.title}</h2><p>${e.text}</p>${e.ready?`<a class="start" href="${e.slug}/">Start Experience</a>`:`<span class="soon">Opening soon</span>`}</div></article>`}).join("");
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+const cv=document.getElementById("sky"),x=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let w,h,p=[],sparks=[],last=0,next=1200;
+const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);p=Array.from({length:w<600?38:80},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.4,v:Math.random()*.25+.06}));if(still)draw(0)};
+function draw(t){const k=Math.min((t-last)/16.7||1,3);last=t;x.clearRect(0,0,w,h);x.fillStyle="#f0ca76";
+for(const s of p){s.y-=s.v*k;if(s.y<0)s.y=h;x.globalAlpha=.25+.3*Math.abs(Math.sin(t/900+s.x));x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}
+if(t>next&&scrollY<h*.6){next=t+3200;const cx=w*(.15+Math.random()*.7),cy=h*(.12+Math.random()*.2);for(let i=0;i<28;i++){const a=i*.224;sparks.push({x:cx,y:cy,dx:Math.cos(a)*1.7,dy:Math.sin(a)*1.7,l:1})}}
+sparks=sparks.filter(s=>(s.l-=.014*k)>0);for(const s of sparks){s.x+=s.dx*s.l*k;s.y+=(s.dy*s.l+.3)*k;x.globalAlpha=s.l;x.fillRect(s.x,s.y,2,2)}
+if(!still)requestAnimationFrame(draw)}
+addEventListener("resize",size);size();if(!still)requestAnimationFrame(draw);
+})();
+</script></body></html>
