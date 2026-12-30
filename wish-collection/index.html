@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Golden Archive | AkhilRise 2027</title>
-<meta name="description" content="Nine special connections. Nine unforgettable experiences. The AkhilRise 2027 limited collection.">
+<meta name="description" content="Twelve special connections. Twelve unforgettable experiences. The AkhilRise 2027 limited collection.">
 <meta name="theme-color" content="#050403"><link rel="icon" href="/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,14 +35,14 @@ a.card:focus-visible{outline:3px solid #fff2c7;outline-offset:3px}
 footer{text-align:center;padding:52px 20px calc(44px + env(safe-area-inset-bottom))}footer a{color:#d9bd7e}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="bg"></div><canvas id="c" aria-hidden="true"></canvas>
-<header><p class="brand">AKHILRISE PRESENTS</p><h1>THE GOLDEN ARCHIVE</h1><p class="sub">Nine special connections.<br>Nine unforgettable experiences.</p><p class="ed">2027 LIMITED COLLECTION</p></header>
+<header><p class="brand">AKHILRISE PRESENTS</p><h1>THE GOLDEN ARCHIVE</h1><p class="sub">Twelve special connections.<br>Twelve unforgettable experiences.</p><p class="ed">2027 LIMITED COLLECTION</p></header>
 <main></main><noscript><p style="text-align:center">Please turn on JavaScript to see the collection.</p></noscript>
 <footer><a href="/">AkhilRise home</a></footer>
 <script src="experiences.js"></script>
 <script>
 (()=>{
-const R=["I","II","III","IV","V","VI","VII","VIII","IX"],m=document.querySelector("main"),art={"best-friend":"best-friend/a/infinity.webp","special-one":"special-one/so-heart.webp",parents:"parents/pa-home.webp",crush:"crush/cr-moon.webp","distant-friend":"distant-friend/df-bridge.webp","friend-group":"friend-group/lg-crown.webp",everyone:"everyone/ev-sunrise.webp"};
-m.innerHTML=EXPERIENCES.map((e,i)=>{const t=e.ready?"a":"div";return `<${t} class="card${e.ready?"":" off"}" ${e.ready?`href="./${e.slug}/"`:""}>${e.ready&&art[e.slug]?`<img src="${art[e.slug]}" alt="" width="480" height="640" loading="${i<4?"eager":"lazy"}" decoding="async">`:`<span class="em" aria-hidden="true">${R[i]}</span>`}<span class="no">${R[i]}</span><span class="txt"><span class="who">${e.who}</span><h2>${e.title}</h2><span class="open">${e.ready?"OPEN EXPERIENCE":"OPENING SOON"}</span></span></${t}>`}).join("");
+const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"],m=document.querySelector("main"),art={"best-friend":"best-friend/a/infinity.webp","special-one":"special-one/so-heart.webp",parents:"parents/pa-home.webp",crush:"crush/cr-moon.webp","distant-friend":"distant-friend/df-bridge.webp","friend-group":"friend-group/lg-crown.webp",everyone:"everyone/ev-sunrise.webp"};
+m.innerHTML=EXPERIENCES.map((e,i)=>{const t=e.ready?"a":"div";return `<${t} class="card${e.ready?"":" off"}" ${e.ready?`href="${e.url||"./"+e.slug+"/"}"`:""}>${e.ready&&(e.img||art[e.slug])?`<img src="${e.img||art[e.slug]}" alt="" width="480" height="640" loading="${i<4?"eager":"lazy"}" decoding="async">`:`<span class="em" aria-hidden="true">${e.icon||R[i]}</span>`}<span class="no">${R[i]}</span><span class="txt"><span class="who">${e.who}</span><h2>${e.title}</h2><span class="open">${e.ready?"OPEN EXPERIENCE":"OPENING SOON"}</span></span></${t}>`}).join("");
 const cards=[...m.children];
 if(window.IntersectionObserver){const o=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}}),{rootMargin:"60px"});cards.forEach(c=>o.observe(c))}else cards.forEach(c=>c.classList.add("in"));
 const c=document.getElementById("c"),x=c.getContext("2d");let W,H;
