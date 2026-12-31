@@ -37,11 +37,11 @@ textarea.paper::placeholder{color:#8a6a3a}
 <video class="m" id="sky" muted playsinline loop preload="auto"></video>
 <div id="shade"></div><canvas id="c"></canvas>
 <div id="txt"><div id="t"></div><div id="s"></div></div><div id="box"></div>
-<button id="snd">🔊 Sound on</button><audio id="au" src="assets/gu-finale.mp3" preload="auto"></audio></div>
+<button id="snd">🔊 Sound on</button><audio id="au" src="assets/gu-finale.mp3" preload="auto"></audio><audio id="la" src="assets/gu-letter.mp3" preload="auto" loop></audio></div>
 <script>
 const MAX=600,$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,22),from=(Q.get('from')||'').trim().slice(0,22),msg=(Q.get('m')||'').slice(0,MAX);
-const low=(navigator.deviceMemory||8)<=3||matchMedia('(prefers-reduced-motion:reduce)').matches,au=$('au');
-$('snd').onclick=()=>{au.muted=!au.muted;$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
+const low=(navigator.deviceMemory||8)<=3||matchMedia('(prefers-reduced-motion:reduce)').matches,au=$('au'),la=$('la');let fade=0;
+$('snd').onclick=()=>{au.muted=!au.muted;la.muted=au.muted;$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
 setTimeout(()=>['city','sky'].forEach(i=>$(i).src='assets/gu-'+i+'.mp4'),300);
 function show(id){document.querySelectorAll('.m').forEach(e=>e.classList.toggle('on',e.id==id))}
 function scene(id){const v=$(id);v.currentTime=0;v.play().then(()=>show(id)).catch(()=>{})}
@@ -68,6 +68,7 @@ const scatter=()=>{N.forEach(p=>P.push({x:p.x,y:p.y,vx:(Math.random()-.5)*9,vy:(
 let timers=[];const at=(sec,f)=>timers.push(setTimeout(f,sec*1000));
 const rnd=n=>{for(let i=0;i<n;i++)burst(W*(.12+Math.random()*.76),H*(.1+Math.random()*.35))};
 function play(){clearInterval(keep);R=[];show_on=false;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();timers.forEach(clearTimeout);timers=[];clear();size();P=[];N=[];title=null;dim(0);show('poster');$('txt').style.top='56%';au.currentTime=0;au.play().catch(()=>{});
+ clearInterval(fade);la.muted=true;la.play().then(()=>{la.pause();la.muted=au.muted}).catch(()=>{la.muted=au.muted});
  words('A little magic\nis on its way',from?'From '+from:'');burst(W/2,H*.4,80);
  at(2,()=>{words('');scene('portal')});
  at(4,()=>{scene('city');burst(W/2,H*.45,200);words('2027 is calling')});
@@ -76,11 +77,11 @@ function play(){clearInterval(keep);R=[];show_on=false;ac=ac||new(window.AudioCo
  at(11,letter)}
 // The show waits here until the friend has finished reading
 function letter(){scatter();words('');dim(.6);
- au.volume=.35;au.ontimeupdate=()=>{if(au.currentTime>=11)au.currentTime=7};au.onended=()=>{au.currentTime=7;au.play()};
+ au.pause();la.muted=au.muted;la.currentTime=0;la.volume=1;la.play().catch(()=>{});
  const l=document.createElement('div'),p=document.createElement('div'),s=document.createElement('div'),b=document.createElement('button');
  l.id='letter';p.className='paper';p.textContent=msg||'May 2027 fill your life with light, love and happy surprises.';
  if(from){s.className='sign';s.textContent='With love,\n'+from;p.append(s)}
- b.className='p';b.textContent='Continue the surprise ✨';b.onclick=()=>{b.disabled=true;au.ontimeupdate=au.onended=null;au.volume=1;au.currentTime=11;au.play().catch(()=>{});cinema(l);rest()};
+ b.className='p';b.textContent='Continue the surprise ✨';b.onclick=()=>{b.disabled=true;fade=setInterval(()=>{if(la.volume>.08)la.volume-=.08;else{clearInterval(fade);la.pause()}},100);au.currentTime=11;au.play().catch(()=>{});cinema(l);rest()};
  l.append(p,b);$('st').append(l)}
 // Letter flies into the sky, gold flash, then fireworks
 function cinema(l){l.classList.add('go');setTimeout(()=>l.remove(),1000);
