@@ -2,7 +2,7 @@
 <title>A golden New Year surprise for you ✨</title>
 <meta property="og:type" content="website"><meta property="og:title" content="A golden New Year surprise for you ✨"><meta property="og:description" content="Open it with sound on. Your name is in the sky.">
 <meta property="og:image" content="https://akhilrise.online/newyear-wishes/golden-universe/assets/gu-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:,">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Kalam:wght@400;700&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#070400;color:#fff7e2;font-family:Manrope,system-ui,sans-serif;text-align:center}
@@ -13,14 +13,20 @@ html,body{height:100%;overflow:hidden;background:#070400;color:#fff7e2;font-fami
 #c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #txt{position:absolute;left:8%;right:8%;top:56%;text-shadow:0 2px 14px #000,0 0 30px #000;pointer-events:none;white-space:pre-line}
 #t{font:600 clamp(24px,7vw,34px)/1.4 Cinzel,serif;color:#ffe09a}
-#t.sc{font:400 clamp(30px,9vw,44px)/1.35 'Great Vibes',cursive}
 #s{font-size:15px;line-height:1.6;margin-top:10px;word-break:break-word}
 .in{animation:in .8s both}@keyframes in{from{opacity:0;transform:translateY(20px) scale(.94)}}
-#box{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 24px calc(28px + env(safe-area-inset-bottom))}
+#box{position:absolute;left:0;right:0;bottom:0;max-height:68%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 24px calc(28px + env(safe-area-inset-bottom))}
 button,input{font:700 16px Manrope,sans-serif;width:100%;max-width:330px;flex:none;border-radius:40px;border:1px solid #ffd87a88;background:#140b00cc;color:#fff7e2;padding:15px 20px}
 input{font-weight:400;text-align:center}
 button.p{border:0;background:linear-gradient(100deg,#fff0b8,#ffc44d,#e89a1c);color:#2b1700;box-shadow:0 0 34px #ffb83888}
-#snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;padding:9px 14px;font-size:13px}
+#snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;padding:9px 14px;font-size:13px;z-index:3}
+.paper{background:repeating-linear-gradient(#0000 0 31px,#b9925055 31px 32px) local,#fbf0d4;color:#3a2408;font:400 17px/32px Kalam,cursive;text-align:left;border-radius:4px;box-shadow:0 10px 34px #000b,inset 0 0 36px #c99a4455}
+textarea.paper{width:100%;max-width:330px;height:170px;flex:none;border:0;padding:0 18px;resize:none}
+textarea.paper::placeholder{color:#8a6a3a}
+#count{font-size:12px;color:#ffe09a;width:100%;max-width:330px;text-align:right;margin-top:-4px;flex:none}
+#letter{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 22px calc(22px + env(safe-area-inset-bottom));animation:in .9s both}
+#letter .paper{width:100%;max-width:340px;min-height:0;overflow:auto;padding:32px 22px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+#letter .sign{text-align:right;font-weight:700;margin-top:32px}
 </style></head><body><div id="st">
 <img class="m on" id="poster" src="assets/gu-poster.jpg" alt="">
 <video class="m" id="portal" src="assets/gu-portal.mp4" muted playsinline preload="auto"></video>
@@ -30,7 +36,7 @@ button.p{border:0;background:linear-gradient(100deg,#fff0b8,#ffc44d,#e89a1c);col
 <div id="txt"><div id="t"></div><div id="s"></div></div><div id="box"></div>
 <button id="snd">🔊 Sound on</button><audio id="au" src="assets/gu-finale.mp3" preload="auto"></audio></div>
 <script>
-const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,22),from=(Q.get('from')||'').trim().slice(0,22),msg=(Q.get('m')||'').slice(0,80);
+const MAX=600,$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),to=(Q.get('to')||'').trim().slice(0,22),from=(Q.get('from')||'').trim().slice(0,22),msg=(Q.get('m')||'').slice(0,MAX);
 const low=(navigator.deviceMemory||8)<=3||matchMedia('(prefers-reduced-motion:reduce)').matches,au=$('au');
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
 setTimeout(()=>['city','sky'].forEach(i=>$(i).src='assets/gu-'+i+'.mp4'),300);
@@ -64,30 +70,39 @@ function play(){clearInterval(keep);R=[];show_on=false;ac=ac||new(window.AudioCo
  at(4,()=>{scene('city');burst(W/2,H*.45,200);words('2027 is calling')});
  at(7,()=>{scene('sky');dim(.35);words('');name(to);rnd(2)});
  at(8.2,()=>{rnd(2);words('This sky shines for you');navigator.vibrate&&navigator.vibrate(60)});
- at(11,()=>{scatter();dim(.45);$('txt').style.top='34%';words(msg||'May 2027 fill your life with light, love and happy surprises.',from?'With love, '+from:'',true)});
- at(15,()=>{scene('sky');dim(.15);words('Happy New Year\n2027',to);rnd(5);show_on=true});
- [16,17,18,19].forEach(t=>at(t,()=>{rocket();rocket();rnd(1)}));
- at(20,()=>{heart(W/2,H*.3);words('With all my heart',from?'From '+from:'')});
- at(21,()=>{for(let i=0;i<10;i++)setTimeout(rocket,i*180)});
- at(23,()=>{$('txt').style.top='56%';name('2027');words('A brand new beginning')});
- at(26.5,()=>{scatter();rnd(4)});
- at(27.3,()=>{name(to);words('This is your year ✨','May every dream of yours come true.')});
- [28,29,30].forEach(t=>at(t,()=>{rocket();rocket();rocket()}));
- at(31,()=>{for(let i=0;i<8;i++)setTimeout(()=>rnd(1),i*120);words('Tap the sky\nfor more fireworks');
+ at(11,letter)}
+// The show waits here until the friend has finished reading
+function letter(){scatter();words('');dim(.6);
+ const l=document.createElement('div'),p=document.createElement('div'),s=document.createElement('div'),b=document.createElement('button');
+ l.id='letter';p.className='paper';p.textContent=msg||'May 2027 fill your life with light, love and happy surprises.';
+ if(from){s.className='sign';s.textContent='With love,\n'+from;p.append(s)}
+ b.className='p';b.textContent='Continue the surprise ✨';b.onclick=()=>{l.remove();au.currentTime=11;au.play().catch(()=>{});rest()};
+ l.append(p,b);$('st').append(l)}
+function rest(){const next=(sec,f)=>at(sec-11,f);
+ next(11,()=>{scene('sky');dim(.15);words('Happy New Year\n2027',to);rnd(5);show_on=true});
+ [12,13,14,15].forEach(t=>next(t,()=>{rocket();rocket();rnd(1)}));
+ next(16,()=>{heart(W/2,H*.3);words('With all my heart',from?'From '+from:'')});
+ next(17,()=>{for(let i=0;i<10;i++)setTimeout(rocket,i*180)});
+ next(19,()=>{name('2027');words('A brand new beginning')});
+ next(22.5,()=>{scatter();rnd(4)});
+ next(23.3,()=>{name(to);words('This is your year ✨','May every dream of yours come true.')});
+ [24,25,26].forEach(t=>next(t,()=>{rocket();rocket();rocket()}));
+ next(27,()=>{for(let i=0;i<8;i++)setTimeout(()=>rnd(1),i*120);words('Tap the sky\nfor more fireworks');
   btn('✨ Make one for your friend',()=>location.href=location.pathname,1);btn('↻ Watch again',play);
   keep=setInterval(rocket,900)})}
 function rocket(){R.push({x:W*(.15+Math.random()*.7),y:H,v:H*(.014+Math.random()*.004),end:H*(.12+Math.random()*.3)})}
 function heart(cx,cy){const k=W/48;for(let i=0;i<(low?50:130);i++){const t=i/(low?50:130)*6.283,hx=16*Math.sin(t)**3,hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));P.push({x:cx,y:cy,vx:hx*k*.041,vy:hy*k*.041-1.2,l:1.3,s:11})}}
 function boom(){if(!ac||au.muted)return;const n=ac.sampleRate*.9,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.frequency.value=900;g.gain.value=.7;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}
 addEventListener('pointerdown',e=>{if(!show_on||e.target.closest('button'))return;const q=c.getBoundingClientRect();burst(e.clientX-q.left,e.clientY-q.top,130);boom()});
-function creator(){dim(.45);$('txt').style.top='13%';words('The Golden\nUniverse','Make their name shine in golden fireworks');$('sky').oncanplay=()=>{$('sky').oncanplay=null;scene('sky')};
- const a=add('input',{maxLength:22,placeholder:"Friend's name"}),b=add('input',{maxLength:22,placeholder:'Your name'}),m=add('input',{maxLength:80,placeholder:'Your wish (optional)'});
+function creator(){dim(.45);$('txt').style.top='9%';words('The Golden\nUniverse','Make their name shine in golden fireworks');$('sky').oncanplay=()=>{$('sky').oncanplay=null;scene('sky')};
+ const a=add('input',{maxLength:22,placeholder:"Friend's name"}),b=add('input',{maxLength:22,placeholder:'Your name'}),m=add('textarea',{maxLength:MAX,className:'paper',placeholder:'Write your letter here (optional)'}),n=add('div',{id:'count',textContent:'0 / '+MAX});
+ m.oninput=()=>n.textContent=m.value.length+' / '+MAX;
  const make=btn('Create my surprise ✨',async()=>{if(!a.value.trim()||!b.value.trim()){$('s').textContent="Write your friend's name and your name.";return}
   make.disabled=true;make.textContent='Creating…';const long=location.origin+location.pathname+'?'+new URLSearchParams({to:a.value.trim(),from:b.value.trim(),m:m.value.trim()});let link=long;
-  try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:long})});if(r.ok)link=(await r.json()).short}catch(_){}
+  try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:long})});if(r.ok)link=(await r.json()).short||long}catch(_){}
   ready(a.value.trim(),link,long)},1)}
-function ready(n,link,long){clear();words('Ready!\nNow send it',link);const text=n+', I made a golden New Year surprise for you ✨ Open with sound on:';
- const copy=()=>navigator.clipboard.writeText(link).then(()=>$('s').textContent='Copied ✔ '+link,()=>prompt('Copy this link',link));
+function ready(n,link,long){clear();$('txt').style.top='13%';words('Ready!\nNow send it',link.length>90?'Your link is ready':link);const text=n+', I made a golden New Year surprise for you ✨ Open with sound on:';
+ const copy=()=>navigator.clipboard.writeText(link).then(()=>$('s').textContent='Copied ✔',()=>prompt('Copy this link',link));
  btn('Send on WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(text+' '+link)),1);
  btn('Instagram and more',()=>navigator.share?navigator.share({text,url:link}).catch(()=>{}):copy());btn('Copy link',copy);btn('▶ Watch it first',()=>location.href=long)}
 if(to){words(to+',\nopen your surprise','Turn your sound on');btn('✨ Open my surprise',play,1)}else creator();
