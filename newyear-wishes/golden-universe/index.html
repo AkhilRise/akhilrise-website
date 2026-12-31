@@ -27,6 +27,9 @@ textarea.paper::placeholder{color:#8a6a3a}
 #letter{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 22px calc(22px + env(safe-area-inset-bottom));animation:in .9s both}
 #letter .paper{width:100%;max-width:340px;min-height:0;overflow:auto;padding:32px 22px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 #letter .sign{text-align:right;font-weight:700;margin-top:32px}
+#letter.go{animation:go 1s ease-in forwards;pointer-events:none}@keyframes go{30%{transform:scale(1.06)}to{opacity:0;transform:translateY(-35%) scale(.1) rotate(8deg)}}
+#flash{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff,#ffd56a 30%,#ff9a0000 70%);animation:flash 1.5s ease-out forwards}@keyframes flash{0%{opacity:0;transform:scale(.3)}25%{opacity:1}to{opacity:0;transform:scale(2)}}
+#st.shake .m{animation:shake .6s}@keyframes shake{0%,100%{transform:scale(1)}30%{transform:scale(1.12) translateX(6px)}60%{transform:scale(1.07) translateX(-5px)}}
 </style></head><body><div id="st">
 <img class="m on" id="poster" src="assets/gu-poster.jpg" alt="">
 <video class="m" id="portal" src="assets/gu-portal.mp4" muted playsinline preload="auto"></video>
@@ -73,11 +76,18 @@ function play(){clearInterval(keep);R=[];show_on=false;ac=ac||new(window.AudioCo
  at(11,letter)}
 // The show waits here until the friend has finished reading
 function letter(){scatter();words('');dim(.6);
+ au.volume=.35;au.ontimeupdate=()=>{if(au.currentTime>=11)au.currentTime=7};au.onended=()=>{au.currentTime=7;au.play()};
  const l=document.createElement('div'),p=document.createElement('div'),s=document.createElement('div'),b=document.createElement('button');
  l.id='letter';p.className='paper';p.textContent=msg||'May 2027 fill your life with light, love and happy surprises.';
  if(from){s.className='sign';s.textContent='With love,\n'+from;p.append(s)}
- b.className='p';b.textContent='Continue the surprise ✨';b.onclick=()=>{l.remove();au.currentTime=11;au.play().catch(()=>{});rest()};
+ b.className='p';b.textContent='Continue the surprise ✨';b.onclick=()=>{b.disabled=true;au.ontimeupdate=au.onended=null;au.volume=1;au.currentTime=11;au.play().catch(()=>{});cinema(l);rest()};
  l.append(p,b);$('st').append(l)}
+// Letter flies into the sky, gold flash, then fireworks
+function cinema(l){l.classList.add('go');setTimeout(()=>l.remove(),1000);
+ const f=document.createElement('div');f.id='flash';$('st').append(f);setTimeout(()=>f.remove(),1500);
+ $('st').classList.add('shake');setTimeout(()=>$('st').classList.remove('shake'),700);
+ burst(W/2,H*.45,260);boom();navigator.vibrate&&navigator.vibrate([80,60,160]);
+ for(let i=0;i<7;i++)setTimeout(()=>{rocket();rnd(1);if(i%3==0)boom()},200+i*180)}
 function rest(){const next=(sec,f)=>at(sec-11,f);
  next(11,()=>{scene('sky');dim(.15);words('Happy New Year\n2027',to);rnd(5);show_on=true});
  [12,13,14,15].forEach(t=>next(t,()=>{rocket();rocket();rnd(1)}));
