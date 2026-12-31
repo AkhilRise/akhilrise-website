@@ -11,4 +11,16 @@ window.EXPERIENCES=[
 {slug:"everyone",who:"The Everyone Wish",title:"A Wish for You.",text:"For anyone who deserves a kind start to the year.",c:["#3b2c12","#100c05","#ffe0a0"],ready:true},
 {slug:"our-2027",who:"Our 2027 Together",title:"Our Next Chapter.",url:"/newyear-wishes/our-2027/",img:"/newyear-wishes/our-2027/a/cover.jpg",ready:true},
 {slug:"promise-room",who:"The Promise Room",title:"A Promise for 2027.",url:"/promise-room/",icon:"🤝",ready:true},
-{slug:"thank-you",who:"Wait… This Is for You",title:"A Thank You from the Heart.",url:"/newyear-wishes/thank-you/",img:"/newyear-wishes/thank-you/assets/ty-cover.jpg",ready:true}];
+{slug:"thank-you",who:"Wait… This Is for You",title:"A Thank You from the Heart.",url:"/newyear-wishes/thank-you/",img:"/newyear-wishes/thank-you/assets/ty-cover.jpg",ready:true},
+{slug:"royal-entrance",who:"The Royal Grand Entrance",title:"You’re the Guest of Honour.",url:"/newyear-wishes/royal-entrance/",img:"/newyear-wishes/royal-entrance/assets/rg-party.jpg",ready:true},
+{slug:"golden-universe",who:"The Golden Universe",title:"Their Name in Golden Fireworks.",url:"/newyear-wishes/golden-universe/",img:"/newyear-wishes/golden-universe/assets/gu-cover.jpg",ready:true},
+{slug:"wish-universe",who:"The Wish Universe",title:"Watch Your Wish Become a Star.",url:"/newyear-wishes/wish-universe/",img:"/newyear-wishes/wish-universe/assets/wu-cover%20(1).jpg",ready:true},
+{slug:"time-machine",who:"The Time Machine",title:"Travel into 2027.",url:"/newyear-wishes/time-machine/",img:"/newyear-wishes/time-machine/assets/tm-cover.jpg",ready:true},
+{slug:"beyond",who:"Beyond 2027",title:"Their Name in the Stars.",url:"/newyear-wishes/beyond/",img:"/newyear-wishes/beyond/assets/og-cover.jpg",ready:true},
+{slug:"chronoverse",who:"Chronoverse 2027",title:"A Capsule from the Future.",url:"/newyear-wishes/chronoverse/",img:"/newyear-wishes/chronoverse/og-cover.jpg",ready:true},
+{slug:"train",who:"The Last Train",title:"All Aboard to 2027.",url:"/newyear-wishes/train/",img:"/newyear-wishes/train/og-cover.jpg",ready:true},
+{slug:"classic",who:"Classic Golden Wish",title:"A Black and Gold Surprise.",url:"/newyear2027/",icon:"✨",ready:true},
+{slug:"gift",who:"The Gift From You",title:"A Wish in a Mystery Box.",url:"/newyear-wishes/gift/",icon:"🎁",ready:true},
+{slug:"fireworks",who:"Fireworks for You",title:"The Sky Knows Your Name.",url:"/newyear-wishes/fireworks/",img:"/newyear-wishes/fireworks/sky.jpg",ready:true},
+{slug:"door",who:"The New Year Door",title:"Open a Golden Door.",url:"/newyear-wishes/door/",img:"/newyear-wishes/door/poster.jpg",ready:true},
+{slug:"bottle",who:"Message in a Bottle",title:"A Wish Across the Ocean.",url:"/newyear-wishes/bottle/",icon:"🍾",ready:true}];
