@@ -58,6 +58,7 @@ if(ms)setTimeout(()=>{clearInterval(n.timer);o.style.opacity=0},ms)}
 function heart(px,py){for(const[s,h]of[[1,348],[.8,330]]){const k=Math.min(W,H)/520*s;for(let i=0;i<130;i++){const t=i/130*6.283;spark(px,py,k*16*Math.sin(t)**3*.62,-k*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.62,h,rnd(105,135),66,3)}}}
 const cap=t=>{const e=$("cap");e.classList.toggle("on",!!t);if(t)e.textContent=t};
 let target,timer,music,shown=-1;
+  function notes(f){if(quiet||!ac)return;f.forEach((v,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=v;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}
 const pad=n=>String(n).padStart(2,"0");
 function sound(){audio();if(!music){music=new Audio("/promise-room/love.mp3");music.loop=true;music.volume=.35}music.muted=quiet;music.play().catch(()=>{});navigator.wakeLock?.request("screen").catch(()=>{})}
 $("mute").addEventListener("click",()=>{if(music)music.muted=quiet});
