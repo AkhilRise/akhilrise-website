@@ -12,7 +12,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:
 #top{top:calc(46px + env(safe-area-inset-top))}#bot{bottom:calc(20px + env(safe-area-inset-bottom));max-height:75%;overflow-y:auto}
 h1{font:700 clamp(30px,9vw,40px)/1.15 "Dancing Script",cursive;overflow-wrap:anywhere}p{margin-top:6px;overflow-wrap:anywhere}
 .z>*{animation:in .9s both}.z>:nth-child(2){animation-delay:1.2s}.z>:nth-child(3){animation-delay:1.5s}
-@keyframes in{from{opacity:0;filter:blur(8px);translate:0 14px}}
+@keyframes in{from{visibility:hidden;opacity:0;filter:blur(8px);translate:0 14px}}
 button,a.b{display:block;width:100%;min-height:52px;margin-top:10px;padding:13px;border:1.5px solid #fff9;border-radius:99px;font:600 18px Fredoka,sans-serif;color:#fff;background:#e0458fe6;box-shadow:0 0 24px #ff8ac299;text-decoration:none;cursor:pointer}
 button.s{background:#ffffff38;backdrop-filter:blur(10px);box-shadow:none}
 .hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -45,7 +45,7 @@ const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.
 const h=x=>el('h1',x),p=x=>el('p',x);
 const btn=(x,f,c)=>{const b=el('button',x,c);b.onclick=()=>f(b);return b};
 const wait=(f,ms)=>T.push(setTimeout(f,ms));
-function scene(n,step,a,b,{loop=false,start=true}={}){T.forEach(clearTimeout);T=[];const old=V[cur],v=V[cur^=1];v.poster='a/p'+n+'.jpg?2';v.src='a/v'+n+'.mp4?2';v.loop=loop;v.muted=true;v.classList.add('on');old.classList.remove('on');if(start)v.play().catch(()=>{});
+function scene(n,step,a,b,{loop=false,start=true}={}){T.forEach(clearTimeout);T=[];const old=V[cur],v=V[cur^=1];v.ontimeupdate=null;v.poster='a/p'+n+'.jpg?2';v.src='a/v'+n+'.mp4?2';v.loop=loop;v.muted=true;v.classList.add('on');old.classList.remove('on');setTimeout(()=>{if(old!==V[cur])old.pause()},1100);if(start)v.play().catch(()=>{});
 top_.replaceChildren(...a);bot.replaceChildren(...b);bot.scrollTop=0;[...$('bars').children].forEach((e,i)=>e.className=i<step?'d':'')}
 function burst(d,count,w=60){for(let i=0;i<count;i++){const m=el('img','','f');m.src='a/d'+d+'.webp';m.alt='';const q=Math.random()*6.3,r=90+Math.random()*220;m.style.cssText=`left:calc(50% - ${w/2}px);top:50%;--w:${w*(.5+Math.random())}px;--x:${Math.cos(q)*r}px;--y:${Math.sin(q)*r*1.5}px;--t:${Math.random()*90-45}deg`;app.append(m);wait0(m)}}
 const wait0=m=>setTimeout(()=>m.remove(),2300);
@@ -55,10 +55,11 @@ function hold(label,done){const b=el('button','','hold');b.append(el('span',labe
 b.onpointerdown=()=>{off();b.classList.add('go');t=setTimeout(()=>{off();done(b)},1400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)done(b)};return b}
 const later=(x,f,ms=3500)=>{const b=btn(x,f,'s');b.style.animationDelay=ms/1000+'s';return b};
 const s1=()=>scene(1,0,[h(`Hey, ${D.r}... 💗`),p('Someone has a little surprise for you.')],[btn('Open your surprise 💌',()=>{s2()})],{loop:true});
-const s2=()=>{play('open');scene(2,1,[h('Okay... don’t laugh at me.')],[hold('Hold to break the seal 💛',b=>{b.remove();play('env');halo();burst(1,6,90);top_.replaceChildren(h('I’ve been wanting to tell you something.'));wait(s3,3800)})],{loop:true})};
-const s3=()=>{play('teddy');scene(3,2,[h('I know I messed up...'),p('And honestly, I never wanted to hurt you. 🥺')],[later('Take his little heart 💗',()=>{burst(0,5,110);wait(s4,700)})])};
+const s2=()=>{play('open');let opened=false;scene(2,1,[h('Okay... don’t laugh at me.')],[hold('Hold to break the seal 💛',b=>{b.remove();opened=true;const v=V[cur];v.play().catch(()=>{});play('env');halo();burst(1,6,90);top_.replaceChildren(h('I’ve been wanting to tell you something.'));wait(s3,Math.max(3800,(8-v.currentTime)*1000+800))})]);
+const v=V[cur];v.ontimeupdate=()=>{if(!opened&&v.currentTime>=3.5)v.pause()}};
+const s3=()=>{play('teddy');scene(3,2,[h('I know I messed up...'),p('And honestly, I never wanted to hurt you. 🥺')],[later('Take his little heart 💗',b=>{b.disabled=true;burst(0,5,110);wait(s4,700)})])};
 const s4=()=>{play('bloom');scene(4,3,[h('You’re important to me.'),p('One mistake shouldn’t erase all the beautiful moments we’ve shared.')],[later(D.m?'Read my letter 💌':'Next 💗',D.m?letter:s5)])};
-function letter(){top_.replaceChildren();const l=el('div','','paper'),text=D.m+'\n\n— '+D.s;l.setAttribute('aria-label',text);const b=btn('I’ve read it 💗',s5);bot.replaceChildren(l,b);let i=0;const c=[...text];(function type(){l.textContent+=c[i++];if(i<c.length)wait(type,35)})()}
+function letter(){top_.replaceChildren();const l=el('div','','paper'),text=D.m+'\n\n— '+D.s;l.setAttribute('aria-label',text);const b=btn('I’ve read it 💗',s5);bot.replaceChildren(l,b);const c=[...text],shown=el('span'),rest=el('span',text);rest.style.visibility='hidden';l.append(shown,rest);let i=0;(function type(){shown.textContent+=c[i++];rest.textContent=c.slice(i).join('');if(i<c.length)wait(type,35)})()}
 const s5=()=>{scene(5,4,[h('Sending you the biggest virtual hug!')],[hold('Hold to receive a hug 🧸',b=>{b.remove();V[cur].play().catch(()=>{});play('hug');burst(2,8,54);wait(()=>burst(0,6,90),2500);wait(s6,7000)})],{start:false})};
 const s6=()=>{play('heart');halo();scene(6,5,[h(`So, ${D.r}...`),p('I’m really sorry. ❤️ Can we make things okay again?')],[btn('Yes, I forgive you! ❤️',()=>end(0)),btn('I need a little time 🥺',()=>end(1),'s'),btn('Let’s talk about it 💌',()=>end(2),'s')],{loop:true})};
 const R=[['I forgive you! ❤️','YAY! 🥹','Sending you the biggest hug ever!',7,'yay'],['I need a little time 🥺','That’s okay.','Take all the time you need. You’re important, and I respect how you feel. ❤️',3,'bloom'],['Let’s talk about it 💌','Of course.','I’m ready to listen. 💗',5,'hug']];
