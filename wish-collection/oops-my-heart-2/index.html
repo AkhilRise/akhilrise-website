@@ -28,13 +28,22 @@ input,textarea{width:100%;margin-top:8px;padding:12px 18px;border:1.5px solid #f
 </style></head><body><main id="app"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div id="bars"></div><button id="mute" aria-label="Mute or unmute">🔊</button><div class="z" id="top"></div><div class="z" id="bot"></div></main>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),top_=$('top'),bot=$('bot'),V=[...document.querySelectorAll('video')];
-const A=n=>new Audio('a/'+n+'.mp3?2'),music=A('music'),fx={};music.loop=true;for(const n of 'open env teddy bloom hug heart yay click'.split(' '))fx[n]=A(n);
+const music=new Audio('a/music.mp3?3');music.loop=true;music.preload='auto';
+// Web Audio: effects are decoded in advance, so they start with no delay
+const AC=window.AudioContext||window.webkitAudioContext,ctx=AC&&new AC({latencyHint:'interactive'}),out=ctx&&ctx.createGain(),buf={};
+if(ctx){out.connect(ctx.destination);for(const n of 'open env teddy bloom hug heart yay click'.split(' '))fetch('a/'+n+'.mp3?3').then(r=>r.arrayBuffer()).then(d=>ctx.decodeAudioData(d,x=>buf[n]=x)).catch(()=>{})}
 let muted=false,now,D,cur=0,T=[];
-const play=n=>{now&&now.pause();now=fx[n];now.currentTime=0;now.muted=muted;now.play().catch(()=>{})};
-$('mute').onclick=()=>{muted=!muted;[music,...Object.values(fx)].forEach(a=>a.muted=muted);$('mute').textContent=muted?'🔇':'🔊'};
+function play(n){if(!ctx||!buf[n])return;const src=ctx.createBufferSource();src.buffer=buf[n];src.connect(out);if(n!=='click'){now&&now.stop();now=src}src.start()}
+const startMusic=()=>{if(D&&music.paused){music.muted=muted;music.play().catch(()=>{})}};
+const wake=()=>{ctx&&ctx.state!=='running'&&ctx.resume();startMusic()};
+for(const e of ['pointerdown','touchend','click','keydown'])document.addEventListener(e,wake,true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,a.b'))play('click')},true);
+document.addEventListener('click',e=>{if(!e.detail&&e.target.closest('button,a.b'))play('click')},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else startMusic()});
+$('mute').onclick=()=>{muted=!muted;music.muted=muted;if(out)out.gain.value=muted?0:1;$('mute').textContent=muted?'🔇':'🔊'};
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e};
 const h=x=>el('h1',x),p=x=>el('p',x);
-const btn=(x,f,c)=>{const b=el('button',x,c);b.onclick=()=>{play('click');f(b)};return b};
+const btn=(x,f,c)=>{const b=el('button',x,c);b.onclick=()=>f(b);return b};
 const wait=(f,ms)=>T.push(setTimeout(f,ms));
 function scene(n,step,a,b,{loop=false,start=true}={}){T.forEach(clearTimeout);T=[];const old=V[cur],v=V[cur^=1];v.poster='a/p'+n+'.jpg?2';v.src='a/v'+n+'.mp4?2';v.loop=loop;v.muted=true;v.classList.add('on');old.classList.remove('on');if(start)v.play().catch(()=>{});
 top_.replaceChildren(...a);bot.replaceChildren(...b);bot.scrollTop=0;[...$('bars').children].forEach((e,i)=>e.className=i<step?'d':'')}
@@ -45,7 +54,7 @@ const halo=()=>{const m=el('img','','halo');m.src='a/d1.webp';m.alt='';app.appen
 function hold(label,done){const b=el('button','','hold');b.append(el('span',label));let t;const off=()=>{clearTimeout(t);b.classList.remove('go')};
 b.onpointerdown=()=>{off();b.classList.add('go');t=setTimeout(()=>{off();done(b)},1400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)done(b)};return b}
 const later=(x,f,ms=3500)=>{const b=btn(x,f,'s');b.style.animationDelay=ms/1000+'s';return b};
-const s1=()=>scene(1,0,[h(`Hey, ${D.r}... 💗`),p('Someone has a little surprise for you.')],[btn('Open your surprise 💌',()=>{music.muted=muted;music.play().catch(()=>{});Object.values(fx).forEach(a=>a.load());s2()})],{loop:true});
+const s1=()=>scene(1,0,[h(`Hey, ${D.r}... 💗`),p('Someone has a little surprise for you.')],[btn('Open your surprise 💌',()=>{s2()})],{loop:true});
 const s2=()=>{play('open');scene(2,1,[h('Okay... don’t laugh at me.')],[hold('Hold to break the seal 💛',b=>{b.remove();play('env');halo();burst(1,6,90);top_.replaceChildren(h('I’ve been wanting to tell you something.'));wait(s3,3800)})],{loop:true})};
 const s3=()=>{play('teddy');scene(3,2,[h('I know I messed up...'),p('And honestly, I never wanted to hurt you. 🥺')],[later('Take his little heart 💗',()=>{burst(0,5,110);wait(s4,700)})])};
 const s4=()=>{play('bloom');scene(4,3,[h('You’re important to me.'),p('One mistake shouldn’t erase all the beautiful moments we’ve shared.')],[later(D.m?'Read my letter 💌':'Next 💗',D.m?letter:s5)])};
@@ -70,10 +79,14 @@ const url=location.origin+location.pathname+'#'+enc({r:r.value.trim(),s:s.value.
 btnEl.disabled=true;btnEl.textContent='Making your link...';let link=url;
 try{const res=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});const j=await res.json();if(res.ok&&j.short)link=j.short}catch{}
 const a=el('a','Share on WhatsApp','b');a.href='https://wa.me/?text='+encodeURIComponent('I made a little surprise for you 💗 '+link);a.target='_blank';a.rel='noopener';
+const ig=btn('Share on Instagram',async b=>{const text='I made a little surprise for you 💗';
+const copied=navigator.clipboard?navigator.clipboard.writeText(link).then(()=>true,()=>false):Promise.resolve(false);
+if(navigator.share){try{await navigator.share({text,url:link})}catch{}return}
+if(await copied){b.textContent='Link copied. Paste it in a message';open('https://www.instagram.com/direct/inbox/','_blank')}else b.textContent='Press and hold the link to copy'},'s');
 const out=f('Your link',4000);out.value=link;out.readOnly=true;
-bot.replaceChildren(h('Your surprise is ready'),out,a,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(link,'_blank'),'s'))}),msg,p('Your names, message and number are saved with the link, so share it only with them.')],{loop:true})}
+bot.replaceChildren(h('Your surprise is ready'),out,a,ig,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(link,'_blank'),'s'))}),msg,p('Your names, message and number are saved with the link, so share it only with them.')],{loop:true})}
 app.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 for(let i=0;i<6;i++)$('bars').append(el('i'));
-try{if(location.hash.length>1){const o=dec(location.hash.slice(1));if(!o.r||!o.s)throw 0;D={r:String(o.r).slice(0,30),s:String(o.s).slice(0,30),m:String(o.m||'').slice(0,220),w:String(o.w||'').replace(/\D/g,'')};s1()}else create()}catch{create('That link looks incomplete. Ask for it again, or make your own.')}
+try{if(location.hash.length>1){const o=dec(location.hash.slice(1));if(!o.r||!o.s)throw 0;D={r:String(o.r).slice(0,30),s:String(o.s).slice(0,30),m:String(o.m||'').slice(0,220),w:String(o.w||'').replace(/\D/g,'')};s1();startMusic()}else create()}catch{create('That link looks incomplete. Ask for it again, or make your own.')}
 addEventListener('hashchange',()=>location.reload());
 </script></body></html>
