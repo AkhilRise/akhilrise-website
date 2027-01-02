@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Golden Archive | AkhilRise 2027</title>
-<meta name="description" content="Twenty-four special connections. Twenty-four unforgettable experiences. The AkhilRise 2027 limited collection.">
+<meta name="description" content="Twenty-five special connections. Twenty-five unforgettable experiences. The AkhilRise 2027 limited collection.">
 <meta name="theme-color" content="#050403"><link rel="icon" href="/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,14 +43,14 @@ iframe{flex:1;width:100%;border:0;background:#050403}
 footer{text-align:center;padding:52px 20px calc(44px + env(safe-area-inset-bottom))}footer a{color:#d9bd7e}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="bg"></div><canvas id="c" aria-hidden="true"></canvas>
-<header><p class="brand">AKHILRISE PRESENTS</p><h1>THE GOLDEN ARCHIVE</h1><p class="sub">Twenty-four special connections.<br>Twenty-four unforgettable experiences.</p><p class="ed">2027 LIMITED COLLECTION</p></header>
+<header><p class="brand">AKHILRISE PRESENTS</p><h1>THE GOLDEN ARCHIVE</h1><p class="sub">Twenty-five special connections.<br>Twenty-five unforgettable experiences.</p><p class="ed">2027 LIMITED COLLECTION</p></header>
 <main></main><noscript><p style="text-align:center">Please turn on JavaScript to see the collection.</p></noscript>
 <footer><a href="/">AkhilRise home</a></footer>
 <dialog aria-label="Experience preview"><div class="bar"><button type="button">Close</button><a>Create this</a></div></dialog>
 <script src="experiences.js"></script>
 <script>
 (()=>{
-const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI","XXII","XXIII","XXIV"],m=document.querySelector("main"),art={"best-friend":"best-friend/a/infinity.webp","special-one":"special-one/so-heart.webp",parents:"parents/pa-home.webp",crush:"crush/cr-moon.webp","distant-friend":"distant-friend/df-bridge.webp","friend-group":"friend-group/lg-crown.webp",everyone:"everyone/ev-sunrise.webp"};
+const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI","XXII","XXIII","XXIV","XXV"],m=document.querySelector("main"),art={"best-friend":"best-friend/a/infinity.webp","special-one":"special-one/so-heart.webp",parents:"parents/pa-home.webp",crush:"crush/cr-moon.webp","distant-friend":"distant-friend/df-bridge.webp","friend-group":"friend-group/lg-crown.webp",everyone:"everyone/ev-sunrise.webp"};
 m.innerHTML=EXPERIENCES.map((e,i)=>{const t=e.ready?"a":"div",url=e.url||"./"+e.slug+"/";return `<div><${t} class="card${e.ready?"":" off"}" ${e.ready?`href="${url}"`:""}>${e.ready&&(e.img||art[e.slug])?`<img src="${e.img||art[e.slug]}" alt="" width="480" height="640" loading="${i<2?"eager":"lazy"}" decoding="async">`:`<span class="em" aria-hidden="true">${e.icon||R[i]}</span>`}<span class="no">${R[i]}</span><span class="txt"><span class="who">${e.who}</span><h2>${e.title}</h2><span class="open">${e.ready?"OPEN EXPERIENCE":"OPENING SOON"}</span></span></${t}>${e.ready?`<button type="button" class="pv" data-url="${url}">👁 Preview</button>`:""}</div>`}).join("");
 
 const d=document.querySelector("dialog"),go=d.querySelector("a");
