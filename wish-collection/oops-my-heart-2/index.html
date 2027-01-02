@@ -63,9 +63,14 @@ const s5=()=>{scene(5,4,[h('Sending you the biggest virtual hug!')],[hold('Hold 
 const s6=()=>{play('heart');halo();scene(6,5,[h(`So, ${D.r}...`),p('I’m really sorry. ❤️ Can we make things okay again?')],[btn('Yes, I forgive you! ❤️',()=>end(0)),btn('I need a little time 🥺',()=>end(1),'s'),btn('Let’s talk about it 💌',()=>end(2),'s')],{loop:true})};
 const R=[['I forgive you! ❤️','YAY! 🥹','Sending you the biggest hug ever!',7,'yay'],['I need a little time 🥺','That’s okay.','Take all the time you need. You’re important, and I respect how you feel. ❤️',3,'bloom'],['Let’s talk about it 💌','Of course.','I’m ready to listen. 💗',5,'hug']];
 function end(i){const[said,t,sub,n,snd]=R[i];play(snd);
-const a=el('a','Send my response 💌','b');a.target='_blank';a.rel='noopener';a.href=`https://wa.me/${D.w}?text=`+encodeURIComponent(`Hi ${D.s}, it’s ${D.r}. My answer: ${said}`);
-scene(n,6,[h(t),p(sub)],[a,later('One last thing... ✨',()=>{top_.replaceChildren();bot.replaceChildren(el('div',`One last thing...\n\nThank you for being a part of my life. Whether you forgive me today or need some time, I still wish you nothing but happiness. ❤️\n\n— ${D.s}`,'paper'),a,btn('Watch again',s1,'s'))},2000),p(D.w?'Press send in WhatsApp.':`In WhatsApp, choose ${D.s} and press send.`)]);
+const text=`${D.s}, ${said}`,a=el('div'),hint=p('Tap a button, then paste it in your chat and send.');
+const done=(b,ok)=>{b.textContent=ok?'Copied ✓ Now paste and send':'Could not copy';if(!ok)hint.textContent='Type this in your chat: '+text};
+a.append(btn('Reply on Instagram 📩',b=>{copy(text).then(ok=>done(b,ok));open('https://www.instagram.com/direct/inbox/','_blank')}),btn('Copy my reply',b=>copy(text).then(ok=>done(b,ok)),'s'));
+if(D.w){const w=el('a','Reply on WhatsApp','b');w.style.background='#ffffff38';w.target='_blank';w.rel='noopener';w.href=`https://wa.me/${D.w}?text=`+encodeURIComponent(text);a.append(w)}
+scene(n,6,[h(t),p(sub)],[a,later('One last thing... ✨',()=>{top_.replaceChildren();bot.replaceChildren(el('div',`One last thing...\n\nThank you for being a part of my life. Whether you forgive me today or need some time, I still wish you nothing but happiness. ❤️\n\n— ${D.s}`,'paper'),a,btn('Watch again',s1,'s'))},2000),hint]);
 if(!i){halo();burst(0,10,100);wait(()=>burst(1,8,90),800)}}
+function copy(t){const old=()=>{const x=el('textarea');x.value=t;x.readOnly=true;document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok};
+return navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,old):Promise.resolve(old())}
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 function create(err){$('mute').hidden=true;
@@ -78,13 +83,13 @@ if(w.value.trim()&&(num.length<8||num.length>15)){msg.textContent='Check the Wha
 const url=location.origin+location.pathname+'#'+enc({r:r.value.trim(),s:s.value.trim(),m:m.value.trim(),w:num});
 btnEl.disabled=true;btnEl.textContent='Making your link...';let link=url;
 try{const res=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});const j=await res.json();if(res.ok&&j.short)link=j.short}catch{}
-const a=el('a','Share on WhatsApp','b');a.href='https://wa.me/?text='+encodeURIComponent('I made a little surprise for you 💗 '+link);a.target='_blank';a.rel='noopener';
-const ig=btn('Share on Instagram',async b=>{const text='I made a little surprise for you 💗';
+const a=el('a','Share on WhatsApp','b');a.style.background='#ffffff38';a.href='https://wa.me/?text='+encodeURIComponent('A surprise for you 💗 '+link);a.target='_blank';a.rel='noopener';
+const ig=btn('Share on Instagram 📩',async b=>{const text='A surprise for you 💗';
 const copied=navigator.clipboard?navigator.clipboard.writeText(link).then(()=>true,()=>false):Promise.resolve(false);
 if(navigator.share){try{await navigator.share({text,url:link})}catch{}return}
-if(await copied){b.textContent='Link copied. Paste it in a message';open('https://www.instagram.com/direct/inbox/','_blank')}else b.textContent='Press and hold the link to copy'},'s');
+if(await copied){b.textContent='Link copied. Paste it in a message';open('https://www.instagram.com/direct/inbox/','_blank')}else b.textContent='Press and hold the link to copy'});
 const out=f('Your link',4000);out.value=link;out.readOnly=true;
-bot.replaceChildren(h('Your surprise is ready'),out,a,ig,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(link,'_blank'),'s'))}),msg,p('Your names, message and number are saved with the link, so share it only with them.')],{loop:true})}
+bot.replaceChildren(h('Your surprise is ready'),out,ig,a,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(link,'_blank'),'s'))}),msg,p('Your names, message and number are saved with the link, so share it only with them.')],{loop:true})}
 app.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 for(let i=0;i<6;i++)$('bars').append(el('i'));
 try{if(location.hash.length>1){const o=dec(location.hash.slice(1));if(!o.r||!o.s)throw 0;D={r:String(o.r).slice(0,30),s:String(o.s).slice(0,30),m:String(o.m||'').slice(0,220),w:String(o.w||'').replace(/\D/g,'')};s1();startMusic()}else create()}catch{create('That link looks incomplete. Ask for it again, or make your own.')}
