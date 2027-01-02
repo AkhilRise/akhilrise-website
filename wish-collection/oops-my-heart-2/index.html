@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OOPS, MY HEART! 💗 by AkhilRise</title><meta property="og:title" content="Someone has a little surprise for you 💗"><meta property="og:image" content="https://akhilrise.online/wish-collection/oops-my-heart-2/a/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#3d1f4d}
@@ -23,10 +24,11 @@ input,textarea{width:100%;margin-top:8px;padding:12px 18px;border:1.5px solid #f
 .f{position:absolute;z-index:4;pointer-events:none;width:var(--w);animation:burst 2.2s ease-out forwards}@keyframes burst{from{transform:scale(.2)}20%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--t));opacity:0}}
 .halo{position:absolute;z-index:1;width:120%;left:-10%;top:24%;pointer-events:none;animation:halo 3s ease-out forwards}@keyframes halo{from{opacity:0;transform:scale(.4) rotate(-30deg)}30%{opacity:1}to{opacity:0;transform:scale(1.15) rotate(15deg)}}
 @media(prefers-reduced-motion:reduce){.f,.halo{display:none}.z>*{animation:none}}
+*{-webkit-tap-highlight-color:transparent}#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}
 </style></head><body><main id="app"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div id="bars"></div><button id="mute" aria-label="Mute or unmute">🔊</button><div class="z" id="top"></div><div class="z" id="bot"></div></main>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),top_=$('top'),bot=$('bot'),V=[...document.querySelectorAll('video')];
-const A=n=>new Audio('a/'+n+'.mp3'),music=A('music'),fx={};music.loop=true;for(const n of 'open env teddy bloom hug heart yay click'.split(' '))fx[n]=A(n);
+const A=n=>new Audio('a/'+n+'.mp3?2'),music=A('music'),fx={};music.loop=true;for(const n of 'open env teddy bloom hug heart yay click'.split(' '))fx[n]=A(n);
 let muted=false,now,D,cur=0,T=[];
 const play=n=>{now&&now.pause();now=fx[n];now.currentTime=0;now.muted=muted;now.play().catch(()=>{})};
 $('mute').onclick=()=>{muted=!muted;[music,...Object.values(fx)].forEach(a=>a.muted=muted);$('mute').textContent=muted?'🔇':'🔊'};
@@ -34,7 +36,7 @@ const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.
 const h=x=>el('h1',x),p=x=>el('p',x);
 const btn=(x,f,c)=>{const b=el('button',x,c);b.onclick=()=>{play('click');f(b)};return b};
 const wait=(f,ms)=>T.push(setTimeout(f,ms));
-function scene(n,step,a,b,{loop=false,start=true}={}){T.forEach(clearTimeout);T=[];const old=V[cur],v=V[cur^=1];v.poster='a/p'+n+'.jpg';v.src='a/v'+n+'.mp4';v.loop=loop;v.muted=true;v.classList.add('on');old.classList.remove('on');if(start)v.play().catch(()=>{});
+function scene(n,step,a,b,{loop=false,start=true}={}){T.forEach(clearTimeout);T=[];const old=V[cur],v=V[cur^=1];v.poster='a/p'+n+'.jpg?2';v.src='a/v'+n+'.mp4?2';v.loop=loop;v.muted=true;v.classList.add('on');old.classList.remove('on');if(start)v.play().catch(()=>{});
 top_.replaceChildren(...a);bot.replaceChildren(...b);bot.scrollTop=0;[...$('bars').children].forEach((e,i)=>e.className=i<step?'d':'')}
 function burst(d,count,w=60){for(let i=0;i<count;i++){const m=el('img','','f');m.src='a/d'+d+'.webp';m.alt='';const q=Math.random()*6.3,r=90+Math.random()*220;m.style.cssText=`left:calc(50% - ${w/2}px);top:50%;--w:${w*(.5+Math.random())}px;--x:${Math.cos(q)*r}px;--y:${Math.sin(q)*r*1.5}px;--t:${Math.random()*90-45}deg`;app.append(m);wait0(m)}}
 const wait0=m=>setTimeout(()=>m.remove(),2300);
@@ -60,14 +62,17 @@ const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(
 function create(err){$('mute').hidden=true;
 const f=(x,max,t='input')=>{const e=el(t);e.placeholder=x;e.maxLength=max;e.setAttribute('aria-label',x);return e};
 const r=f('Their name',30),s=f('Your name',30),m=f('Your message (optional)',220,'textarea'),w=f('Your WhatsApp with country code (optional)',18),msg=p(err);w.type='tel';
-scene(1,0,[h('Oops, My Heart! 💗'),p('Make a little apology they can open.')],[r,s,m,w,btn('Create your surprise',()=>{
+scene(1,0,[h('Oops, My Heart! 💗'),p('Make a little apology they can open.')],[r,s,m,w,btn('Create your surprise',async btnEl=>{
 if(!r.value.trim()||!s.value.trim()){msg.textContent='Please fill in both names.';return}
 let num=w.value.replace(/\D/g,'').replace(/^00/,'');if(num.length===10&&/^[6-9]/.test(num))num='91'+num;
 if(w.value.trim()&&(num.length<8||num.length>15)){msg.textContent='Check the WhatsApp number, or leave it empty.';return}
 const url=location.origin+location.pathname+'#'+enc({r:r.value.trim(),s:s.value.trim(),m:m.value.trim(),w:num});
-const a=el('a','Share on WhatsApp','b');a.href='https://wa.me/?text='+encodeURIComponent('I made a little surprise for you 💗 '+url);a.target='_blank';a.rel='noopener';
-const out=f('Your link',4000);out.value=url;out.readOnly=true;
-bot.replaceChildren(h('Your surprise is ready'),out,a,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(url,'_blank'),'s'))}),msg,p('Your details are stored inside the link, so share it only with them.')],{loop:true})}
+btnEl.disabled=true;btnEl.textContent='Making your link...';let link=url;
+try{const res=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});const j=await res.json();if(res.ok&&j.short)link=j.short}catch{}
+const a=el('a','Share on WhatsApp','b');a.href='https://wa.me/?text='+encodeURIComponent('I made a little surprise for you 💗 '+link);a.target='_blank';a.rel='noopener';
+const out=f('Your link',4000);out.value=link;out.readOnly=true;
+bot.replaceChildren(h('Your surprise is ready'),out,a,btn('Copy link',b=>{out.select();(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Press and hold the link to copy')},'s'),btn('See what they’ll see',()=>open(link,'_blank'),'s'))}),msg,p('Your names, message and number are saved with the link, so share it only with them.')],{loop:true})}
+app.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 for(let i=0;i<6;i++)$('bars').append(el('i'));
 try{if(location.hash.length>1){const o=dec(location.hash.slice(1));if(!o.r||!o.s)throw 0;D={r:String(o.r).slice(0,30),s:String(o.s).slice(0,30),m:String(o.m||'').slice(0,220),w:String(o.w||'').replace(/\D/g,'')};s1()}else create()}catch{create('That link looks incomplete. Ask for it again, or make your own.')}
 addEventListener('hashchange',()=>location.reload());

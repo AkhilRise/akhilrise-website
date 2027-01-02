@@ -24,4 +24,4 @@ window.EXPERIENCES=[
 {slug:"fireworks",who:"Fireworks for You",title:"The Sky Knows Your Name.",url:"/newyear-wishes/fireworks/",img:"/newyear-wishes/fireworks/sky.jpg",ready:true},
 {slug:"door",who:"The New Year Door",title:"Open a Golden Door.",url:"/newyear-wishes/door/",img:"/newyear-wishes/door/poster.jpg",ready:true},
 {slug:"bottle",who:"Message in a Bottle",title:"A Wish Across the Ocean.",url:"/newyear-wishes/bottle/",icon:"🍾",ready:true},
-{slug:"oops-my-heart",who:"OOPS, MY HEART! 💗",title:"A little world of apologies, hugs and second chances.",img:"/wish-collection/oops-my-heart/a/cover.jpg",ready:true}];
+{slug:"oops-my-heart-2",who:"OOPS, MY HEART! 💗",title:"A little world of apologies, hugs and second chances.",img:"/wish-collection/oops-my-heart-2/a/cover.jpg",ready:true}];
